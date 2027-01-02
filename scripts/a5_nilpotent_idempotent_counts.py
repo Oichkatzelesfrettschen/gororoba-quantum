@@ -41,6 +41,9 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "gororoba_quantum"))
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from exact_rank import rank_mod  # noqa: E402
 
 import parallel  # noqa: E402
 from cd_core import cd_sign  # noqa: E402
@@ -328,24 +331,6 @@ def left_matrix(dim: int, i: int, j: int, sign: int) -> list[list[int]]:
         m[i ^ k][k] += cd_sign(dim, i, k)
         m[j ^ k][k] += sign * cd_sign(dim, j, k)
     return m
-
-
-def rank_mod(matrix: list[list[int]], p: int) -> int:
-    rows = [[v % p for v in row] for row in matrix]
-    rank = 0
-    for col in range(len(rows[0])):
-        pivot = next((r for r in range(rank, len(rows)) if rows[r][col]), None)
-        if pivot is None:
-            continue
-        rows[rank], rows[pivot] = rows[pivot], rows[rank]
-        inverse = pow(rows[rank][col], -1, p)
-        rows[rank] = [v * inverse % p for v in rows[rank]]
-        for r in range(len(rows)):
-            if r != rank and rows[r][col]:
-                factor = rows[r][col]
-                rows[r] = [(a - factor * b) % p for a, b in zip(rows[r], rows[rank], strict=True)]
-        rank += 1
-    return rank
 
 
 def rank_rational(matrix: list[list[int]]) -> int:

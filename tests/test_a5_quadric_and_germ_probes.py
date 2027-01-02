@@ -192,9 +192,9 @@ def test_exact_ranks_and_kernels_on_small_matrices() -> None:
     mod = load("embedded_plane_images")
     one, zero, i = (Fraction(1), Fraction(0)), (Fraction(0), Fraction(0)), (Fraction(0), Fraction(1))
     minus = (Fraction(-1), Fraction(0))
-    if mod.rank_gauss([[one, i], [i, minus]]) != 1 or mod.rank_gauss([[one, i], [i, one]]) != 2:
+    if mod.gaussian_rank([[one, i], [i, minus]]) != 1 or mod.gaussian_rank([[one, i], [i, one]]) != 2:
         raise AssertionError("(1, i) and (i, -1) are proportional over Q(i); (1, i) and (i, 1) are independent")
-    if mod.rank_gauss([[zero, zero]]) != 0 or mod.rank_mod([[1, 2, 3], [2, 4, 6], [0, 1, 1]], 7) != 2:
+    if mod.gaussian_rank([[zero, zero]]) != 0 or mod.rank_mod([[1, 2, 3], [2, 4, 6], [0, 1, 1]], 7) != 2:
         raise AssertionError("rank")
     kernel = mod.kernel_mod([[1, 0, 6], [0, 1, 6]], 3, 7)
     if kernel != [[1, 1, 1]]:
