@@ -150,7 +150,11 @@ def conv2(a: np.ndarray, b: np.ndarray) -> np.ndarray:
 
 
 def conv2_stack(a: np.ndarray, b: np.ndarray) -> np.ndarray:
-    """conv2(a[i], b[i]) for every i. Each output adds the same products in the same order, so every bit agrees."""
+    """conv2(a[i], b[i]) for every i, on finite entries.
+
+    Each output adds the same products in the same order, so every bit agrees. conv2 skips a zero of a; here its
+    products are zeros, which change no sum.
+    """
     _, ks, kc = a.shape
     out = np.zeros_like(a)
     for k in range(ks):

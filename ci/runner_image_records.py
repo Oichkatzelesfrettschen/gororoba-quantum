@@ -62,6 +62,7 @@ import json
 import os
 import shlex
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -403,28 +404,46 @@ def written_since(start_ns: int, root: Path) -> list[Path]:
 
 
 # Mounts $2 under a private writable layer in $1 and runs $3... from the mount. The character device 0/0 is overlayfs's
-# mark of a deleted name, so .git is absent from the mount. `unshare -m` ends the mount with the command.
+# mark of a deleted name, so each .git that $1/git lists is absent from the mount. `unshare -m` ends the mount with the
+# command.
 OVERLAY = """set -eu
 scratch=$1 tree=$2
 shift 2
 mkdir "$scratch/upper" "$scratch/work" "$scratch/tree"
-mknod "$scratch/upper/.git" c 0 0
+while IFS= read -r name; do
+	mkdir -p "$(dirname "$scratch/upper/$name")"
+	mknod "$scratch/upper/$name" c 0 0
+done <"$scratch/git"
 mount -t overlay overlay -o "lowerdir=$tree,upperdir=$scratch/upper,workdir=$scratch/work" "$scratch/tree"
 cd "$scratch/tree"
 exec sh ci/runner_image.sh "$@"
 """
 
 
-def tree_state(root: Path) -> dict[str, tuple[int, int, int]]:
-    """Inode, size and modification time of every file and link under root, .git and tool caches excepted."""
-    found = {}
+# Caches that any Python, ruff, mypy or pytest run on the host writes. Each tool checks its entries against the source.
+TOOL_CACHES = {"__pycache__", ".mypy_cache", ".pytest_cache", ".ruff_cache"}
+
+
+def tree_state(root: Path) -> tuple[dict[str, tuple[int, ...]], list[str]]:
+    """What identifies the content of every entry under root, .git and TOOL_CACHES excepted, and every .git.
+
+    A file or link gives its inode, mode, size and both times; the change time moves even when a program sets the
+    modification time back. A directory gives its mode, since its times move with each cache made in it.
+    """
+    found: dict[str, tuple[int, ...]] = {}
+    hidden = []
     for directory, names, files in os.walk(root):
-        names[:] = [name for name in names if name != ".git" and name != "__pycache__" and not name.endswith("_cache")]
-        for name in files:
+        for name in (*names, *files):
             path = os.path.join(directory, name)
-            status = os.lstat(path)
-            found[os.path.relpath(path, root)] = (status.st_ino, status.st_size, status.st_mtime_ns)
-    return found
+            relative = os.path.relpath(path, root)
+            if name == ".git":
+                hidden.append(relative)
+            elif name not in TOOL_CACHES:
+                status = os.lstat(path)
+                times = (status.st_ino, status.st_size, status.st_mtime_ns, status.st_ctime_ns)
+                found[relative] = (status.st_mode, *(() if stat.S_ISDIR(status.st_mode) else times))
+        names[:] = [name for name in names if name != ".git" and name not in TOOL_CACHES]
+    return found, sorted(hidden)
 
 
 def write(command: list[str]) -> int:
@@ -435,14 +454,16 @@ def write(command: list[str]) -> int:
     a host process adds, removes or rewrites during the run may have reached the command, so the run is refused
     without a receipt. .git stays out of the mount; the image carries no git.
     """
-    if any(character in str(ROOT) for character in ",:\\"):
-        raise SystemExit(f"{ROOT}: overlayfs reads ',', ':' and '\\' in a mount path as separators")
+    for path in (ROOT, RECEIPTS.parent):
+        if any(character in str(path) for character in ",:\\"):
+            raise SystemExit(f"{path}: overlayfs reads ',', ':' and '\\' in a mount path as separators")
     image = image_id()
     RECEIPTS.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run(["sh", str(ROOT / "ci" / "runner_image_setup.sh")], cwd=ROOT, check=False)
     scratch = Path(tempfile.mkdtemp(prefix="write-", dir=RECEIPTS.parent))
     try:
-        before = tree_state(ROOT)
+        before, hidden = tree_state(ROOT)
+        (scratch / "git").write_text("".join(f"{name}\n" for name in hidden), encoding="utf-8")
         # A mode change copies a file up with its old time, and those bytes came from the host. The kernel stamps a
         # write with its coarse clock, which trails time.time_ns() by at most one tick (10 ms at HZ=100); the pause
         # puts every file of the tree below the margin.
@@ -454,7 +475,7 @@ def write(command: list[str]) -> int:
         status = subprocess.run([*mounted, *pinned, *PRODUCER, *command], cwd=ROOT, check=False)
         if status.returncode != 0:
             return status.returncode
-        after = tree_state(ROOT)
+        after, _ = tree_state(ROOT)
         moved = sorted(name for name in before.keys() | after.keys() if before.get(name) != after.get(name))
         if moved:
             raise SystemExit(f"the tree changed during the run, so nothing is receipted; run it again: {moved[:10]}")

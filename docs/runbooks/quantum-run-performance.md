@@ -53,11 +53,12 @@ a pool.
 - A program whose sha256 stands in a retained record keeps its bytes. `scripts/pinned_replay.py PROGRAM ...` runs it with
   exact faster functions; `ROUTES` lists the programs it covers, and the gates call it. To add one, write the function,
   compare it with the pinned one in `tests/scripts/test_pinned_replay.py`, and replay a whole record.
-- `scripts/ghost_run.py` cuts a run into at most 64 shards, each with the Aer seed its first circuit has in the whole run,
-  so the counts do not depend on the number of workers. Aer fuses gates only from 7 qubits by default here; the
-  program turns fusion on for the processor. The card is unmeasured.
+- `scripts/ghost_run.py` cuts the circuits of one run and calibration into at most 64 shards on the processor, each with
+  the Aer seed its first circuit has in the whole run, so the counts do not depend on the number of workers. Aer fuses
+  the gates of a density matrix only above 7 qubits by default; the program turns fusion on for the processor. The card
+  is unmeasured.
 - `ci/runner_image_records.py write` mounts an overlay on the live tree in place of a copy and refuses the record if the
-  tree changed during the run.
+  tree changed during the run, tool caches aside.
 - Tried and left: batching or caching the retention grids of `qi_pathion_null_phase_scan_cases.py`, and the product inside
   the fit of `iqm_grover_plane_case.py`, whose record needs equal bits.
 

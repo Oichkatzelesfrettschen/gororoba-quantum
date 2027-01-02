@@ -2698,7 +2698,7 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/ghost_run.py --check docs/evidence/ghost_runs/result.json --runs results/live/2026-10-13T080216.451663Z,merged,pairs && \"$PYTHON\" -B -W error scripts/ghost_run.py --report docs/evidence/ghost_runs/result.json --base-only | cmp - docs/evidence/ghost_runs/report.json && \"$PYTHON\" -B -W error scripts/ghost_run.py --report docs/evidence/ghost_runs/result.json | cmp - docs/evidence/ghost_runs/result.chain/report.json",
       "name": "core-287",
-      "seconds": 2526.0,
+      "seconds": 2760.0,
       "workers": "all",
       "replays": [
         "docs/evidence/ghost_runs/report.json",
@@ -6832,7 +6832,7 @@
       "cmd": "\"$PYTHON\" -B -W error scripts/cataldo_stability_replay.py --check outer-tail-riccati-replay.json",
       "name": "core-cataldo-outer-tail-riccati-replay",
       "derivation": "docs/notes/topics/flagship-derivations.md#cataldo-wormhole",
-      "seconds": 26000,
+      "seconds": 7900,
       "workers": "all",
       "replays": [
         "docs/evidence/cataldo-stability-continuation/outer-tail-riccati-replay.json"

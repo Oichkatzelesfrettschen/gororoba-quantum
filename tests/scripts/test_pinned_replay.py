@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import os
 import random
 import subprocess
 import sys
@@ -104,6 +105,8 @@ def test_the_rank_agrees_with_the_pinned_loop(monkeypatch: pytest.MonkeyPatch) -
             raise AssertionError(len(part))
     if rank([[1, 1], [1, 4]], 2, 3) != 1 or rank([[1, 1], [1, 4]], 2, 5) != 2:
         raise AssertionError("prime")
+    if rank([[2**53 + 1, 3], [1, 1]], 2, 5) != 1:
+        raise AssertionError("entries above 2^53")
     with pytest.raises(ValueError, match="exact range"):
         rank([[1, 1]], 2, 2**31 - 1)
 
@@ -116,14 +119,29 @@ def test_the_pair_census_agrees_with_the_pinned_chunk(monkeypatch: pytest.Monkey
     points += [tuple(a * x for x in points[0]) for a in (2, -3)]
     for first, second, sign in ((2, 9, -1), (4, 15, 1), (5, 14, -1), (3, 8, 1), (1, 10, -1), (6, 13, 1), (7, 12, 1)):
         points.append(tuple(1 if k == first else sign if k == second else 0 for k in range(16)))
-    monkeypatch.setattr(pencil, "CENSUS_CHUNKS", 1)
-    monkeypatch.setattr(pencil.certificates, "CENSUS_STRIDE", 1)
+    monkeypatch.setattr(pencil, "SAMPLE_MODULUS", 5)
     monkeypatch.setattr(pencil, "census_chunk", pencil.census_chunk)
     monkeypatch.setattr(a5_nullity_transitions, "structure_item", a5_nullity_transitions.structure_item)
-    expected = pencil.census_chunk((0, tuple(points)))
+    cases = [(0, 1, 1), (1, 2, 1), (1, 3, 2)]
+    point = (32, ((1, 1), (10, 1)))
+    dimensions = a5_nullity_transitions.structure_item(point)
+
+    def rows() -> list[list[tuple[int, int, int]]]:
+        found = []
+        for chunk, chunks, stride in cases:
+            monkeypatch.setattr(pencil, "CENSUS_CHUNKS", chunks)
+            monkeypatch.setattr(pencil.certificates, "CENSUS_STRIDE", stride)
+            found.append(pencil.census_chunk((chunk, tuple(points))))
+        return found
+
+    expected = rows()
     pinned_replay.use_pairs()
-    if pencil.census_chunk((0, tuple(points))) != expected or not {2, 4} <= {dim for *_, dim in expected}:
+    if rows() != expected or not {0, 2, 4} <= {dim for *_, dim in expected[0]} or not all(expected):
         raise AssertionError(expected)
+    # type_item reads these two entries alone.
+    for name, value in a5_nullity_transitions.structure_item(point).items():
+        if dimensions[name] != value:
+            raise AssertionError(name)
 
 
 def test_the_screen_flags_every_dependent_batch_member() -> None:
@@ -136,6 +154,10 @@ def test_the_screen_flags_every_dependent_batch_member() -> None:
     batch[20, range(4), range(4)] = (1, 1, 1, pinned_replay.SCREEN_PRIME)
     if np.flatnonzero(pinned_replay.may_drop_rank(batch)).tolist() != [3, 8, 11, 20]:
         raise AssertionError(np.flatnonzero(pinned_replay.may_drop_rank(batch)))
+    narrow = np.random.default_rng(6).integers(0, 400_000, size=(50, 6, 3), dtype=np.int32)
+    narrow[:, :, 2] = narrow[:, :, 0] + narrow[:, :, 1]
+    if not pinned_replay.may_drop_rank(narrow).all() or not pinned_replay.may_drop_rank(batch[:, :3]).all():
+        raise AssertionError("int32 entries, or fewer rows than columns")
 
 
 def test_a_pool_worker_runs_the_replacement() -> None:
@@ -150,6 +172,32 @@ def test_a_pool_worker_runs_the_replacement() -> None:
     ]
     done = subprocess.run(command, capture_output=True, text=True, check=True, cwd=ROOT)
     if done.stdout.strip() != "sign_mask":
+        raise AssertionError(done.stdout)
+
+
+def test_a_spawned_pool_takes_the_installed_functions(tmp_path: Path) -> None:
+    script = tmp_path / "launch.py"
+    script.write_text(
+        f"import sys; sys.path[:0] = [{str(ROOT / 'scripts')!r}, {str(ROOT / 'gororoba_quantum')!r}]\n"
+        "import pinned_replay; pinned_replay.use_pairs()\n"
+        "import a5_nullity_transitions as a, parallel\n"
+        "if __name__ == '__main__':\n"
+        "    jobs = [(16, ((1, 1), (10, 1)))] * 2\n"
+        "    print([sorted(r) for r in parallel.ordered_map(a.structure_item, jobs, 1)])\n"
+    )
+    environment = {**os.environ, "GOROROBA_WORKERS": "2"}
+    done = subprocess.run(
+        [sys.executable, str(script)], capture_output=True, text=True, check=False, cwd=ROOT, env=environment
+    )
+    if done.stdout.strip() != str([["commutant_dimension", "lie_closure_dimension"]] * 2):
+        raise AssertionError(done.stdout + done.stderr)
+
+
+def test_the_environment_does_not_choose_the_program() -> None:
+    command = [sys.executable, str(ROOT / "scripts/pinned_replay.py"), "scripts/a5_nullity_transitions.py", "--help"]
+    environment = {**os.environ, "GOROROBA_PINNED_PROGRAM": str(ROOT / "scripts/cd_gram_fixed_space.py")}
+    done = subprocess.run(command, capture_output=True, text=True, check=True, cwd=ROOT, env=environment)
+    if "a5_nullity_transitions.py" not in done.stdout:
         raise AssertionError(done.stdout)
 
 

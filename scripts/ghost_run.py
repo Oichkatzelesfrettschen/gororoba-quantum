@@ -1271,7 +1271,7 @@ def check(path: Path, runs: str, index: dict[str, Any], part: int | None = None)
 
 
 def self_test() -> None:
-    """--merge on synthetic records, and the exact path's rule and seeded draws, without Aer."""
+    """--merge on synthetic records, and the exact path's rule and seeded draws, and a sharded coin circuit in Aer."""
     entry = {"calibration": "c", "current": False, "tvd": {"m": [0.1]}, "seconds": 1.0}
     old = {
         "run": "results/live/a",

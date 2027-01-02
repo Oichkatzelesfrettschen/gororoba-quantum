@@ -10,6 +10,8 @@ import json
 import os
 import shutil
 import subprocess
+import time
+from collections.abc import Callable
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
@@ -268,6 +270,49 @@ def test_write_receipts_only_the_files_the_container_wrote(tmp_path: Path) -> No
         raise AssertionError("a failed command left receipts or its layer")
 
 
+def test_the_tree_state_moves_with_every_change_but_a_tool_cache(tmp_path: Path) -> None:
+    (tmp_path / "a" / "data_cache").mkdir(parents=True)
+    (tmp_path / "b").mkdir()
+    file, link = tmp_path / "a" / "data_cache" / "f.json", tmp_path / "link"
+    file.write_text("1")
+    link.symlink_to("a")
+
+    def edit_and_restore() -> None:
+        old = file.stat()
+        file.write_text("2")
+        file.write_text("1")
+        os.utime(file, ns=(old.st_atime_ns, old.st_mtime_ns))
+
+    def turn_link() -> None:
+        link.unlink()
+        link.symlink_to("b")
+
+    steps: list[tuple[Callable[[], object], set[str]]] = [
+        (edit_and_restore, {"a/data_cache/f.json"}),
+        (lambda: file.chmod(0o600), {"a/data_cache/f.json"}),
+        (turn_link, {"link"}),
+        ((tmp_path / "empty").mkdir, {"empty"}),
+        ((tmp_path / "a" / "__pycache__").mkdir, set()),
+    ]
+    for step, moved in steps:
+        before = records.tree_state(tmp_path)[0]
+        time.sleep(0.02)
+        step()
+        after = records.tree_state(tmp_path)[0]
+        if {name for name in before.keys() | after.keys() if before.get(name) != after.get(name)} != moved:
+            raise AssertionError(moved)
+
+
+def test_a_separator_in_either_mount_path_is_refused(tmp_path: Path) -> None:
+    for root, cache in (("a,b", "cache"), ("tree", "c:d")):
+        with (
+            mock.patch.object(records, "ROOT", tmp_path / root),
+            mock.patch.object(records, "RECEIPTS", tmp_path / cache / "receipts.jsonl"),
+            pytest.raises(SystemExit, match="separators"),
+        ):
+            records.main(["write", "producer"])
+
+
 def test_the_overlay_hides_git_keeps_the_tree_and_passes_the_status(tmp_path: Path) -> None:
     probe = ["podman", "unshare", "unshare", "-m", "true"]
     if shutil.which("podman") is None or subprocess.run(probe, capture_output=True, check=False).returncode:
@@ -275,10 +320,13 @@ def test_the_overlay_hides_git_keeps_the_tree_and_passes_the_status(tmp_path: Pa
     tree, scratch = tmp_path / "tree", tmp_path / "scratch"
     (tree / "ci").mkdir(parents=True)
     scratch.mkdir()
+    (tree / "local" / "clone" / ".git").mkdir(parents=True)
     (tree / ".git").mkdir()
+    (scratch / "git").write_text("".join(f"{name}\n" for name in records.tree_state(tree)[1]))
     (tree / "record.json").write_text("old\n")
     (tree / "ci" / "runner_image.sh").write_text(
-        '[ ! -e .git ] || exit 9\necho new > record.json\nmkdir out\necho "$1" > out/made\nexit 3\n'
+        "[ ! -e .git ] && [ -d local/clone ] && [ ! -e local/clone/.git ] || exit 9\n"
+        'echo new > record.json\nmkdir out\necho "$1" > out/made\nexit 3\n'
     )
     status = subprocess.run([*probe[:4], "sh", "-c", records.OVERLAY, "sh", str(scratch), str(tree), "word"])
     if status.returncode != 3:

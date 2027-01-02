@@ -48,8 +48,8 @@ def growing_rank() -> Callable[[list[list[int]], int, int], int]:
     """A rank for a caller that appends rows to one list and asks again.
 
     The reduced echelon blocks of earlier calls stay, so a call eliminates the new rows alone. Rows are known by
-    identity, and a list that does not continue the last one starts afresh. A product sums at most ncols terms below
-    prime^2, which float64 holds exactly under 2^53.
+    identity, so a caller must not change a row in place; a list that does not continue the last one starts afresh.
+    A product sums at most ncols terms below prime^2, which float64 holds exactly under 2^53.
     """
     seen: list[list[int]] = []
     blocks: list[tuple[np.ndarray, np.ndarray]] = []
@@ -68,9 +68,8 @@ def growing_rank() -> Callable[[list[list[int]], int, int], int]:
             blocks.clear()
             shape = (ncols, prime)
         fresh = rows[len(seen) :]
-        seen.extend(fresh)
         if fresh:
-            work = np.array(fresh, dtype=np.float64) % prime
+            work = (np.array(fresh, dtype=np.int64) % prime).astype(np.float64)
             for pivots, block in blocks:
                 work = (work - work[:, pivots] @ block) % prime
             entries = work.astype(np.int64).ravel().tolist()
@@ -79,6 +78,7 @@ def growing_rank() -> Callable[[list[list[int]], int, int], int]:
                 kept = np.array([int(x) for x in reduced.entries()[: added * ncols]], dtype=np.float64)
                 block = kept.reshape(added, ncols)
                 blocks.append((np.argmax(block != 0, axis=1), block))
+            seen.extend(fresh)
         return sum(len(pivots) for pivots, _ in blocks)
 
     return rank
@@ -101,8 +101,7 @@ def use_series() -> None:
         return series(self.c.mul_low(other.c, self.N), self.N, self.p)
 
     def plus(self: Any, other: Any) -> Any:
-        # Both operands hold fewer than N terms, as the constructor and mul_low leave them.
-        return series(self.c + self._coerce(other).c, self.N, self.p)
+        return series((self.c + self._coerce(other).c).truncate(self.N), self.N, self.p)
 
     for name, function in (("__mul__", times), ("__rmul__", times), ("__add__", plus), ("__radd__", plus)):
         setattr(pinned, name, function)
@@ -214,8 +213,10 @@ def may_drop_rank(batch: np.ndarray) -> np.ndarray:
     Independence modulo a prime implies it over Q, so False is exact; True needs an exact rank. A product of two
     residues stays below 2^62.
     """
-    work = batch % SCREEN_PRIME
-    count, _, width = work.shape
+    work = batch.astype(np.int64) % SCREEN_PRIME
+    count, height, width = work.shape
+    if height < width:
+        return np.ones(count, dtype=bool)
     at = np.arange(count)
     dropped = np.zeros(count, dtype=bool)
     for k in range(width):
@@ -298,7 +299,8 @@ ROUTES: dict[str, Callable[[], None]] = {
 
 def program() -> str:
     """The pinned program of this command line, which the parent process leaves in the environment for its workers."""
-    path = Path(os.environ.get(PROGRAM) or (sys.argv[1] if len(sys.argv) > 1 else "")).resolve()
+    given = os.environ[PROGRAM] if __name__ == "__mp_main__" else sys.argv[1] if len(sys.argv) > 1 else ""
+    path = Path(given).resolve()
     name = path.relative_to(ROOT).as_posix() if path.is_relative_to(ROOT) else str(path)
     if name not in ROUTES:
         raise SystemExit(f"usage: pinned_replay.py PROGRAM ARGUMENT...; the programs are {', '.join(ROUTES)}")
