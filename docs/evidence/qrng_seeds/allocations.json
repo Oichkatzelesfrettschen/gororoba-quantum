@@ -2668,6 +2668,20 @@
    "value": 10767,
    "record": "docs/evidence/anu_qrng/draw-2026-12-31T021035Z.json",
    "index": 508
+  },
+  {
+   "path": "tests/test_tess_ab309_ztf_seasons.py",
+   "name": "NOISE_SEED",
+   "value": 37781,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json",
+   "index": 12
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/ab309_ztf_seasons.py",
+   "name": "APART_SEED",
+   "value": 18416,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json",
+   "index": 13
   }
  ],
  "runtime": [

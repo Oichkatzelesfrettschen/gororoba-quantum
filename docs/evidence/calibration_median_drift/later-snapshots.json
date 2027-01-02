@@ -1,0 +1,1636 @@
+{
+ "schema": "calibration-later-snapshots-v1",
+ "snapshots": {
+  "docs/evidence/calibration/history/ibm_fez/20261012T1920460700.json": "f5260cfb997a9d23e2231eea3f0f8b856377a8f448bcb39491e792e492f732dd",
+  "docs/evidence/calibration/history/ibm_fez/20261012T2327110700.json": "8a9dba4cb267dc0d710813cac8376705432d47355ef3572b181686a5553337b1",
+  "docs/evidence/calibration/history/ibm_fez/20261013T0101230700.json": "23b5cec99ad7428aafe6de707c0681248411a54b549ae19d3b7fc364d916480c",
+  "docs/evidence/calibration/history/ibm_fez/20261013T1341520700.json": "5f024c3b6a95a84f2668b8ad7700d9c0c09ddabf6f35346a17ccf3e61ffa9edf",
+  "docs/evidence/calibration/history/ibm_fez/20261015T2031280700.json": "b244e7b16f771b3d0ee4e2263d8c63b337476c0445a323c90981ee0ac6c5d684",
+  "docs/evidence/calibration/history/ibm_fez/20261016T0851170700.json": "2a575e56132a68ced554ee699669eba91c4b8f3db2833661f90820be78e55595",
+  "docs/evidence/calibration/history/ibm_fez/20261016T1212520700.json": "ea05e9454beb0b60ea064801c9b64029e0309cec666c57359fde68bbed10823c",
+  "docs/evidence/calibration/history/ibm_fez/20261019T0744140700.json": "f783c6354bd7447b785a80625a20dc79d0e755c6a402c41db0cea16ef5419bfb",
+  "docs/evidence/calibration/history/ibm_fez/20261019T0947370700.json": "a9679591b467940f59d4c17c0d8d9594fae8aa5918be058f9de986c569dbf5f0",
+  "docs/evidence/calibration/history/ibm_fez/20261019T1507330700.json": "eb519257bfeeda85d6aaa1baef759f4cee5343479ae681a90b212d9d6ce2e163",
+  "docs/evidence/calibration/history/ibm_fez/20261019T1930420700.json": "c23e5b3f7de4a66a5bbd5e2cec49bc4ff221d94a5201b4ee73cf7543ddfa19c4",
+  "docs/evidence/calibration/history/ibm_fez/20261020T2247170700.json": "95d2855e94370f86e5b17b53002d3dbaf58e6584b7d67634ce9b2927966ad2fb",
+  "docs/evidence/calibration/history/ibm_fez/20261129T0837470800.json": "53868edcf595019d96dfb10d6e4119a327dfefb8f4f40ba787396751e0a50ea4",
+  "docs/evidence/calibration/history/ibm_fez/20261129T1031360800.json": "08f073955092056c3ac8d370194fcc5a7fcb6670cb4f32b48dc8bbd63b1cfd78",
+  "docs/evidence/calibration/history/ibm_kingston/20261011T0757410700.json": "68f18a24d412e0a753406c660dde6954cbcd67bf2b88d206f6ba7dbbc186f675",
+  "docs/evidence/calibration/history/ibm_kingston/20261011T2236250700.json": "184fe35eb5c4aca5b42f37666c99cd2cf3b9d49d8dc022786c4872b8c2304362",
+  "docs/evidence/calibration/history/ibm_kingston/20261012T1847310700.json": "dd47b94150f3ba4f59933780aa44d1afef70b46b048ea5fb0d0b944f696ad0ff",
+  "docs/evidence/calibration/history/ibm_kingston/20261012T1915550700.json": "24f3fda21cf2a10f44a660cd8c461e1bbbcd14a142bed0ff01b6ae0cfe333920",
+  "docs/evidence/calibration/history/ibm_kingston/20261014T1947440700.json": "211608ee3dfb7297d7671fcb74f0a24570d5b2a5b16918629d964e50605ada84",
+  "docs/evidence/calibration/history/ibm_kingston/20261014T2025340700.json": "ac3345f4ac23aea6fcce32ef74b86085b92f25fa2bb596dfadd9d2d979f59e92",
+  "docs/evidence/calibration/history/ibm_kingston/20261015T0003150700.json": "65cafecb72250647b0801d5a9405964c51bea203821bf672bffd94b99e9daf6e",
+  "docs/evidence/calibration/history/ibm_kingston/20261015T2035330700.json": "1b96aa950e86733f287b80d4a88bd737276a4f4e136f5cfc1ea180c9f69f1865",
+  "docs/evidence/calibration/history/ibm_kingston/20261016T0909010700.json": "277f1497d6670f1b0fa531fe66dc3f57ac6642dbda302cb4963e98988042cc7e",
+  "docs/evidence/calibration/history/ibm_kingston/20261016T1213360700.json": "69470d67f12ae90eaa3b0e078c1367f840a152a7d943987b769364536e9e2ec3",
+  "docs/evidence/calibration/history/ibm_kingston/20261018T0138200700.json": "3da5bfdf2e61412b8e846c73c43649504e39957165ff435b1a7c3ab75eaaab44",
+  "docs/evidence/calibration/history/ibm_kingston/20261018T1219440700.json": "c9f0bfe50531794da97ceee55c0e258f1f57c2bdd61e15f8224b1fb2727666c6",
+  "docs/evidence/calibration/history/ibm_kingston/20261018T1427340700.json": "407fe1f8934b655c0b97fbbc6ee6bb08281d54f6807a728b77e2f70a3dc5ebfa",
+  "docs/evidence/calibration/history/ibm_kingston/20261026T1425320700.json": "245cac4be71b51ec22b9468200446fb7213c3d12f520fb3d9f78cb2b10cf152f",
+  "docs/evidence/calibration/history/ibm_kingston/20261027T0907550700.json": "e7bf5303df7bf154b31ead449843298a60886d11eabffdbf3ea2b885efd81657",
+  "docs/evidence/calibration/history/ibm_kingston/20261027T1034080700.json": "5dffbce2723bdebb40598a65ad45967d7e904c4d6ae8bd8a6e247f4a11f03b5e",
+  "docs/evidence/calibration/history/ibm_kingston/20261106T2019030800.json": "325fac357cd289d5262908175716971cd4b5e0a87975c07ac0d5f2988cf9d7a8",
+  "docs/evidence/calibration/history/ibm_kingston/20261108T0102020800.json": "f8a5f83dad462f2ab28baf7cb6877daa2f4178c33b8090cac3314ab0d7d5efd4",
+  "docs/evidence/calibration/history/ibm_kingston/20261127T2116120800.json": "ac0d583c5f68075ea217777d0fbf8cbfc35cff324ace71ad0334e187c36daa66",
+  "docs/evidence/calibration/history/ibm_kingston/20261128T1437160800.json": "59b912b0827918c5c37667bf661de51eb4a22da35ff2aafd2517cc9766eb8d87",
+  "docs/evidence/calibration/history/ibm_kingston/20261129T0829250800.json": "6214bfcb0e4b99af18596f38c38b675cff2421ab19c253ebb1f216cb60dd39b8",
+  "docs/evidence/calibration/history/ibm_kingston/20261129T1033090800.json": "d532bb9eaf1bcda9f1cef5f86d06bcffc79226e428f24ab630de0f523389a2c1",
+  "docs/evidence/calibration/history/ibm_kingston/20261129T1716350800.json": "ccec5e64e7700d5d74a8e210e8004219633bf9139d40cd511b8957f7c7d4d9da",
+  "docs/evidence/calibration/history/ibm_kingston/20261130T1050350800.json": "07c199c2514ecedf655ad02356d40b1884d3327793116d38149b333295dd9a1d",
+  "docs/evidence/calibration/history/ibm_kingston/20261212T1049590800.json": "d6767edae67e9d7f6d36f646faf12e2280b89422579d2bb594973579a07367b3",
+  "docs/evidence/calibration/history/ibm_kingston/20261212T2242380800.json": "1a32bcd4dd2e38b182b3683ef06acb7097f1ada2e023c8ddd040747f92c614a2",
+  "docs/evidence/calibration/history/ibm_kingston/20261213T1309520800.json": "3f7e0b6ca6b3a5b09c9f737c09b702c422ea998077516f7f0aee9dfbf0a1f269",
+  "docs/evidence/calibration/history/ibm_kingston/20261213T1948370800.json": "6835a234c1ecfbb690a932deb907ec16004cd802216a50488f04cf8b78cb26e2",
+  "docs/evidence/calibration/history/ibm_kingston/20261214T0842340800.json": "0c1dc5353da7be7f3901e2a1843456daeb4d1769ecf326c8342a0649b0bafc83",
+  "docs/evidence/calibration/history/ibm_kingston/20261214T2251570800.json": "2cad7587801a0c2f248fdef52f1e1802224f18c65274534476c6c151aeb49111",
+  "docs/evidence/calibration/history/ibm_kingston/20261225T2152530800.json": "af679c3686021b9a4e27c34c43bbb37ce32e20a2dab85d55bfa6eafa35888b97",
+  "docs/evidence/calibration/history/ibm_kingston/20261226T2015120800.json": "d7480a2b088cf4bcea0b6e08bcb4e16cc9acc929338462a0c3130cb3d9ea88bf",
+  "docs/evidence/calibration/history/ibm_kingston/20261227T1435590800.json": "c336b5d800a4c2f6fc4e982f6b0696ad48c49aa06e9f6eac48421a634271ea82",
+  "docs/evidence/calibration/history/ibm_kingston/20261229T1238420800.json": "1375c92380e99da73ce36e1ba13c21db9c144972a604dd23fcb4be8764d22e84",
+  "docs/evidence/calibration/history/ibm_kingston/20261229T1814020800.json": "6d0fa6e4961f071c67fcf5769338c208f4cac527e4eff3cf57412e93879a8e5b",
+  "docs/evidence/calibration/history/ibm_kingston/20261230T2209540800.json": "0693f91f491e672feb42fa95897bb8b67a33acd8e3f0faaaa18a595d6279e505",
+  "docs/evidence/calibration/history/ibm_kingston/20261231T1759310800.json": "0ff85542b5a23df679975a1201eb1f1dd6e3938e801421d9050aa135524560aa",
+  "docs/evidence/calibration/history/ibm_marrakesh/20261015T2046350700.json": "6c8c75217326e2dbb03b74d7b5d5df47496176790e4a285b58a048c71bbc166c",
+  "docs/evidence/calibration/history/ibm_marrakesh/20261016T0808140700.json": "23f5f44f30cf019c65245ce96309ea0d1ca59f8db9146e21551cbe3979935a58",
+  "docs/evidence/calibration/history/ibm_marrakesh/20261016T1151090700.json": "fbd07e29df915b51405bfdbb0b0346720ce010f9af033d382e5748376ff4a3ca",
+  "docs/evidence/calibration/history/ibm_marrakesh/20261020T1917370700.json": "5fc7e4d3310d219945ab0486bc44148e72d06d00d2d83f0ac910ac9d7565dd0e",
+  "docs/evidence/calibration/history/ibm_marrakesh/20261106T1110170800.json": "f06c6667721b2b22b876fb04fc3c3a6033f02605346b249e98b2f022b0331ad5",
+  "docs/evidence/calibration/history/ibm_marrakesh/20261129T0816260800.json": "a218de7fe4e50abeceacc2d67b0a806597ebdd8c1fe46e6a028a0eec08594b25",
+  "docs/evidence/calibration/history/ibm_marrakesh/20261129T1023430800.json": "acbeec08d47703d0e8f8d964ff35817b4fd7ed9048510b804c32285e97018c45"
+ },
+ "scores": {
+  "D1": {
+   "pairs": [
+    22,
+    22
+   ],
+   "holds": true
+  },
+  "D2": {
+   "pairs": [
+    22,
+    22
+   ],
+   "holds": true
+  },
+  "D3": {
+   "pairs": {
+    "t1": [
+     22,
+     22
+    ],
+    "t2": [
+     20,
+     22
+    ],
+    "assignment_error": [
+     30,
+     32
+    ],
+    "cz_error": [
+     20,
+     22
+    ]
+   },
+   "holds": true
+  }
+ },
+ "ranges": {
+  "t1": {
+   "abs(signed median)": [
+    0.0,
+    0.060178
+   ],
+   "median abs(rel)": [
+    0.169828,
+    0.235106
+   ],
+   "p90 abs(rel)": [
+    0.471631,
+    0.857162
+   ]
+  },
+  "t2": {
+   "abs(signed median)": [
+    0.004286,
+    0.122563
+   ],
+   "median abs(rel)": [
+    0.149324,
+    0.298523
+   ],
+   "p90 abs(rel)": [
+    0.443066,
+    1.141422
+   ]
+  },
+  "assignment_error": {
+   "abs(signed median)": [
+    0.0,
+    0.272727
+   ],
+   "median abs(rel)": [
+    0.154701,
+    0.666667
+   ],
+   "p90 abs(rel)": [
+    0.46818,
+    2.2
+   ]
+  },
+  "cz_error": {
+   "abs(signed median)": [
+    0.0,
+    0.101077
+   ],
+   "median abs(rel)": [
+    0.113753,
+    0.250137
+   ],
+   "p90 abs(rel)": [
+    0.388485,
+    0.96844
+   ]
+  }
+ },
+ "pairs": [
+  {
+   "backend": "ibm_fez",
+   "before": "2026-10-16T08:51:17-07:00",
+   "after": "2026-10-16T12:12:52-07:00",
+   "hours": 3.36,
+   "common_qubits": 140,
+   "common_couplers": 135,
+   "relative_change": {
+    "t1": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    },
+    "t2": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    },
+    "assignment_error": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    },
+    "cz_error": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    }
+   },
+   "changed_values": {
+    "t1": 0,
+    "t2": 0,
+    "assignment_error": 0,
+    "cz_error": 0
+   }
+  },
+  {
+   "backend": "ibm_fez",
+   "before": "2026-10-16T12:12:52-07:00",
+   "after": "2026-10-19T07:44:14-07:00",
+   "hours": 67.523,
+   "common_qubits": 136,
+   "common_couplers": 125,
+   "relative_change": {
+    "t1": {
+     "median": -0.050604,
+     "median_abs": 0.225947,
+     "p90_abs": 0.611208
+    },
+    "t2": {
+     "median": 0.009369,
+     "median_abs": 0.167173,
+     "p90_abs": 0.522126
+    },
+    "assignment_error": {
+     "median": -0.075304,
+     "median_abs": 0.258679,
+     "p90_abs": 0.681797
+    },
+    "cz_error": {
+     "median": -0.009107,
+     "median_abs": 0.115855,
+     "p90_abs": 0.504097
+    }
+   },
+   "changed_values": {
+    "t1": 136,
+    "t2": 136,
+    "assignment_error": 135,
+    "cz_error": 125
+   }
+  },
+  {
+   "backend": "ibm_fez",
+   "before": "2026-10-19T07:44:14-07:00",
+   "after": "2026-10-19T09:47:37-07:00",
+   "hours": 2.056,
+   "common_qubits": 139,
+   "common_couplers": 133,
+   "relative_change": {
+    "t1": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    },
+    "t2": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    },
+    "assignment_error": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    },
+    "cz_error": {
+     "median": 0.024335,
+     "median_abs": 0.161214,
+     "p90_abs": 0.539739
+    }
+   },
+   "changed_values": {
+    "t1": 0,
+    "t2": 0,
+    "assignment_error": 0,
+    "cz_error": 133
+   }
+  },
+  {
+   "backend": "ibm_fez",
+   "before": "2026-10-19T09:47:37-07:00",
+   "after": "2026-10-19T15:07:33-07:00",
+   "hours": 5.332,
+   "common_qubits": 137,
+   "common_couplers": 129,
+   "relative_change": {
+    "t1": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    },
+    "t2": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    },
+    "assignment_error": {
+     "median": 0.0,
+     "median_abs": 0.234783,
+     "p90_abs": 0.855556
+    },
+    "cz_error": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    }
+   },
+   "changed_values": {
+    "t1": 0,
+    "t2": 0,
+    "assignment_error": 134,
+    "cz_error": 0
+   }
+  },
+  {
+   "backend": "ibm_fez",
+   "before": "2026-10-19T15:07:33-07:00",
+   "after": "2026-10-19T19:30:42-07:00",
+   "hours": 4.386,
+   "common_qubits": 139,
+   "common_couplers": 134,
+   "relative_change": {
+    "t1": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    },
+    "t2": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    },
+    "assignment_error": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    },
+    "cz_error": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    }
+   },
+   "changed_values": {
+    "t1": 0,
+    "t2": 0,
+    "assignment_error": 0,
+    "cz_error": 0
+   }
+  },
+  {
+   "backend": "ibm_fez",
+   "before": "2026-10-19T19:30:42-07:00",
+   "after": "2026-10-20T22:47:17-07:00",
+   "hours": 27.276,
+   "common_qubits": 137,
+   "common_couplers": 130,
+   "relative_change": {
+    "t1": {
+     "median": -0.017884,
+     "median_abs": 0.195617,
+     "p90_abs": 0.567253
+    },
+    "t2": {
+     "median": -0.022314,
+     "median_abs": 0.163723,
+     "p90_abs": 0.599354
+    },
+    "assignment_error": {
+     "median": 0.0,
+     "median_abs": 0.270833,
+     "p90_abs": 0.686561
+    },
+    "cz_error": {
+     "median": 0.000723,
+     "median_abs": 0.146851,
+     "p90_abs": 0.61401
+    }
+   },
+   "changed_values": {
+    "t1": 136,
+    "t2": 137,
+    "assignment_error": 136,
+    "cz_error": 130
+   }
+  },
+  {
+   "backend": "ibm_fez",
+   "before": "2026-10-20T22:47:17-07:00",
+   "after": "2026-11-29T08:37:47-08:00",
+   "hours": 946.842,
+   "common_qubits": 137,
+   "common_couplers": 127,
+   "relative_change": {
+    "t1": {
+     "median": 0.060178,
+     "median_abs": 0.214146,
+     "p90_abs": 0.857162
+    },
+    "t2": {
+     "median": 0.010621,
+     "median_abs": 0.180891,
+     "p90_abs": 0.716797
+    },
+    "assignment_error": {
+     "median": 0.060606,
+     "median_abs": 0.234043,
+     "p90_abs": 0.84747
+    },
+    "cz_error": {
+     "median": -0.032181,
+     "median_abs": 0.170351,
+     "p90_abs": 0.692399
+    }
+   },
+   "changed_values": {
+    "t1": 137,
+    "t2": 137,
+    "assignment_error": 137,
+    "cz_error": 127
+   }
+  },
+  {
+   "backend": "ibm_fez",
+   "before": "2026-11-29T08:37:47-08:00",
+   "after": "2026-11-29T10:31:36-08:00",
+   "hours": 1.897,
+   "common_qubits": 141,
+   "common_couplers": 140,
+   "relative_change": {
+    "t1": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    },
+    "t2": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    },
+    "assignment_error": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    },
+    "cz_error": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    }
+   },
+   "changed_values": {
+    "t1": 0,
+    "t2": 0,
+    "assignment_error": 0,
+    "cz_error": 0
+   }
+  },
+  {
+   "backend": "ibm_kingston",
+   "before": "2026-10-16T09:09:01-07:00",
+   "after": "2026-10-16T12:13:36-07:00",
+   "hours": 3.076,
+   "common_qubits": 148,
+   "common_couplers": 151,
+   "relative_change": {
+    "t1": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    },
+    "t2": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    },
+    "assignment_error": {
+     "median": 0.0,
+     "median_abs": 0.154701,
+     "p90_abs": 0.46818
+    },
+    "cz_error": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    }
+   },
+   "changed_values": {
+    "t1": 0,
+    "t2": 0,
+    "assignment_error": 138,
+    "cz_error": 0
+   }
+  },
+  {
+   "backend": "ibm_kingston",
+   "before": "2026-10-16T12:13:36-07:00",
+   "after": "2026-10-18T01:38:20-07:00",
+   "hours": 37.412,
+   "common_qubits": 145,
+   "common_couplers": 142,
+   "relative_change": {
+    "t1": {
+     "median": 0.0,
+     "median_abs": 0.215831,
+     "p90_abs": 0.630398
+    },
+    "t2": {
+     "median": -0.037527,
+     "median_abs": 0.149324,
+     "p90_abs": 0.586683
+    },
+    "assignment_error": {
+     "median": -0.058824,
+     "median_abs": 0.292035,
+     "p90_abs": 0.687523
+    },
+    "cz_error": {
+     "median": 0.02607,
+     "median_abs": 0.14151,
+     "p90_abs": 0.567925
+    }
+   },
+   "changed_values": {
+    "t1": 141,
+    "t2": 145,
+    "assignment_error": 144,
+    "cz_error": 142
+   }
+  },
+  {
+   "backend": "ibm_kingston",
+   "before": "2026-10-18T01:38:20-07:00",
+   "after": "2026-10-18T12:19:44-07:00",
+   "hours": 10.69,
+   "common_qubits": 145,
+   "common_couplers": 146,
+   "relative_change": {
+    "t1": {
+     "median": 0.007442,
+     "median_abs": 0.222549,
+     "p90_abs": 0.606611
+    },
+    "t2": {
+     "median": 0.027223,
+     "median_abs": 0.160034,
+     "p90_abs": 0.516939
+    },
+    "assignment_error": {
+     "median": 0.026316,
+     "median_abs": 0.267857,
+     "p90_abs": 0.802797
+    },
+    "cz_error": {
+     "median": 0.027663,
+     "median_abs": 0.120225,
+     "p90_abs": 0.418382
+    }
+   },
+   "changed_values": {
+    "t1": 140,
+    "t2": 144,
+    "assignment_error": 145,
+    "cz_error": 146
+   }
+  },
+  {
+   "backend": "ibm_kingston",
+   "before": "2026-10-18T12:19:44-07:00",
+   "after": "2026-10-18T14:27:34-07:00",
+   "hours": 2.131,
+   "common_qubits": 148,
+   "common_couplers": 156,
+   "relative_change": {
+    "t1": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    },
+    "t2": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    },
+    "assignment_error": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    },
+    "cz_error": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    }
+   },
+   "changed_values": {
+    "t1": 0,
+    "t2": 0,
+    "assignment_error": 0,
+    "cz_error": 0
+   }
+  },
+  {
+   "backend": "ibm_kingston",
+   "before": "2026-10-18T14:27:34-07:00",
+   "after": "2026-10-26T14:25:32-07:00",
+   "hours": 191.966,
+   "common_qubits": 146,
+   "common_couplers": 151,
+   "relative_change": {
+    "t1": {
+     "median": 0.024476,
+     "median_abs": 0.234897,
+     "p90_abs": 0.703396
+    },
+    "t2": {
+     "median": 0.062125,
+     "median_abs": 0.198298,
+     "p90_abs": 0.868432
+    },
+    "assignment_error": {
+     "median": 0.088178,
+     "median_abs": 0.279969,
+     "p90_abs": 0.968254
+    },
+    "cz_error": {
+     "median": -0.088147,
+     "median_abs": 0.189381,
+     "p90_abs": 0.49626
+    }
+   },
+   "changed_values": {
+    "t1": 146,
+    "t2": 146,
+    "assignment_error": 145,
+    "cz_error": 151
+   }
+  },
+  {
+   "backend": "ibm_kingston",
+   "before": "2026-10-26T14:25:32-07:00",
+   "after": "2026-10-27T09:07:55-07:00",
+   "hours": 18.706,
+   "common_qubits": 148,
+   "common_couplers": 152,
+   "relative_change": {
+    "t1": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    },
+    "t2": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    },
+    "assignment_error": {
+     "median": 0.057323,
+     "median_abs": 0.282405,
+     "p90_abs": 0.747704
+    },
+    "cz_error": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    }
+   },
+   "changed_values": {
+    "t1": 0,
+    "t2": 0,
+    "assignment_error": 146,
+    "cz_error": 0
+   }
+  },
+  {
+   "backend": "ibm_kingston",
+   "before": "2026-10-27T09:07:55-07:00",
+   "after": "2026-10-27T10:34:08-07:00",
+   "hours": 1.437,
+   "common_qubits": 149,
+   "common_couplers": 155,
+   "relative_change": {
+    "t1": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    },
+    "t2": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    },
+    "assignment_error": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    },
+    "cz_error": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    }
+   },
+   "changed_values": {
+    "t1": 0,
+    "t2": 0,
+    "assignment_error": 0,
+    "cz_error": 0
+   }
+  },
+  {
+   "backend": "ibm_kingston",
+   "before": "2026-10-27T10:34:08-07:00",
+   "after": "2026-11-06T20:19:03-08:00",
+   "hours": 250.749,
+   "common_qubits": 144,
+   "common_couplers": 146,
+   "relative_change": {
+    "t1": {
+     "median": 0.039397,
+     "median_abs": 0.221122,
+     "p90_abs": 0.754552
+    },
+    "t2": {
+     "median": -0.031143,
+     "median_abs": 0.194867,
+     "p90_abs": 0.615714
+    },
+    "assignment_error": {
+     "median": -0.113997,
+     "median_abs": 0.349133,
+     "p90_abs": 0.825641
+    },
+    "cz_error": {
+     "median": 0.062481,
+     "median_abs": 0.167647,
+     "p90_abs": 0.839746
+    }
+   },
+   "changed_values": {
+    "t1": 144,
+    "t2": 144,
+    "assignment_error": 142,
+    "cz_error": 146
+   }
+  },
+  {
+   "backend": "ibm_kingston",
+   "before": "2026-11-06T20:19:03-08:00",
+   "after": "2026-11-08T01:02:02-08:00",
+   "hours": 28.716,
+   "common_qubits": 143,
+   "common_couplers": 146,
+   "relative_change": {
+    "t1": {
+     "median": 0.036718,
+     "median_abs": 0.183417,
+     "p90_abs": 0.612635
+    },
+    "t2": {
+     "median": 0.016274,
+     "median_abs": 0.153835,
+     "p90_abs": 0.562489
+    },
+    "assignment_error": {
+     "median": 0.031579,
+     "median_abs": 0.305556,
+     "p90_abs": 0.867081
+    },
+    "cz_error": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    }
+   },
+   "changed_values": {
+    "t1": 140,
+    "t2": 141,
+    "assignment_error": 136,
+    "cz_error": 0
+   }
+  },
+  {
+   "backend": "ibm_kingston",
+   "before": "2026-11-08T01:02:02-08:00",
+   "after": "2026-11-27T21:16:12-08:00",
+   "hours": 476.236,
+   "common_qubits": 142,
+   "common_couplers": 144,
+   "relative_change": {
+    "t1": {
+     "median": -0.024045,
+     "median_abs": 0.224369,
+     "p90_abs": 0.585925
+    },
+    "t2": {
+     "median": 0.004723,
+     "median_abs": 0.182232,
+     "p90_abs": 0.585286
+    },
+    "assignment_error": {
+     "median": -0.057692,
+     "median_abs": 0.226136,
+     "p90_abs": 0.779973
+    },
+    "cz_error": {
+     "median": -0.003815,
+     "median_abs": 0.174158,
+     "p90_abs": 0.562009
+    }
+   },
+   "changed_values": {
+    "t1": 142,
+    "t2": 142,
+    "assignment_error": 141,
+    "cz_error": 144
+   }
+  },
+  {
+   "backend": "ibm_kingston",
+   "before": "2026-11-27T21:16:12-08:00",
+   "after": "2026-11-28T14:37:16-08:00",
+   "hours": 17.351,
+   "common_qubits": 140,
+   "common_couplers": 137,
+   "relative_change": {
+    "t1": {
+     "median": 0.006768,
+     "median_abs": 0.208214,
+     "p90_abs": 0.57517
+    },
+    "t2": {
+     "median": -0.059957,
+     "median_abs": 0.201252,
+     "p90_abs": 0.504563
+    },
+    "assignment_error": {
+     "median": 0.139956,
+     "median_abs": 0.248288,
+     "p90_abs": 0.82079
+    },
+    "cz_error": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    }
+   },
+   "changed_values": {
+    "t1": 137,
+    "t2": 139,
+    "assignment_error": 140,
+    "cz_error": 0
+   }
+  },
+  {
+   "backend": "ibm_kingston",
+   "before": "2026-11-28T14:37:16-08:00",
+   "after": "2026-11-29T08:29:25-08:00",
+   "hours": 17.869,
+   "common_qubits": 143,
+   "common_couplers": 140,
+   "relative_change": {
+    "t1": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    },
+    "t2": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    },
+    "assignment_error": {
+     "median": -0.093023,
+     "median_abs": 0.247863,
+     "p90_abs": 0.611047
+    },
+    "cz_error": {
+     "median": -0.054018,
+     "median_abs": 0.140373,
+     "p90_abs": 0.397559
+    }
+   },
+   "changed_values": {
+    "t1": 0,
+    "t2": 0,
+    "assignment_error": 139,
+    "cz_error": 139
+   }
+  },
+  {
+   "backend": "ibm_kingston",
+   "before": "2026-11-29T08:29:25-08:00",
+   "after": "2026-11-29T10:33:09-08:00",
+   "hours": 2.062,
+   "common_qubits": 144,
+   "common_couplers": 143,
+   "relative_change": {
+    "t1": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    },
+    "t2": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    },
+    "assignment_error": {
+     "median": -0.049901,
+     "median_abs": 0.19715,
+     "p90_abs": 0.579967
+    },
+    "cz_error": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    }
+   },
+   "changed_values": {
+    "t1": 0,
+    "t2": 0,
+    "assignment_error": 143,
+    "cz_error": 0
+   }
+  },
+  {
+   "backend": "ibm_kingston",
+   "before": "2026-11-29T10:33:09-08:00",
+   "after": "2026-11-29T17:16:35-08:00",
+   "hours": 6.724,
+   "common_qubits": 142,
+   "common_couplers": 138,
+   "relative_change": {
+    "t1": {
+     "median": -0.021469,
+     "median_abs": 0.206835,
+     "p90_abs": 0.611498
+    },
+    "t2": {
+     "median": -0.019136,
+     "median_abs": 0.152375,
+     "p90_abs": 0.569549
+    },
+    "assignment_error": {
+     "median": 0.053448,
+     "median_abs": 0.288018,
+     "p90_abs": 0.786997
+    },
+    "cz_error": {
+     "median": 0.015266,
+     "median_abs": 0.113753,
+     "p90_abs": 0.388485
+    }
+   },
+   "changed_values": {
+    "t1": 139,
+    "t2": 140,
+    "assignment_error": 140,
+    "cz_error": 138
+   }
+  },
+  {
+   "backend": "ibm_kingston",
+   "before": "2026-11-29T17:16:35-08:00",
+   "after": "2026-11-30T10:50:35-08:00",
+   "hours": 17.567,
+   "common_qubits": 143,
+   "common_couplers": 142,
+   "relative_change": {
+    "t1": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    },
+    "t2": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    },
+    "assignment_error": {
+     "median": 0.0,
+     "median_abs": 0.25,
+     "p90_abs": 0.7625
+    },
+    "cz_error": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    }
+   },
+   "changed_values": {
+    "t1": 0,
+    "t2": 0,
+    "assignment_error": 141,
+    "cz_error": 0
+   }
+  },
+  {
+   "backend": "ibm_kingston",
+   "before": "2026-11-30T10:50:35-08:00",
+   "after": "2026-12-12T10:49:59-08:00",
+   "hours": 287.99,
+   "common_qubits": 142,
+   "common_couplers": 139,
+   "relative_change": {
+    "t1": {
+     "median": 0.056569,
+     "median_abs": 0.235106,
+     "p90_abs": 0.640468
+    },
+    "t2": {
+     "median": 0.03332,
+     "median_abs": 0.167698,
+     "p90_abs": 0.717412
+    },
+    "assignment_error": {
+     "median": -0.042792,
+     "median_abs": 0.205214,
+     "p90_abs": 0.477762
+    },
+    "cz_error": {
+     "median": -0.056846,
+     "median_abs": 0.166515,
+     "p90_abs": 0.526748
+    }
+   },
+   "changed_values": {
+    "t1": 142,
+    "t2": 142,
+    "assignment_error": 142,
+    "cz_error": 139
+   }
+  },
+  {
+   "backend": "ibm_kingston",
+   "before": "2026-12-12T10:49:59-08:00",
+   "after": "2026-12-12T22:42:38-08:00",
+   "hours": 11.877,
+   "common_qubits": 142,
+   "common_couplers": 141,
+   "relative_change": {
+    "t1": {
+     "median": -0.012132,
+     "median_abs": 0.169828,
+     "p90_abs": 0.471631
+    },
+    "t2": {
+     "median": -0.09662,
+     "median_abs": 0.209299,
+     "p90_abs": 0.60518
+    },
+    "assignment_error": {
+     "median": 0.0,
+     "median_abs": 0.195937,
+     "p90_abs": 0.68879
+    },
+    "cz_error": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    }
+   },
+   "changed_values": {
+    "t1": 133,
+    "t2": 142,
+    "assignment_error": 137,
+    "cz_error": 0
+   }
+  },
+  {
+   "backend": "ibm_kingston",
+   "before": "2026-12-12T22:42:38-08:00",
+   "after": "2026-12-13T13:09:52-08:00",
+   "hours": 14.454,
+   "common_qubits": 144,
+   "common_couplers": 144,
+   "relative_change": {
+    "t1": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    },
+    "t2": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    },
+    "assignment_error": {
+     "median": 0.066392,
+     "median_abs": 0.279915,
+     "p90_abs": 0.895894
+    },
+    "cz_error": {
+     "median": 0.009257,
+     "median_abs": 0.121217,
+     "p90_abs": 0.463461
+    }
+   },
+   "changed_values": {
+    "t1": 0,
+    "t2": 0,
+    "assignment_error": 139,
+    "cz_error": 143
+   }
+  },
+  {
+   "backend": "ibm_kingston",
+   "before": "2026-12-13T13:09:52-08:00",
+   "after": "2026-12-13T19:48:37-08:00",
+   "hours": 6.646,
+   "common_qubits": 145,
+   "common_couplers": 146,
+   "relative_change": {
+    "t1": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    },
+    "t2": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    },
+    "assignment_error": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    },
+    "cz_error": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    }
+   },
+   "changed_values": {
+    "t1": 0,
+    "t2": 0,
+    "assignment_error": 0,
+    "cz_error": 0
+   }
+  },
+  {
+   "backend": "ibm_kingston",
+   "before": "2026-12-13T19:48:37-08:00",
+   "after": "2026-12-14T08:42:34-08:00",
+   "hours": 12.899,
+   "common_qubits": 143,
+   "common_couplers": 143,
+   "relative_change": {
+    "t1": {
+     "median": 0.0,
+     "median_abs": 0.178939,
+     "p90_abs": 0.596337
+    },
+    "t2": {
+     "median": 0.067807,
+     "median_abs": 0.218911,
+     "p90_abs": 0.639377
+    },
+    "assignment_error": {
+     "median": -0.054795,
+     "median_abs": 0.219512,
+     "p90_abs": 0.589744
+    },
+    "cz_error": {
+     "median": 0.013735,
+     "median_abs": 0.133904,
+     "p90_abs": 0.639324
+    }
+   },
+   "changed_values": {
+    "t1": 137,
+    "t2": 142,
+    "assignment_error": 142,
+    "cz_error": 143
+   }
+  },
+  {
+   "backend": "ibm_kingston",
+   "before": "2026-12-14T08:42:34-08:00",
+   "after": "2026-12-14T22:51:57-08:00",
+   "hours": 14.156,
+   "common_qubits": 142,
+   "common_couplers": 141,
+   "relative_change": {
+    "t1": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    },
+    "t2": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    },
+    "assignment_error": {
+     "median": 0.032548,
+     "median_abs": 0.194097,
+     "p90_abs": 0.654003
+    },
+    "cz_error": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    }
+   },
+   "changed_values": {
+    "t1": 0,
+    "t2": 0,
+    "assignment_error": 140,
+    "cz_error": 0
+   }
+  },
+  {
+   "backend": "ibm_kingston",
+   "before": "2026-12-14T22:51:57-08:00",
+   "after": "2026-12-25T21:52:53-08:00",
+   "hours": 263.016,
+   "common_qubits": 138,
+   "common_couplers": 127,
+   "relative_change": {
+    "t1": {
+     "median": -0.023372,
+     "median_abs": 0.18947,
+     "p90_abs": 0.577466
+    },
+    "t2": {
+     "median": -0.098852,
+     "median_abs": 0.200344,
+     "p90_abs": 0.602766
+    },
+    "assignment_error": {
+     "median": 0.048611,
+     "median_abs": 0.228195,
+     "p90_abs": 0.728151
+    },
+    "cz_error": {
+     "median": 0.101077,
+     "median_abs": 0.179902,
+     "p90_abs": 0.787645
+    }
+   },
+   "changed_values": {
+    "t1": 137,
+    "t2": 138,
+    "assignment_error": 135,
+    "cz_error": 127
+   }
+  },
+  {
+   "backend": "ibm_kingston",
+   "before": "2026-12-25T21:52:53-08:00",
+   "after": "2026-12-26T20:15:12-08:00",
+   "hours": 22.372,
+   "common_qubits": 130,
+   "common_couplers": 122,
+   "relative_change": {
+    "t1": {
+     "median": -0.040614,
+     "median_abs": 0.179271,
+     "p90_abs": 0.655365
+    },
+    "t2": {
+     "median": -0.055626,
+     "median_abs": 0.158155,
+     "p90_abs": 0.463562
+    },
+    "assignment_error": {
+     "median": -0.06101,
+     "median_abs": 0.213465,
+     "p90_abs": 0.598039
+    },
+    "cz_error": {
+     "median": -0.011706,
+     "median_abs": 0.178956,
+     "p90_abs": 0.576365
+    }
+   },
+   "changed_values": {
+    "t1": 127,
+    "t2": 130,
+    "assignment_error": 127,
+    "cz_error": 122
+   }
+  },
+  {
+   "backend": "ibm_kingston",
+   "before": "2026-12-26T20:15:12-08:00",
+   "after": "2026-12-27T14:35:59-08:00",
+   "hours": 18.346,
+   "common_qubits": 128,
+   "common_couplers": 119,
+   "relative_change": {
+    "t1": {
+     "median": 0.0,
+     "median_abs": 0.176567,
+     "p90_abs": 0.520685
+    },
+    "t2": {
+     "median": -0.004286,
+     "median_abs": 0.154034,
+     "p90_abs": 0.573534
+    },
+    "assignment_error": {
+     "median": 0.032534,
+     "median_abs": 0.231462,
+     "p90_abs": 0.625872
+    },
+    "cz_error": {
+     "median": 0.0,
+     "median_abs": 0.12014,
+     "p90_abs": 0.571057
+    }
+   },
+   "changed_values": {
+    "t1": 125,
+    "t2": 128,
+    "assignment_error": 127,
+    "cz_error": 118
+   }
+  },
+  {
+   "backend": "ibm_kingston",
+   "before": "2026-12-27T14:35:59-08:00",
+   "after": "2026-12-29T12:38:42-08:00",
+   "hours": 46.045,
+   "common_qubits": 132,
+   "common_couplers": 121,
+   "relative_change": {
+    "t1": {
+     "median": -0.011275,
+     "median_abs": 0.207514,
+     "p90_abs": 0.531054
+    },
+    "t2": {
+     "median": 0.122563,
+     "median_abs": 0.201015,
+     "p90_abs": 0.718849
+    },
+    "assignment_error": {
+     "median": 0.049079,
+     "median_abs": 0.238674,
+     "p90_abs": 0.688632
+    },
+    "cz_error": {
+     "median": -0.02955,
+     "median_abs": 0.126544,
+     "p90_abs": 0.459583
+    }
+   },
+   "changed_values": {
+    "t1": 131,
+    "t2": 132,
+    "assignment_error": 128,
+    "cz_error": 121
+   }
+  },
+  {
+   "backend": "ibm_kingston",
+   "before": "2026-12-29T12:38:42-08:00",
+   "after": "2026-12-29T18:14:02-08:00",
+   "hours": 5.589,
+   "common_qubits": 144,
+   "common_couplers": 144,
+   "relative_change": {
+    "t1": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    },
+    "t2": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    },
+    "assignment_error": {
+     "median": 0.007812,
+     "median_abs": 0.237911,
+     "p90_abs": 0.56533
+    },
+    "cz_error": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    }
+   },
+   "changed_values": {
+    "t1": 0,
+    "t2": 0,
+    "assignment_error": 142,
+    "cz_error": 0
+   }
+  },
+  {
+   "backend": "ibm_kingston",
+   "before": "2026-12-29T18:14:02-08:00",
+   "after": "2026-12-30T22:09:54-08:00",
+   "hours": 27.931,
+   "common_qubits": 136,
+   "common_couplers": 130,
+   "relative_change": {
+    "t1": {
+     "median": -0.002431,
+     "median_abs": 0.202526,
+     "p90_abs": 0.519629
+    },
+    "t2": {
+     "median": -0.09786,
+     "median_abs": 0.173336,
+     "p90_abs": 0.443066
+    },
+    "assignment_error": {
+     "median": 0.155068,
+     "median_abs": 0.375812,
+     "p90_abs": 1.370977
+    },
+    "cz_error": {
+     "median": 0.079315,
+     "median_abs": 0.131857,
+     "p90_abs": 0.634405
+    }
+   },
+   "changed_values": {
+    "t1": 135,
+    "t2": 136,
+    "assignment_error": 135,
+    "cz_error": 130
+   }
+  },
+  {
+   "backend": "ibm_kingston",
+   "before": "2026-12-30T22:09:54-08:00",
+   "after": "2026-12-31T17:59:31-08:00",
+   "hours": 19.827,
+   "common_qubits": 137,
+   "common_couplers": 132,
+   "relative_change": {
+    "t1": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    },
+    "t2": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    },
+    "assignment_error": {
+     "median": -0.179054,
+     "median_abs": 0.355263,
+     "p90_abs": 0.792118
+    },
+    "cz_error": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    }
+   },
+   "changed_values": {
+    "t1": 0,
+    "t2": 0,
+    "assignment_error": 134,
+    "cz_error": 0
+   }
+  },
+  {
+   "backend": "ibm_marrakesh",
+   "before": "2026-10-16T08:08:14-07:00",
+   "after": "2026-10-16T11:51:09-07:00",
+   "hours": 3.715,
+   "common_qubits": 125,
+   "common_couplers": 113,
+   "relative_change": {
+    "t1": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    },
+    "t2": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    },
+    "assignment_error": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    },
+    "cz_error": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    }
+   },
+   "changed_values": {
+    "t1": 0,
+    "t2": 0,
+    "assignment_error": 0,
+    "cz_error": 0
+   }
+  },
+  {
+   "backend": "ibm_marrakesh",
+   "before": "2026-10-16T11:51:09-07:00",
+   "after": "2026-10-20T19:17:37-07:00",
+   "hours": 103.441,
+   "common_qubits": 107,
+   "common_couplers": 79,
+   "relative_change": {
+    "t1": {
+     "median": 0.041498,
+     "median_abs": 0.20459,
+     "p90_abs": 0.663486
+    },
+    "t2": {
+     "median": -0.008668,
+     "median_abs": 0.298523,
+     "p90_abs": 1.102201
+    },
+    "assignment_error": {
+     "median": 0.083333,
+     "median_abs": 0.457143,
+     "p90_abs": 2.2
+    },
+    "cz_error": {
+     "median": -0.072108,
+     "median_abs": 0.237116,
+     "p90_abs": 0.60057
+    }
+   },
+   "changed_values": {
+    "t1": 107,
+    "t2": 107,
+    "assignment_error": 107,
+    "cz_error": 79
+   }
+  },
+  {
+   "backend": "ibm_marrakesh",
+   "before": "2026-10-20T19:17:37-07:00",
+   "after": "2026-11-06T11:10:17-08:00",
+   "hours": 400.878,
+   "common_qubits": 107,
+   "common_couplers": 77,
+   "relative_change": {
+    "t1": {
+     "median": 0.037877,
+     "median_abs": 0.232985,
+     "p90_abs": 0.789691
+    },
+    "t2": {
+     "median": 0.050242,
+     "median_abs": 0.223719,
+     "p90_abs": 1.141422
+    },
+    "assignment_error": {
+     "median": 0.272727,
+     "median_abs": 0.666667,
+     "p90_abs": 1.930317
+    },
+    "cz_error": {
+     "median": 0.007921,
+     "median_abs": 0.245131,
+     "p90_abs": 0.96844
+    }
+   },
+   "changed_values": {
+    "t1": 107,
+    "t2": 107,
+    "assignment_error": 105,
+    "cz_error": 77
+   }
+  },
+  {
+   "backend": "ibm_marrakesh",
+   "before": "2026-11-06T11:10:17-08:00",
+   "after": "2026-11-29T08:16:26-08:00",
+   "hours": 549.102,
+   "common_qubits": 121,
+   "common_couplers": 103,
+   "relative_change": {
+    "t1": {
+     "median": 0.021815,
+     "median_abs": 0.191436,
+     "p90_abs": 0.853233
+    },
+    "t2": {
+     "median": 0.030034,
+     "median_abs": 0.245163,
+     "p90_abs": 0.848859
+    },
+    "assignment_error": {
+     "median": -0.105263,
+     "median_abs": 0.392857,
+     "p90_abs": 1.375
+    },
+    "cz_error": {
+     "median": -0.006856,
+     "median_abs": 0.250137,
+     "p90_abs": 0.680145
+    }
+   },
+   "changed_values": {
+    "t1": 121,
+    "t2": 121,
+    "assignment_error": 121,
+    "cz_error": 103
+   }
+  },
+  {
+   "backend": "ibm_marrakesh",
+   "before": "2026-11-29T08:16:26-08:00",
+   "after": "2026-11-29T10:23:43-08:00",
+   "hours": 2.121,
+   "common_qubits": 136,
+   "common_couplers": 132,
+   "relative_change": {
+    "t1": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    },
+    "t2": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    },
+    "assignment_error": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    },
+    "cz_error": {
+     "median": 0.0,
+     "median_abs": 0.0,
+     "p90_abs": 0.0
+    }
+   },
+   "changed_values": {
+    "t1": 0,
+    "t2": 0,
+    "assignment_error": 0,
+    "cz_error": 0
+   }
+  }
+ ]
+}
