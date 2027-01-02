@@ -196,6 +196,8 @@ Replay: `python more_images.py score best-member/more-images.json` gives the tab
 - **S1 and S2 could hardly fail:** sector 59 had found 11 and 13 of 16 bodies at 0.72 e/s. One peak of the 244 may be noise: it lies 1.9 pixels from its body, its track 6.1, and its rank is 0.86.
 - **Scope:** one flux, equal in both sectors; one held image for each chip, planted again and again, so the bodies are no independent draws of the noise and the limits are too narrow by an unknown amount. The false-alarm rate at a measured peak is below.
 
+The run took 2.3 hours on one NVIDIA RTX 4090 Laptop GPU beside other work.
+
 ### False alarms at a measured peak
 
 **At the members of a measured peak the rank lets 0.84 percent of the noise pass on chip 4 and 0.76 on chip 3, near the 0.8 and 0.9 expected and under the nominal 1.** The member groups of the measured peaks were moved at random over the sixteen further fields of each chip, which hold no planted body ([predictions](PREDICTIONS-chain-null.md), [script](chain_null.py), [record](best-member/chain/null.json)).
@@ -207,9 +209,9 @@ Replay: `python more_images.py score best-member/more-images.json` gives the tab
 | 2 to 10 members | 4,258: 0.80, limits 0.56 and 1.04 | 5,792: 0.66, limits 0.24 and 1.08 |
 | More | 5,810: 0.68, limits 0.41 and 0.96 | 3,422: 0.84, limits 0.36 and 1.33 |
 
-- **N0 to N3 hold on both chips.** N1 and N3 ask only that the lower limit is not over 1 percent, which a rate well over 1 could still meet. The upper limits say more: with the image as the unit, a rate over all groups above 1.1 percent is excluded, and one of 1.3 for a single member is not.
+- **N0 to N3 hold on both chips.** N1 and N3 ask only that the lower limit is not over 1 percent, which a rate well over 1 could still meet. The upper limits say more, with the image as the unit: over all groups 1.05 and 1.04 percent, or 1.13 and 1.07 by the bootstrap that allows for skew. The run shows no excess over 1 percent; it does not show a rate under it. For a single member the skewed limits are 1.37 and 1.35.
+- **Known answer.** Groups of more than ten members, which are like those of a true path, pass at 0.68 and 0.84 percent, where the earlier test found 0.72 and 0.81 for the latter.
 - **Noise does not explain the bodies gained at the measured peak.** At the true path 59 and 60 of the 128 bodies fail, and at this rate noise would pass 0.5 of them. The chain gained 7 and 8. The likely cause is that another track near the body holds part of its light, which finds the body and not its orbit.
 - **One peak, one test.** A search ranks every peak of sector 59, and its number of false alarms grows with them. That number is not measured here.
+- **Time:** 11 minutes on the same card.
 
-
-The run took 2.3 hours on one NVIDIA RTX 4090 Laptop GPU beside other work.

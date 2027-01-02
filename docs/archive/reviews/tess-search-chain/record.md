@@ -32,5 +32,6 @@ All four recomputed the table of the page and got its numbers, and none found a 
 | A line over 120 characters | agy | Fixed in `5a45fe76f` |
 | `search_chain.py` computes the members of every body again for each body | DeepSeek | Refuted: the call is an argument of `zip` and runs once an arm |
 | The window of a peak is centered on the rounded place, so a peak could lie 2.5 pixels off | agy | Boundary: the farthest in the record lies 1.9 pixels off |
+| The run time stood under the wrong section; the limits lacked those that allow for skew; `chain_null.py` and the change of the kernel came after the heads that the readers saw | Advisor | Fixed: time and limits. The added code goes to a reader of its own, below |
 | `snr59` is read at the true place | Andorra | Boundary: a reported field that no verdict reads |
 | The predictions say that no score had been seen, while earlier scores are on record | DeepSeek | Refuted: they say so of the scores at 1.0 e/s in sector 59 and at a measured peak, and list the earlier ones |
