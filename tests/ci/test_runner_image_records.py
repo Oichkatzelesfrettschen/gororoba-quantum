@@ -323,10 +323,11 @@ def test_the_overlay_hides_git_keeps_the_tree_and_passes_the_status(tmp_path: Pa
     scratch.mkdir()
     (tree / "local" / "clone" / ".git").mkdir(parents=True)
     (tree / ".git").mkdir()
-    (scratch / "git").write_text("".join(f"{name}\n" for name in records.tree_state(tree)[1]))
+    (tree / "local" / "clone").chmod(0o550)
+    records.list_hidden(scratch, records.tree_state(tree)[1])
     (tree / "record.json").write_text("old\n")
     (tree / "ci" / "runner_image.sh").write_text(
-        "[ ! -e .git ] && [ -d local/clone ] && [ ! -e local/clone/.git ] || exit 9\n"
+        "[ ! -e .git ] && [ $(stat -c %a local/clone) = 550 ] && [ ! -e local/clone/.git ] || exit 9\n"
         'echo new > record.json\nmkdir out\necho "$1" > out/made\nexit 3\n'
     )
     status = subprocess.run([*probe[:4], "sh", "-c", records.OVERLAY, "sh", str(scratch), str(tree), "word"])

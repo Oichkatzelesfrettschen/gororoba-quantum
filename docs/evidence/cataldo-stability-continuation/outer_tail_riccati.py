@@ -659,6 +659,11 @@ def self_test() -> None:
     with no declared error must miss the reference."""
     import mpmath as mp
 
+    draw = np.random.default_rng(1)
+    a, b = (draw.normal(size=(5, 4, 6)) + 1j * draw.normal(size=(5, 4, 6)) for _ in range(2))
+    a[:, 1, 2], a[2], b[3, 0] = 0, 0, -0.0
+    one_by_one = np.stack([conv2(x, y) for x, y in zip(a, b, strict=True)])
+    ope.require(conv2_stack(a, b).tobytes() == one_by_one.tobytes(), "the stacked products differ from conv2")
     mp.mp.dps = 40
     terms = potential_terms(comparison=True)
     s, c = complex(7e-4, 0.0185), 10.0

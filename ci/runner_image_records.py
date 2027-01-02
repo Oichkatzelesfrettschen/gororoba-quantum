@@ -408,16 +408,17 @@ def written_since(start_ns: int, root: Path) -> list[Path]:
 
 
 # Mounts $2 under a private writable layer in $1 and runs $3... from the mount. The character device 0/0 is overlayfs's
-# mark of a deleted name, so each .git that $1/git lists is absent from the mount. `unshare -m` ends the mount with the
-# command.
+# mark of a deleted name, so each .git that $1/git lists is absent from the mount; $1/parents lists their directories.
+# `unshare -m` ends the mount with the command.
 OVERLAY = """set -eu
 scratch=$1 tree=$2
 shift 2
 mkdir "$scratch/upper" "$scratch/work" "$scratch/tree"
 while IFS= read -r name; do
-	mkdir -p "$(dirname "$scratch/upper/$name")"
-	mknod "$scratch/upper/$name" c 0 0
-done <"$scratch/git"
+	mkdir "$scratch/upper/$name"
+	chmod --reference="$tree/$name" "$scratch/upper/$name"
+done <"$scratch/parents"
+while IFS= read -r name; do mknod "$scratch/upper/$name" c 0 0; done <"$scratch/git"
 mount -t overlay overlay -o "lowerdir=$tree,upperdir=$scratch/upper,workdir=$scratch/work" "$scratch/tree"
 cd "$scratch/tree"
 exec sh ci/runner_image.sh "$@"
@@ -446,6 +447,13 @@ def tree_state(root: Path) -> tuple[dict[str, tuple[int, ...]], list[str]]:
     return found, sorted(hidden)
 
 
+def list_hidden(scratch: Path, hidden: list[str]) -> None:
+    """Write the two lists OVERLAY reads: every .git, and the directories that hold them, each after its own parent."""
+    parents = {parent.as_posix() for name in hidden for parent in Path(name).parents} - {"."}
+    for name, lines in (("git", hidden), ("parents", sorted(parents))):
+        (scratch / name).write_text("".join(f"{line}\n" for line in lines), encoding="utf-8")
+
+
 def write(command: list[str]) -> int:
     """Run command in the runner image over an overlay of the tree, then copy back and receipt what it wrote.
 
@@ -463,7 +471,7 @@ def write(command: list[str]) -> int:
     scratch = Path(tempfile.mkdtemp(prefix="write-", dir=RECEIPTS.parent))
     try:
         before, hidden = tree_state(ROOT)
-        (scratch / "git").write_text("".join(f"{name}\n" for name in hidden), encoding="utf-8")
+        list_hidden(scratch, hidden)
         # A mode change copies a file up with its old time, and those bytes came from the host. The kernel stamps a
         # write with its coarse clock, which trails time.time_ns() by at most one tick (10 ms at HZ=100); the pause
         # puts every file of the tree below the margin.

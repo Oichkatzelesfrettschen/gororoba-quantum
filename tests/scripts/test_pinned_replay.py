@@ -179,6 +179,8 @@ def test_a_pool_worker_runs_the_replacement() -> None:
 
 
 def test_a_spawned_pool_takes_the_installed_functions(tmp_path: Path) -> None:
+    if len(os.sched_getaffinity(0)) < 2:
+        pytest.skip("a pool needs two CPUs; one runs the map in place")
     script = tmp_path / "launch.py"
     script.write_text(
         f"import sys; sys.path[:0] = [{str(ROOT / 'scripts')!r}, {str(ROOT / 'gororoba_quantum')!r}]\n"
