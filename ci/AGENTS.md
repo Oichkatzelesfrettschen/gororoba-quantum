@@ -7,7 +7,7 @@ flow; CLAUDE.md loads this file.
 
 ## Layout and gates
 
-Read [`layout-and-gates.md`](layout-and-gates.md#layout-and-gates) before changing a workflow, a CI job, a gate, a pin, the sparse checkout or the behavioral suite, and before choosing a scratch location, setting a BLAS thread or CPU-dispatch variable, or vectorizing an estimator or fit. A file that a gate script byte-compares in its own `--check` needs no `replays` entry. The paragraphs below apply to every Python change.
+Read [`layout-and-gates.md`](layout-and-gates.md#layout-and-gates) before changing a workflow, a CI job, a gate, a pin, the sparse checkout or the behavioral suite, and before choosing a scratch location, setting a BLAS thread or CPU-dispatch variable, or vectorizing an estimator or fit. A file that a gate's own `--check` byte-compares, outside the forms listed there, needs no `replays` entry. The rest covers Python changes.
 
 **Host environments.** A system interpreter drifts from the pins as the host
 upgrades packages, so local runs use `sh ci/build_host_envs.sh`, which builds

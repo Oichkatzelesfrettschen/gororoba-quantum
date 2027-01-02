@@ -92,6 +92,8 @@ def kernel_mod(matrix: Matrix, columns: int, prime: int) -> Matrix:
 
 def gaussian_rref(matrix: Sequence[Sequence[Gauss]]) -> tuple[list[list[Gauss]], list[int]]:
     """The nonzero rows of the reduced echelon form over Q(i), and its pivot columns."""
+    if matrix:
+        _require_width(matrix, len(matrix[0]))
     rows = [row for row in matrix if any(re or im for re, im in row)]
     if not rows:
         return [], []
