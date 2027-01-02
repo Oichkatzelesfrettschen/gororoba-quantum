@@ -93,6 +93,10 @@ def test_a_command_that_is_not_applied_is_refused(line: str) -> None:
 
 
 def test_an_arrival_without_its_receiver_is_refused() -> None:
+    if epta.flags([]):
+        raise AssertionError
+    with pytest.raises(ValueError, match="without its receiver"):
+        epta.arrival_lines("x 1400 55000 1 g\n", SPIN)
     with pytest.raises(ValueError, match="without its receiver"):
         epta.arrival_lines("x 1400 55000 1 g -group A\n", SPIN)
 

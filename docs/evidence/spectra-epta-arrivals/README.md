@@ -59,7 +59,7 @@ The least statistic that 1 percent of the noise reaches is 21.0 and 21.2. The co
 | G4, no name for the published residuals of `DR2new` | none; the highest peak, 20.7 at 34.5 days, is reached by 1.1 percent of the noise | yes, closely |
 
 - **What this excludes.** A sinusoid that keeps its amplitude, and one that is there only in the years of NANOGrav. The power then belongs to the NANOGrav arrivals or to what their model leaves in them. `hypothesis:` solar wind, since the pulsar lies 0.06 degrees from the ecliptic: the NANOGrav file sets its density to zero and fits the dispersion of each epoch, and the EPTA file fits 9.7 per cubic centimeter.
-- **The noise could hide a signal, and does not here.** The release fitted its noise to these same residuals, and red noise can swell to take a slow sinusoid. With a signal planted at eight phases and the red noise fitted again at its 30 frequencies, the statistic at 196 days falls from 451 in the mean to 40 to 46, still twice the threshold, and the slope of the noise goes to 0, where the published slope is 2.9. At 30.9 days, beyond the frequencies of the noise, it stays at 1,660 to 1,980. A reader who fitted the dispersion and a scale of the errors again as well found 44 and 1,253. These numbers are not in the record.
+- **The noise could hide a signal, and does not here.** The release fitted its noise to these same residuals, and red noise can swell to take a slow sinusoid. Three readers planted the 196-day signal and fitted the noise again. The statistic fell from some 450 to between 33 and 50, where refitted noise alone reaches 22 in 1 percent of the draws, and the slope of the red noise went to 0, where the published slope is 2.9. At 30.9 days, beyond the frequencies of the noise, it stayed at 1,253 in one refit, with dispersion and error scale freed as well, and at 1,946 in another. These numbers are the readers' and stand in no record here.
 - **G3 could hardly fail:** the planted signal has an expected statistic of 1,700 and 290 against a threshold of 21.
 
 ## Replay
@@ -71,4 +71,4 @@ The least statistic that 1 percent of the noise reaches is 21.0 and 21.2. The co
 "$PYTHON" scan_j1022.py RELEASE --nanograv NANOGRAV --out j1022.json                      # half a minute
 ```
 
-A second run of the scan gave every number again within 2 parts in a million; the inputs were equal to the bit, and rounding in a nearly degenerate fit makes the rest.
+With one thread for the linear algebra, a second run gives every number again to the bit. With four threads the numbers move by at most 6 parts in a million.
