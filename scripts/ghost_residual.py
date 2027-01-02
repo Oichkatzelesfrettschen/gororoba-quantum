@@ -237,7 +237,11 @@ def channel_key(error: Any) -> bytes:
                 (
                     complete_name(instruction.operation),
                     tuple(circuit.find_bit(q).index for q in instruction.qubits),
-                    tuple(p.tobytes() if isinstance(p, np.ndarray) else p for p in instruction.operation.params),
+                    getattr(instruction.operation, "unit", None),
+                    tuple(
+                        (p.shape, p.dtype.str, p.tobytes()) if isinstance(p, np.ndarray) else p
+                        for p in instruction.operation.params
+                    ),
                 )
                 for instruction in circuit.data
             ),
@@ -405,8 +409,9 @@ def groups_of(replicas: list[dict[str, Any]]) -> list[list[int]]:
 def pooled_laws(items: list[Item]) -> list[list[float]]:
     """law of each item, on one pool of the full worker budget and one item per task.
 
-    parallel.ordered_map sizes its pool by the number of items and starts a new pool when that number changes. The
-    steps of a search ask for 1 to 32 laws in turn, so its workers lived a few seconds each and mostly imported Qiskit.
+    parallel.ordered_map takes one worker for each item up to the budget and starts a new pool when that count changes.
+    The steps of a search ask for 1 to 32 laws in turn, so its workers lived a few seconds each and mostly imported
+    Qiskit.
     """
     budget = parallel.workers()
     if budget == 1 or len(items) < 2:
@@ -1017,11 +1022,30 @@ def describe(model: Model) -> dict[str, Any]:
     }
 
 
+def code_digest(source: Path) -> str:
+    """One digest of an input file and of every module of this repository that the process has loaded."""
+    import dynamic_density  # noqa: F401  (a law loads it, and its bytes belong to the digest)
+
+    files = {Path(f).resolve() for m in list(sys.modules.values()) if (f := getattr(m, "__file__", None))}
+    read = [source, *sorted(f for f in files if f.is_relative_to(ROOT))]
+    return hashlib.sha256(b"".join(hashlib.sha256(f.read_bytes()).digest() for f in read)).hexdigest()
+
+
+def resumable(path: Path, digest: str) -> dict[str, Any]:
+    """The unfinished record at path, when the digest beside it says that this code began it; else an empty one."""
+    mark = path.with_suffix(".code")
+    if path.is_file() and mark.is_file() and mark.read_text(encoding="utf-8") == digest:
+        return dict(json.loads(path.read_text(encoding="utf-8")))
+    path.write_text('{"runs": {}}\n', encoding="utf-8")
+    mark.write_text(digest, encoding="utf-8")
+    return {"runs": {}}
+
+
 def run(path: Path) -> None:
     start = time.time()
     models = load_models()
     # An interrupted run resumes: a rung already in the file keeps its fit.
-    retained = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {"runs": {}}
+    retained = resumable(path, code_digest(ghost_run.INDEX))
     out: dict[str, Any] = {
         "schema": SCHEMA,
         "seeds": {"split": SPLIT_SEED, "null": NULL_SEED, "null_draws": NULL_DRAWS},
@@ -1047,6 +1071,7 @@ def run(path: Path) -> None:
     print(f"ladders and transfer done in {time.time() - start:.0f} s", flush=True)
     for name, model in models.items():
         run_leave_one_out(name, model, out["runs"][name], save)
+    path.with_suffix(".code").unlink(missing_ok=True)
     print(f"done in {time.time() - start:.0f} s", flush=True)
 
 
@@ -1112,6 +1137,9 @@ def check_leave_one_out(model: Model, record: dict[str, Any], what: str) -> None
             for p, like in ((before, base[k]), (after, row["params"][k])):
                 names = ([n[:-1] for n in p], [n[:-1] for n in like])
                 require(names[0] == names[1], f"{what} rung {rung}: parameters of replica {k}")
+                for name, *_, value in p:
+                    low, high, _ = KINDS[name]
+                    require(low <= value <= high, f"{what} rung {rung}: {name} = {value} of replica {k} leaves its box")
         same(json.loads(json.dumps(scored_rows(model, chosen, pairs))), kept, f"{what} rung {rung} leave-one-out")
 
 

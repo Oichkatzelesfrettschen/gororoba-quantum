@@ -90,7 +90,7 @@ combination of 020454 reaches its floor on members left out (0.0079).
 
 The refits start from the full fit, which read the member, and take the three finest steps. A rerun of rung 0 and the
 combination from the plain start with every step size gives 0.0482 to 0.0277 on 055624 and 0.0234 to 0.0076 on 020454, so
-the start carries no gain there. It was not run for 152922, for the other rungs, and its parameters are not retained.
+the start carries no gain there ([plain-start.md](plain-start.md)). It was not run for 152922 or for the other rungs.
 
 ## Two splits
 
@@ -140,7 +140,9 @@ they carry the rung 0 values of c and r. In rung 5 they carry rung 5's global c,
 Rungs 2 and 3 move the fitted effective rates (factor times calibrated error) cyclically among the elements of a group
 with the group's rate sum kept; an element of calibrated rate 0 stays out of the cycle. A moved rate can ask for a
 factor outside the box that bounds the fit. With those factors cut to the box, the best shift still stays above its rung on
-the fit half in all nine cases (the cut matters most on rung 2 of 152922, 0.0500 to 0.0410, against 0.0257 for the rung; not in result.json). The moved-idle and moved-flip
+the fit half in all nine cases (the cut matters most on rung 2 of 152922, 0.0500 to 0.0410, against 0.0257 for the rung; [plain-start.md](plain-start.md)).
+The control scores the channel that each factor gives, so a rate moved onto or off a coupler on the relaxation floor
+changes the channel less than the sum of rates says. The moved-idle and moved-flip
 placebos of rungs 1, 1b and 4, and so of rung 5, separate less (`control.limit` in result.json):
 
 - Rungs 1 and 1b: the moved idle changes the qubit that idles and the time it idles at once, since it lands in one

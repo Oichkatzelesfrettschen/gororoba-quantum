@@ -30,13 +30,28 @@ Pull request 1666, tier T3. The second pass read [brief.md](brief.md); the first
 |---|---|---|
 | Refits without a member start from the full fit, which read it | opencode, andorra | tested: from the plain start the combination gives 0.0277 against 0.0276 on 055624 and 0.0076 against 0.0079 on 020454, with equal baselines. Not run on 152922; the README says so |
 | Rungs 2 and 3 hold c and r of the full fit | opencode, andorra | boundary: both sides hold them, and the README says so |
-| Shuffled factors leave the boxes | opencode | tested: cut to the boxes, the controls still fail in all nine cases. README |
+| Shuffled factors leave the boxes | opencode | tested: cut to the boxes, the controls still fail in all nine cases ([plain-start.md](../../../evidence/ghost-error-residual/plain-start.md)) |
+| Shuffled rates ignore the relaxation floor | opencode | boundary: the control scores the channel each factor gives, floor included; the README says that the sum of rates is then no sum of errors |
 | A factor on the relaxation floor is no upper bound | opencode | survives: field renamed `cz_on_relaxation_floor`, wording corrected |
 | `--check` refits two entries of the transfer, and a factor on a rate of 0 can change unseen | opencode | survives: the README says both |
+| `--check` reads no box for the parameters of refits without a member | opencode | survives: it does now |
+| Rung 4 of 020454 counts m although it stands at 0 | opencode | boundary: m is fitted there and is listed in `at_bounds` |
 | The second predictions file gives a time after its commit | opencode | survives: the README gives the commit's time; the file keeps its bytes |
 | The detuning trial has no record, and "what remains" names a mechanism | opencode | survives: the trial is a lead, the phase a hypothesis without a test |
 | "No tested model" holds for a coordinate search inside boxes | opencode, andorra | survives: said at the head of the README |
-| A cache key leaves out the definition of a custom gate | opencode | survives: such a gate is refused, with a test. The snapshots hold none |
-| Kept angles are not bound to the code | opencode, andorra | survives: the key holds the digest of every module of the repository that the run loads |
+| A cache key leaves out the definition of a custom gate | opencode | survives: such a gate is refused, with a test, and the key holds the shape and type of arrays and the unit of a delay. The snapshots hold none |
+| Kept angles are not bound to the code | opencode, andorra | survives: both scripts resume only under the digest of every module of the repository that the run loads, with tests of each |
 | "No fit to shot noise" reads as a comparison of sizes | andorra | survives: reworded |
 | Why c and r count in rungs 2 and 3 | andorra | survives: said |
+
+## The Advisor
+
+Read 061f05c03.
+
+| Finding | Disposition |
+|---|---|
+| The checks had not passed on that head, and the cached-equals-uncached test had not run in its present form | done before the hosted round; the pull request gives the head |
+| Parts of compound findings had no disposition | survives: added above, with the resume of `ghost_residual.run` and the boxes of the refits repaired |
+| The plain-start refits and the cut controls had no record | survives: plain-start.md |
+| No local reader has read the code after a2d01b5ca | survives: digest keys, the refusal of custom gates, both resumes and the field's new name are put to the hosted round |
+| The full repeat was not finished | open when this was written: the pull request states its result |

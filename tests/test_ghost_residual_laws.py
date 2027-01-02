@@ -14,6 +14,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import ghost_phase  # noqa: E402
 import ghost_residual  # noqa: E402
 
 import calibration_snapshot  # noqa: E402
@@ -101,3 +102,59 @@ def test_the_pool_keeps_its_workers_when_the_number_of_laws_changes(monkeypatch:
         require(os.getpid() not in set().union(*seen), "a law ran in the parent")
     finally:
         parallel._shutdown()
+
+
+def test_a_record_resumes_only_under_the_code_that_began_it(tmp_path: Path) -> None:
+    path = tmp_path / "result.json"
+    path.write_text('{"runs": {"old": {}}}', encoding="utf-8")
+    require(ghost_residual.resumable(path, "a") == {"runs": {}}, "a record without a mark was resumed")
+    require(ghost_residual.resumable(path, "a") == {"runs": {}}, "a run stopped before its first save kept old fits")
+    path.write_text('{"runs": {"new": {}}}', encoding="utf-8")
+    require(ghost_residual.resumable(path, "a") == {"runs": {"new": {}}}, "the same code did not resume")
+    require(ghost_residual.resumable(path, "b") == {"runs": {}}, "other code resumed the record")
+
+
+def test_the_phase_run_keeps_each_angle_until_it_ends(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    fitted: list[float] = []
+
+    def stopping(item: tuple[str, float]) -> dict[str, Any]:
+        if len(fitted) == 3:
+            raise KeyboardInterrupt
+        fitted.append(item[1])
+        return {"phi": item[1], "log_likelihood": 0.0, "held": 0.0}
+
+    def counting(item: tuple[str, float]) -> dict[str, Any]:
+        fitted.append(item[1])
+        return {"phi": item[1], "log_likelihood": 0.0, "held": 0.0}
+
+    name = next(name for name in ghost_residual.RUNS if ghost_phase.SCAN_RUN in name)
+    monkeypatch.setattr(ghost_phase, "scan", lambda model, row: {})
+    monkeypatch.setattr(ghost_residual, "load_models", lambda: {name: None})
+    path, digest = tmp_path / "phase.json", "a"
+    monkeypatch.setattr(ghost_residual, "code_digest", lambda source: digest)
+    total = sum(len(grid) for grid in ghost_phase.RUNS.values())
+    for refit, expected in ((stopping, 3), (counting, total), (counting, 2 * total)):
+        monkeypatch.setattr(ghost_phase, "refit", refit)
+        if refit is stopping:
+            with pytest.raises(KeyboardInterrupt):
+                ghost_phase.run(path)
+        else:
+            ghost_phase.run(path)
+        require(len(fitted) == expected, f"{len(fitted)} refits, {expected} expected")
+    monkeypatch.setattr(ghost_phase, "refit", stopping)
+    fitted.clear()
+    with pytest.raises(KeyboardInterrupt):
+        ghost_phase.run(path)
+    digest = "b"
+    monkeypatch.setattr(ghost_phase, "refit", counting)
+    ghost_phase.run(path)
+    require(len(fitted) == 3 + total, "angles of other code were kept")
+
+
+def test_the_digest_holds_the_law_modules(tmp_path: Path) -> None:
+    source = tmp_path / "source"
+    source.write_text("a", encoding="utf-8")
+    first = ghost_residual.code_digest(source)
+    require(first == ghost_residual.code_digest(source), "the digest moves without a change")
+    source.write_text("b", encoding="utf-8")
+    require(first != ghost_residual.code_digest(source), "the digest ignores its input")
