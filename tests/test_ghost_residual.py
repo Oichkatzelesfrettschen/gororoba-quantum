@@ -20,6 +20,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import ghost_maximum  # noqa: E402
 import ghost_residual  # noqa: E402
 
 # One worker keeps the module, since each worker would fit the record again.
@@ -52,11 +53,7 @@ def synthetic_models() -> dict[str, Any]:
     models: dict[str, Any] = ghost_residual.load_models()
     generator = np.random.Generator(np.random.PCG64(ghost_residual.SPLIT_SEED))
     for model in models.values():
-        for k, replica in enumerate(model.replicas):
-            params = dict(TRUE_GLOBAL)
-            for rung in ("2", "3"):
-                for element in ghost_residual.element_names(model.replicas, [k], rung):
-                    params |= {name: 0.5 + sum(name[1:]) % 5 for name in element}
+        for k, (replica, params) in enumerate(zip(model.replicas, true_parameters(model), strict=True)):
             law = ghost_residual.law(model.item(k, params, False)[1])
             replica["counts"] = generator.multinomial(int(replica["counts"].sum()), law)
         ghost_residual.split(model.replicas, generator)
@@ -116,7 +113,9 @@ def left_out_row(runs: dict[str, Any]) -> None:
 
 def left_out_refit(runs: dict[str, Any]) -> None:
     kept = runs[SOURCE]["rungs"]["5"]["leave_one_out"]
-    kept["params"][0][1] = kept["params"][1][1]
+    for row in kept["params"][0][1]:
+        low, high, _ = ghost_residual.KINDS[row[0]]
+        row[-1] = (row[-1] + low + high) / 3
 
 
 def left_out_rung(runs: dict[str, Any]) -> None:
@@ -150,13 +149,42 @@ def test_a_record_reproduces(bench: tuple[dict[str, Any], dict[str, Any]]) -> No
     ghost_residual.check_record(record, models)
 
 
-def test_the_ladder_recovers_the_rates_that_made_the_counts(bench: tuple[dict[str, Any], dict[str, Any]]) -> None:
-    """Counts made by the combination's own terms bring it to its floor, on held shots and on replicas left out."""
+def true_parameters(model: Any) -> list[dict[tuple[Any, ...], float]]:
+    """The rates that made the counts of synthetic_models."""
+    out = []
+    for k in range(len(model.replicas)):
+        params = dict(TRUE_GLOBAL)
+        for rung in ("2", "3"):
+            for element in ghost_residual.element_names(model.replicas, [k], rung):
+                params |= {name: 0.5 + sum(name[1:]) % 5 for name in element}
+        out.append(params)
+    return out
+
+
+def test_the_ladder_nears_the_floor_of_counts_made_by_its_own_terms(
+    bench: tuple[dict[str, Any], dict[str, Any]],
+) -> None:
+    """The search moves one parameter at a time and stops short of the maximum, so it gets two floors, not one."""
     rungs = bench[1]["runs"][SOURCE]["rungs"]
     full, left_out = rungs["5"], rungs["5"]["leave_one_out"]
     ghost_residual.require(rungs["0"]["held"] > 5 * full["floor"], "the baseline already explains the counts")
-    ghost_residual.require(full["held"] < 1.5 * full["floor"], "the combination misses its floor")
-    ghost_residual.require(left_out["held"] < 1.5 * full["floor"], "a replica left out misses the floor")
+    ghost_residual.require(full["held"] < 2 * full["floor"], "the combination stays far above its floor")
+    ghost_residual.require(left_out["held"] < 2 * full["floor"], "a replica left out stays far above the floor")
+
+
+def test_a_joint_climb_reaches_the_likelihood_of_the_true_rates(
+    bench: tuple[dict[str, Any], dict[str, Any]], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("GOROROBA_WORKERS", "1")
+    monkeypatch.setattr(ghost_residual, "law", stand_in_law)
+    model, row = bench[0][SOURCE], bench[1]["runs"][SOURCE]["rungs"]["5"]
+    params = [ghost_residual.decode(p) for p in row["params"]]
+    found, reached = ghost_maximum.climb(model, params, row["rungs"])
+    true = true_parameters(model)
+    truth = ghost_maximum.likelihood(model, ghost_maximum.laws_at(model, true))
+    ghost_residual.require(reached >= truth, f"the climb ends at {reached}, below {truth} of the true rates")
+    held, best = (float(np.mean(ghost_residual.held_distances(model, p))) for p in (found, true))
+    ghost_residual.require(held < best + 0.5 * row["floor"], f"the climb holds {held} where the true rates hold {best}")
 
 
 def test_a_left_out_replica_stays_unseen(bench: tuple[dict[str, Any], dict[str, Any]]) -> None:

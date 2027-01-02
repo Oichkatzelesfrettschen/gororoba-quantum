@@ -10304,7 +10304,7 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/ghost_residual.py --check docs/evidence/ghost-error-residual/result.json",
       "name": "core-786",
-      "seconds": 129.0,
+      "seconds": 71.0,
       "replays": [
         "docs/evidence/ghost-error-residual/result.json"
       ]
@@ -10314,9 +10314,19 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/ghost_phase.py --check docs/evidence/ghost-error-residual/phase.json",
       "name": "core-787",
-      "seconds": 24.0,
+      "seconds": 9.0,
       "replays": [
         "docs/evidence/ghost-error-residual/phase.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/ghost_maximum.py --check docs/evidence/ghost-error-residual/maximum.json",
+      "name": "core-788",
+      "seconds": 19.0,
+      "replays": [
+        "docs/evidence/ghost-error-residual/maximum.json"
       ]
     }
   ],

@@ -53,5 +53,13 @@ Read 061f05c03.
 | The checks had not passed on that head, and the cached-equals-uncached test had not run in its present form | done before the hosted round; the pull request gives the head |
 | Parts of compound findings had no disposition | survives: added above, with the resume of `ghost_residual.run` and the boxes of the refits repaired |
 | The plain-start refits and the cut controls had no record | survives: plain-start.md |
-| No local reader has read the code after a2d01b5ca | survives: digest keys, the refusal of custom gates, both resumes and the field's new name are put to the hosted round |
-| The full repeat was not finished | open when this was written: the pull request states its result |
+| No local reader has read the code after a2d01b5ca | survives: digest keys, the refusal of custom gates, both resumes, the refits handed out one by one, `ghost_maximum.py` and the field's new name are put to the hosted round |
+| The full repeat was not finished | done: the faster code repeats the second split's record in 55 min, 12,204 values equal and none different |
+
+## After the Advisor
+
+| Finding | Source | Disposition |
+|---|---|---|
+| Draw 505 reached main with another study | the seed check | survives: a third split with draws 900 and 901, predicted before its fits; all seven forecasts hold, two of them narrowly |
+| On the new seed the stand-in test fails: the combination holds 1.7 floors on counts made by its own terms | tests/test_ghost_residual.py | survives: the search stops 6 to 20 in log-likelihood below the true rates on seven of seven seeds. `ghost_maximum.py` climbs in all parameters at once and passes that control. On the retained counts it gains 9.4, 2.7 and 0.1, and the distances stay; the test states both facts |
+| The corruption of one refit changed nothing that the check reads | tests/test_ghost_residual.py | survives: the corruption now moves every parameter inside its box |

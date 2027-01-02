@@ -1,7 +1,7 @@
 # Two checks of the second split: refits from a plain start, controls inside the boxes
 
-Run on 2027-01-01 (UTC) after a reader asked for both, with the parameters of [result.json](result.json) and the code of
-a2d01b5ca, whose cache keys were digests. The parameters of the refits were not kept, so this page repeats by its listing and has no gate.
+Run on 2027-01-01 (UTC) after a reader asked for both, with the parameters of `result.json` at commit 0c55d7191 and the code of
+a2d01b5ca with digests as cache keys. The parameters of the refits were not kept, so this page repeats by its listing and has no gate.
 
 ## Prediction, written at 23:00Z before the run
 
