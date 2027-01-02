@@ -38,9 +38,32 @@ E2 and E4 rested on a wrong reading. The published `TRES` and parameters belong 
 - **J1600-3053** has 1.06 microseconds against 0.87 published in `DR2new`, the one pulsar outside F2. Its noise file holds strong dispersion and scattering noise. `hypothesis:` its published fit includes part of that.
 - **Noise.** The files give a factor and an added error for each receiver group, and power laws for red, dispersion and scattering noise at 9 to 151 frequencies, set for each pulsar. NANOGrav files stop at 30.
 
+## J1022+1001: the two open periods are no steady signals
+
+**Neither the 196 days nor the 30.9 days that NANOGrav shows in this pulsar is in ten years of other telescopes.** [Predictions](PREDICTIONS-j1022.md), fixed in `e1c2fddce` before any scan; [script](scan_j1022.py), [record](j1022.json).
+
+| Near | NANOGrav, 5.6 years | `DR2new`, 10.1 years | A steady signal of that size would give | `DR2full`, 24.5 years |
+|---|---|---|---|---|
+| 196.2 days | 1.99 microseconds, statistic 16.6 | 0.25 microseconds, 2.9 | 453 | 4.3, where 66 is expected |
+| 30.9 days | 2.37 microseconds, 21.7 | 0.11 microseconds, 4.0 | 1,912 | 9.5, where 2,019 is expected |
+
+The least statistic that 1 percent of the noise reaches is 21.4 and 21.2.
+
+| Id | Found | Holds |
+|---|---|---|
+| G1, 196 days under the least statistic in `DR2new` | 2.9 | yes |
+| G2, 30.9 days the same | 4.0 | yes |
+| G3, 4.26 microseconds at 300 days named rightly in 95 percent | 200 of 200 phases in both versions; NANOGrav missed it twice | yes |
+| G4, no name for the published residuals of `DR2new` | none; the highest peak, 20.7 at 34.5 days, is reached by 1.2 percent of the noise | yes, closely |
+
+- **What this excludes.** A sinusoid that keeps its amplitude. Power that fades or that one receiver or band adds stays possible; `hypothesis:` solar wind, since the pulsar lies 0.06 degrees from the ecliptic. The two records overlap in time, so the power belongs to the NANOGrav arrivals or to what their model leaves in them.
+- **One noise model each.** The thresholds come from the noise files of the release, whose dispersion noise in this pulsar reaches 100 frequencies. That noise can take part of a true signal, and the expected statistics include this loss.
+
 ## Replay
 
 ```sh
 "$PYTHON" reproduce.py --score DR2new.json
+"$PYTHON" scan_j1022.py --score j1022.json
 "$PYTHON" reproduce.py RELEASE --version DR2new --out DR2new.json     # RELEASE/DR2new and RELEASE/noisefiles; about a minute on 3 cores
+"$PYTHON" scan_j1022.py RELEASE --out j1022.json                      # half a minute
 ```

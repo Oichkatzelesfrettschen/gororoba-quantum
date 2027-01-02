@@ -1,0 +1,68 @@
+{
+ "DR2new": {
+  "arrivals": 1804,
+  "span_years": 10.083432700262778,
+  "drop": 7.370422356868522,
+  "least": 21.415085530515658,
+  "published": {
+   "statistic": 20.70009566926516,
+   "period_days": 34.527879316602935,
+   "amplitude_us": 0.24554766896089178,
+   "p": 0.01199400299850075,
+   "named": false
+  },
+  "windows": {
+   "196 d": {
+    "statistic": 2.8681099096050424,
+    "period_days": 183.75226586102718,
+    "amplitude_us": 0.24978605663786504,
+    "steady_signal_would_give": 453.11721895280164
+   },
+   "31 d": {
+    "statistic": 4.042968324026676,
+    "period_days": 30.411861874628027,
+    "amplitude_us": 0.11273819897005781,
+    "steady_signal_would_give": 1911.5272232969194
+   }
+  },
+  "planted": {
+   "trials": 200,
+   "named": 200,
+   "named_right": 200,
+   "median_statistic": 1727.8601225608654
+  }
+ },
+ "DR2full": {
+  "arrivals": 2445,
+  "span_years": 24.45941071948238,
+  "drop": 5.770412137354898,
+  "least": 21.191351541384286,
+  "published": {
+   "statistic": 20.615414349006585,
+   "period_days": 45.89280701348085,
+   "amplitude_us": 0.24715914633051128,
+   "p": 0.01649175412293853,
+   "named": false
+  },
+  "windows": {
+   "196 d": {
+    "statistic": 4.277957705781364,
+    "period_days": 178.88823529411764,
+    "amplitude_us": 0.5379519668916664,
+    "steady_signal_would_give": 66.1683524545559
+   },
+   "31 d": {
+    "statistic": 9.546709234646498,
+    "period_days": 30.988259842870512,
+    "amplitude_us": 0.15434383642446753,
+    "steady_signal_would_give": 2019.3310645336883
+   }
+  },
+  "planted": {
+   "trials": 200,
+   "named": 200,
+   "named_right": 200,
+   "median_statistic": 286.54580851838523
+  }
+ }
+}
