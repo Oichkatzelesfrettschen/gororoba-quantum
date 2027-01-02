@@ -73,6 +73,42 @@ statistics, since a properties update repeats the earlier value. Pairs less
 than an hour apart (Kingston 18:47 to 19:15 and 19:47 to 20:25) changed none
 of the four.
 
+## Later snapshots: the change does not grow with time
+
+[PREDICTION-later-snapshots.md](PREDICTION-later-snapshots.md) was committed before [`later_snapshots.py`](later_snapshots.py) compared the
+41 pairs to 2026-12-31 that hold a snapshot not read above. All three predictions hold ([`later-snapshots.json`](later-snapshots.json)).
+
+| Quantity | Pairs that changed | abs(signed median), largest | median abs(rel) | Typical change at least twice the common one |
+| --- | ---: | ---: | --- | ---: |
+| T1 | 22 | 0.060 | 0.170-0.235 | 22 of 22 |
+| T2 | 22 | 0.123 | 0.149-0.299 | 20 of 22 |
+| assignment error | 32 | 0.273 | 0.155-0.667 | 30 of 32 |
+| CZ error | 22 | 0.101 | 0.114-0.250 | 20 of 22 |
+
+On ibm_kingston the T1 of the typical qubit changes by 0.21 over 7 hours and by 0.22 over 20 days. A change that added up would grow.
+
+## The history of a qubit predicts its next T1 better than its latest value
+
+[PREDICTION-history-or-latest.md](PREDICTION-history-or-latest.md) was committed before [`history_or_latest.py`](history_or_latest.py)
+ran. Error is the median size of the log ratio of a new value to the predicted one, for qubits with at least four earlier values.
+
+| ibm_kingston | Latest value | Median of all earlier ones | Ratio | Snapshots at which the history is better |
+| --- | ---: | ---: | ---: | ---: |
+| T1 | 0.209 | 0.164 | **0.78** | 17 of 17 |
+| T2 | 0.178 | 0.145 | 0.82 | 14 of 17 |
+| T1, control: a walk made from the same values | 0.165 | 0.281 | 1.70 | 0 of 17 |
+
+- **The published T1 of a qubit is a draw about a level of its own.** A pure redraw gives a ratio between 0.84, with four earlier
+  values, and 0.71, with many. A walk gives one above 1. A small slow part beside the draw is not excluded.
+- **A choice of qubits for T1 gains from the median of the retained snapshots.** The latest calibration still decides what only it
+  knows: a faulty qubit, a gate taken out, a readout set anew.
+- It gives a reason for a result on record: a later calibration fits an old run better than that of its own time on 10 of 14 runs
+  ([ghost runs](../ghost_runs/README.md)). If both are draws, neither is nearer to the run by its date. That link is an inference.
+- ibm_fez, with two snapshots to score, gives 0.91 and 0.88.
+- That T1 scatters in time about a stable mean is known: [Carroll et al. 2022](https://doi.org/10.1038/s41534-022-00643-y) follow ten
+  qubits over nine months. New here are the size of the effect in the values that a compiler reads and the comparison of the two
+  predictors. The snapshots follow the days of the jobs, and the scatter of the fit behind a published value is part of the draw.
+
 The medians and snapshots carry no qubit frequency, so this drift neither
 supports nor excludes a frame detuning; the frame detunings fitted to the
 atlas fringes (`docs/evidence/atlas_detuning_map/`) are a separate
@@ -81,4 +117,5 @@ observable.
 Gate `core-record-check-04` (`tests/test_cli_record_checks.py`) runs `--check result.json`: it
 recomputes from the 157 named records and 17 named snapshots, requires each
 sha256, and requires the result byte for byte, so records and snapshots
-exported later leave it unchanged.
+exported later leave it unchanged. Gates `core-calibration-later-snapshots` and `core-calibration-history-or-latest` replay the two
+later parts from the snapshots that `later-snapshots.json` names.

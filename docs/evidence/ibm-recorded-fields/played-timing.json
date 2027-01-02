@@ -1,9 +1,9 @@
 {
  "schema": "ibm-played-timing-v1",
- "job_folders": 102,
- "circuits": 3580,
+ "job_folders": 104,
+ "circuits": 4404,
  "circuits_without_a_plan": 26,
- "folders_with_one_excess_within_3_dt": 77,
+ "folders_with_one_excess_within_3_dt": 79,
  "folders_by_backend_and_usual_excess_dt": {
   "ibm_fez 1717": 2,
   "ibm_fez 1718": 9,
@@ -11,7 +11,7 @@
   "ibm_fez 1723": 1,
   "ibm_fez 1724": 2,
   "ibm_fez 1725": 1,
-  "ibm_kingston 2245": 47,
+  "ibm_kingston 2245": 49,
   "ibm_kingston 2246": 11,
   "ibm_kingston 2248": 3,
   "ibm_kingston 2251": 1,
@@ -1415,6 +1415,34 @@
    "job_folder": "2026-12-30T021736.623400Z/raw/dcq6jkqqamls73fnjm30",
    "backend": "ibm_kingston",
    "circuits": 138,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2245,
+    "most": 2245
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-12-31T061727.093428Z/raw/dcqv7a60csbc73fj21ng",
+   "backend": "ibm_kingston",
+   "circuits": 296,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2245,
+    "most": 2245
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2027-01-01T015934.681689Z/raw/dcrghp60csbc73fjqe40",
+   "backend": "ibm_kingston",
+   "circuits": 528,
    "unpaired": 0,
    "longer_than_planned_dt": {
     "least": 2245,

@@ -1,0 +1,88 @@
+{
+ "schema": "calibration-history-or-latest-v1",
+ "least_earlier_values": 4,
+ "backends": {
+  "ibm_kingston": {
+   "t1": {
+    "values": {
+     "snapshots": 17,
+     "history_better": 17,
+     "predictions": 2376,
+     "latest": 0.2094,
+     "history": 0.1642,
+     "ratio": 0.784
+    },
+    "control, a walk": {
+     "snapshots": 17,
+     "history_better": 0,
+     "predictions": 2376,
+     "latest": 0.165,
+     "history": 0.2807,
+     "ratio": 1.701
+    }
+   },
+   "t2": {
+    "values": {
+     "snapshots": 17,
+     "history_better": 14,
+     "predictions": 2427,
+     "latest": 0.1777,
+     "history": 0.1454,
+     "ratio": 0.818
+    },
+    "control, a walk": {
+     "snapshots": 17,
+     "history_better": 0,
+     "predictions": 2427,
+     "latest": 0.1568,
+     "history": 0.3464,
+     "ratio": 2.21
+    }
+   }
+  },
+  "ibm_fez": {
+   "t1": {
+    "values": {
+     "snapshots": 2,
+     "history_better": 2,
+     "predictions": 274,
+     "latest": 0.2035,
+     "history": 0.1861,
+     "ratio": 0.914
+    },
+    "control, a walk": {
+     "snapshots": 2,
+     "history_better": 0,
+     "predictions": 274,
+     "latest": 0.1529,
+     "history": 0.1717,
+     "ratio": 1.123
+    }
+   },
+   "t2": {
+    "values": {
+     "snapshots": 2,
+     "history_better": 2,
+     "predictions": 283,
+     "latest": 0.175,
+     "history": 0.1535,
+     "ratio": 0.877
+    },
+    "control, a walk": {
+     "snapshots": 2,
+     "history_better": 1,
+     "predictions": 283,
+     "latest": 0.1431,
+     "history": 0.1435,
+     "ratio": 1.003
+    }
+   }
+  }
+ },
+ "verdicts": {
+  "H1": true,
+  "H2": true,
+  "H3": true,
+  "control above 1": true
+ }
+}

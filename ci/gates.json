@@ -4541,6 +4541,68 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/iqm-garnet-shared-errors/second_star.py --check",
+      "name": "core-iqm-second-star",
+      "seconds": 5.0,
+      "replays": [
+        "docs/evidence/iqm-garnet-shared-errors/second-star.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/calibration_median_drift/later_snapshots.py --check",
+      "name": "core-calibration-later-snapshots",
+      "seconds": 5.0,
+      "replays": [
+        "docs/evidence/calibration_median_drift/later-snapshots.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/calibration_median_drift/history_or_latest.py --check",
+      "name": "core-calibration-history-or-latest",
+      "seconds": 5.0,
+      "replays": [
+        "docs/evidence/calibration_median_drift/history-or-latest.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/sign-average-variance/sign_average.py --check",
+      "name": "core-sign-average-variance",
+      "seconds": 20.0,
+      "replays": [
+        "docs/evidence/sign-average-variance/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/sign-average-variance/seed_average.py --check && \"$PYTHON\" -B -W error docs/evidence/sign-average-variance/output_efficiency.py --check && \"$PYTHON\" -B -W error docs/evidence/sign-average-variance/other_days.py --check",
+      "name": "core-sign-average-meshes",
+      "seconds": 10.0,
+      "replays": [
+        "docs/evidence/sign-average-variance/seed-average.json",
+        "docs/evidence/sign-average-variance/output-efficiency.json",
+        "docs/evidence/sign-average-variance/other-days.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/gram_context_replay.py results/live/2026-12-14T050020.279895Z | cmp - docs/evidence/gram-context/result.json",
+      "name": "core-gram-context-replay",
+      "seconds": 8.0,
+      "replays": [
+        "docs/evidence/gram-context/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/iqm-garnet-shared-errors/shared_errors.py --check",
       "name": "core-iqm-shared-errors",
       "seconds": 10.0,
