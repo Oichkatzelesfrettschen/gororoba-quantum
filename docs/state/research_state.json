@@ -8950,7 +8950,8 @@
         }
       ],
       "documents": [
-        "docs/evidence/ascella-sim-twin-falsification/README.md"
+        "docs/evidence/ascella-sim-twin-falsification/README.md",
+        "docs/evidence/ascella-associator-character/README.md"
       ],
       "gates": {},
       "acquisitions": [
@@ -9848,7 +9849,8 @@
       ],
       "documents": [
         "docs/notes/quantum_inspire/tuna17-null-rotation-scan-phase-refit.md",
-        "docs/notes/quantum_inspire/tuna17-null-rotation-scan-line-phase.md"
+        "docs/notes/quantum_inspire/tuna17-null-rotation-scan-line-phase.md",
+        "docs/evidence/qi-null-rotation-scan-line-phase/README.md"
       ],
       "gates": {
         "core-pathion-null-rotation-scan-phase-refit-replay": "replay",
@@ -10226,7 +10228,8 @@
       ],
       "documents": [
         "docs/evidence/acquisition-decomposition/README.md",
-        "scripts/acquisition_decomposition.py"
+        "scripts/acquisition_decomposition.py",
+        "docs/evidence/ascella-associator-character/README.md"
       ],
       "gates": {
         "core-acquisition-decomposition": "replay"
@@ -11154,6 +11157,1344 @@
       ],
       "depends_on": [
         "ibm-kingston-rests-of-109-and-118-meet-no-single-law-and-151-is-withheld"
+      ]
+    },
+    {
+      "id": "hw-atlas-idle-relaxation-does-not-predict-fringe-amplitudes",
+      "domain": "hardware",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "statement": "In the Fez and Kingston ripple atlas runs the fringe contrast over its calibrated replay varies between the edges of a lane beyond the shots on 10 of 14 lanes (p below 0.01). Idle relaxation at the reported T1 and T2, which the replay leaves out, does not predict that variation: fitted with a constant it beats the lane constant on 4 of the 8 lanes kept for the test, where the criterion written before asks for 6. At its full calibrated size it is refuted on 13 of 14 lanes.",
+      "boundary": "The hypothesis came from lane 4 of each run, which the test leaves out. No atlas run exists on a third backend, so none has been scored. The fitted multiple of the idle loss runs from -1.0 to 12.2 between lanes. What makes the variation is open.",
+      "documents": [
+        "docs/evidence/atlas_fringe_amplitudes/README.md"
+      ],
+      "evidence": [
+        {
+          "path": "docs/evidence/atlas_fringe_amplitudes/result.json",
+          "sha256": "4040118da5867b4891fd45883490ad646fe1c381d52b2f788a68d722a23b0a02"
+        },
+        {
+          "path": "results/kaggle/2026-10-17T030918Z-gororoba-atlas-fringe-amplitudes/collect.json",
+          "sha256": "7a763f44bdc0fbff53ba2a66dfe187073afdf7b64cfed89538c75112fd36d3a2"
+        }
+      ],
+      "gates": {
+        "core-360": "replay"
+      },
+      "acquisitions": [
+        "fez-ripple-atlas",
+        "kingston-ripple-atlas"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "related_claims": [
+        "hw-atlas-frame-detuning",
+        "hw-atlas-coherent-families"
+      ]
+    },
+    {
+      "id": "ibm-published-t1-is-a-draw-about-a-level-of-the-qubit",
+      "domain": "hardware",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "statement": "In 58 calibration snapshots retained with the IBM jobs of 2026-10-11 to 2026-12-31, the median of the earlier T1 values of a qubit of ibm_kingston predicts its next published T1 better than the latest value does, at 17 of 17 snapshots: the median size of the log error is 0.164 against 0.209, a ratio of 0.78. Independent draws about a fixed level give 0.71 to 0.84 and a walk gives more than 1; the same code on a walk made from the same values gives 1.70. For T2 the ratio is 0.82. Between two snapshots the typical qubit changes its T1 by 0.15 to 0.25 whether hours or weeks lie between them, while the signed median of the device moves by at most 0.08.",
+      "boundary": "Each part was predicted in writing before its computation, on snapshots retained for other reasons. They follow the days on which jobs ran. The scatter of the fit behind a published value is part of the draw, and a small slow part is not excluded. That T1 fluctuates about a stable mean is known (Carroll et al. 2022); the size in the published values is new here. T1 and T2 only: a faulty qubit or a new readout setting shows in the latest calibration alone.",
+      "documents": [
+        "docs/evidence/calibration_median_drift/README.md",
+        "docs/evidence/calibration_median_drift/PREDICTION-later-snapshots.md",
+        "docs/evidence/calibration_median_drift/PREDICTION-history-or-latest.md"
+      ],
+      "evidence": [
+        {
+          "path": "docs/evidence/calibration_median_drift/history-or-latest.json",
+          "sha256": "48d03ec42e4b548c197d6433e71ce8ac4312a1b030d160b9c97e149d5ef2f11a"
+        },
+        {
+          "path": "docs/evidence/calibration_median_drift/later-snapshots.json",
+          "sha256": "ce52a96d11032589b62de645efeb5e6aeb7a2a3d013c18e356105e347eb61a9e"
+        },
+        {
+          "path": "docs/evidence/calibration_median_drift/result.json",
+          "sha256": "3a2713bca3c8e06a058db3e4c57239390f61d3a29ccfb20037fb00585caf831c"
+        },
+        {
+          "path": "results/live/2027-01-01T015934.681689Z/collect.json",
+          "sha256": "37e34552c7e257bd0b4654a004e831e44ad4d99ba19b80aa2fadfac4414ab9ad"
+        }
+      ],
+      "gates": {
+        "core-calibration-history-or-latest": "replay",
+        "core-calibration-later-snapshots": "replay"
+      },
+      "acquisitions": [
+        "kingston-mod15-pilot",
+        "kingston-folded-qpe-ladder",
+        "kingston-correction-first",
+        "kingston-correction-second",
+        "fez-ripple-atlas",
+        "fez-rank-sectors",
+        "kingston-wide-control",
+        "fez-n21-orbit-feedback",
+        "fez-n21-orbit-window",
+        "fez-patch-window",
+        "kingston-coherence-window",
+        "kingston-rank-sectors",
+        "kingston-ripple-atlas",
+        "kingston-corner-baseline",
+        "kingston-zero-divisor-fringe",
+        "kingston-init-control-prep0-50us",
+        "kingston-init-control-prep0-250us",
+        "kingston-init-control-xhistory-50us",
+        "kingston-init-control-xhistory-250us",
+        "kingston-n21-feedback-encoded-50us",
+        "kingston-init-control-xhistory-0us",
+        "kingston-init-control-prep0-0us",
+        "kingston-init-control-xhistory-20us-100k",
+        "kingston-init-control-prep0-20us-100k",
+        "kingston-init-control-xhistory-20us",
+        "kingston-init-control-prep0-20us",
+        "fez-n21-orbit-window-sweep",
+        "fez-n21-orbit-overlap-split",
+        "fez-n21-spectator-ground-control",
+        "fez-n21-spectator-ramsey-sweep",
+        "marrakesh-n21-q47-segmented-baseline",
+        "fez-n21-q143-segmented-sweep",
+        "kingston-idle-penalty-probe",
+        "kingston-idle-penalty-repeat-point1",
+        "kingston-n21-detuning-sign",
+        "ibm-marrakesh-pathion-coset-map",
+        "ibm-kingston-pathion-parallel-coset",
+        "ibm-kingston-pathion-wide-coset",
+        "ibm-kingston-a5-242-orientation-merged",
+        "ibm-kingston-pathion-gram-moment",
+        "ibm-fez-pathion-gram-moment-basis",
+        "ibm-marrakesh-pathion-gram-moment-basis",
+        "ibm-kingston-pathion-gram-moment-basis",
+        "ibm-fez-pathion-complex-kernel-map",
+        "ibm-kingston-pathion-complex-kernel-map",
+        "ibm-marrakesh-pathion-complex-kernel-map",
+        "ibm-kingston-pathion-complex-kernel-map-baseline",
+        "ibm-kingston-pathion-complex-kernel-map-dd",
+        "ibm-kingston-pathion-complex-kernel-map-dd-twirl",
+        "ibm-kingston-pathion-complex-kernel-map-twirl-targets-baseline",
+        "ibm-kingston-pathion-complex-kernel-map-twirl-targets-dd",
+        "ibm-kingston-pathion-complex-kernel-map-twirl-targets-measure",
+        "ibm-kingston-pathion-complex-kernel-map-twirl-targets-gates",
+        "ibm-kingston-pathion-complex-kernel-map-twirl-targets-all",
+        "ibm-kingston-pathion-complex-kernel-map-twirl-targets-dd-repeat",
+        "ibm-kingston-gram-transfer",
+        "ibm-kingston-gram-prefix",
+        "ibm-kingston-gram-standalone",
+        "ibm-kingston-gram-retention",
+        "ibm-kingston-gram-context",
+        "ibm-kingston-gram-echo",
+        "ibm-kingston-kernel-echo-frames",
+        "ibm-kingston-kernel-label-shifts",
+        "ibm-kingston-kernel-phase-correction",
+        "ibm-kingston-cz-phase-151",
+        "ibm-kingston-cz-growth-151",
+        "ibm-kingston-cz-rest",
+        "ibm-kingston-cz-settling"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "related_claims": [
+        "hw-ghost-calibration-replay"
+      ]
+    },
+    {
+      "id": "hw-ghost-one-cz-and-one-readout-factor-do-not-close-the-gap",
+      "domain": "hardware",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "statement": "One factor on every CZ error and one on every readout flip, fitted to each retained IBM run, do not bring the calibrated replay to the measured counts. On the two Kingston runs predicted before the sweep the best fits, 5 and 4 times the CZ error, stay 3.6 and 7.1 times above the resampling floor. Three later runs fit at the top of the grid, 12 times the CZ error, and stay 7 to 12 times above theirs. Idle relaxation at the reported T1 and T2 would ask for a factor of 1.3 to 1.6 on the five runs without broadcast or reset, where the fits give 1.5 to 4.",
+      "boundary": "The replay simulates the unscheduled circuit, so every error it leaves out lands in the two factors. The factors are effective sizes and name no mechanism. Some fits rest on 2 to 16 circuits, so their bootstrap bounds little. Runs without CZ leave the CZ factor undetermined.",
+      "documents": [
+        "docs/evidence/ghost_error_scale/README.md"
+      ],
+      "evidence": [
+        {
+          "path": "docs/evidence/ghost_error_scale/part_a.json",
+          "sha256": "7e5e8d640afada982660a8f4b26343a234cb7c7eb8fe7bec0c06f9921eaa2221"
+        },
+        {
+          "path": "docs/evidence/ghost_error_scale/part_b.json",
+          "sha256": "48fc55711d42c704b74ff69913672773dedd327fd076b3e3f21bfe3d347536a8"
+        },
+        {
+          "path": "docs/evidence/ghost_error_scale/part_c.json",
+          "sha256": "1a14e95b470cd84348fdbf555a5e6b8034679d4e47dc280982aeeacd83b115da"
+        },
+        {
+          "path": "docs/evidence/ghost_error_scale/part_d.json",
+          "sha256": "598e4ccf8e3e5ca8484692e5fce9342842a04fcffaaf643ff93de4a41200d23d"
+        },
+        {
+          "path": "docs/evidence/ghost_error_scale/part_e.json",
+          "sha256": "ade187cd04d677c452cfcdb0492798ed2c1e21add788a0a53ee6d04b02699287"
+        },
+        {
+          "path": "docs/evidence/ghost_error_scale/part_f.json",
+          "sha256": "8389da875df690657197cf6b700f6afbe2564693778b2b1d9c4adfaa3966ee16"
+        },
+        {
+          "path": "docs/evidence/ghost_error_scale/part_g.json",
+          "sha256": "6910180ebeaeaed361254324574a17cfe791e618ad9a2445795ff8b67b97f7fe"
+        },
+        {
+          "path": "docs/evidence/ghost_error_scale/idle_budget.json",
+          "sha256": "f61b98eec6a725295781b36e7f0f72f0408c03fc9b768ba0ea3e399e60d2cc85"
+        },
+        {
+          "path": "results/kaggle/2026-10-16T160703Z-gororoba-ghost-error-scale-a/collect.json",
+          "sha256": "047bbd0695d41acb2fc99f52f929db3758b279d0984caeff525a7dbe7f4b871c"
+        }
+      ],
+      "gates": {
+        "core-339": "replay"
+      },
+      "acquisitions": [
+        "kingston-mod15-pilot",
+        "kingston-folded-qpe-ladder",
+        "kingston-correction-first",
+        "kingston-correction-second",
+        "fez-ripple-atlas",
+        "fez-rank-sectors",
+        "kingston-wide-control",
+        "fez-n21-orbit-feedback",
+        "fez-n21-orbit-window",
+        "fez-patch-window",
+        "kingston-coherence-window",
+        "kingston-rank-sectors",
+        "kingston-ripple-atlas",
+        "kingston-corner-baseline",
+        "kingston-zero-divisor-fringe",
+        "kingston-init-control-prep0-50us",
+        "kingston-init-control-prep0-250us",
+        "kingston-init-control-xhistory-50us",
+        "kingston-init-control-xhistory-250us",
+        "kingston-n21-feedback-encoded-50us",
+        "kingston-init-control-xhistory-0us",
+        "kingston-init-control-prep0-0us",
+        "kingston-init-control-xhistory-20us-100k",
+        "kingston-init-control-prep0-20us-100k",
+        "kingston-init-control-xhistory-20us",
+        "kingston-init-control-prep0-20us",
+        "fez-n21-orbit-window-sweep",
+        "fez-n21-orbit-overlap-split",
+        "fez-n21-spectator-ground-control",
+        "fez-n21-spectator-ramsey-sweep",
+        "marrakesh-n21-q47-segmented-baseline",
+        "fez-n21-q143-segmented-sweep",
+        "kingston-idle-penalty-probe",
+        "kingston-idle-penalty-repeat-point1",
+        "kingston-n21-detuning-sign"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "related_claims": [
+        "hw-ghost-calibration-replay"
+      ]
+    },
+    {
+      "id": "kingston-gram-selector-errors-exceed-the-calibrated-asymmetry",
+      "domain": "hardware",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "statement": "In Kingston job dcfnfut97ukc738u51og the selector qubit 58 of one placement reads wrong in 7396 of 65536 shots when prepared in 0 and in 1975 when prepared in 1. The readout probabilities published with the job give 1856 and 896, so 4461 counts of the asymmetry lie beyond them. The selector errors make more than the whole parity gap between the two preparations, 10480 of 10228 counts, because errors of the data qubit partly cancel them.",
+      "boundary": "Written after the data were inspected. The published probabilities are point values without an error. Preparation, relaxation, simultaneous operation and drift stay possible. The fresh jobs that followed are their own claims: one confirms a selector contribution in isolation, the next that an echo raises selector errors.",
+      "documents": [
+        "docs/evidence/gram-context/README.md"
+      ],
+      "evidence": [
+        {
+          "path": "docs/evidence/gram-context/result.json",
+          "sha256": "382811988dd01257a804db8fa102bef47cc120a351ac9ba0f64df3c0686f119e"
+        },
+        {
+          "path": "results/live/2026-12-14T050020.279895Z/collect.json",
+          "sha256": "90ae76501fe82092bdda714fe56b2b2548dad1f50805e5d136284354a8cc8d5d"
+        },
+        {
+          "path": "results/live/2026-12-14T050020.279895Z/RETENTION.md",
+          "sha256": "71380da08c2ac295e4003af23491610f3d7d4025e3d522e95eee87576f05847e"
+        }
+      ],
+      "gates": {
+        "core-gram-context-replay": "replay"
+      },
+      "acquisitions": [
+        "ibm-kingston-gram-retention"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "related_claims": [
+        "kingston-gram-retention",
+        "kingston-gram-context",
+        "kingston-gram-echo"
+      ]
+    },
+    {
+      "id": "gram-aligned-parity-recurs-and-packing-has-no-stable-sign",
+      "domain": "hardware",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "statement": "In four Gram-moment jobs on three Heron devices the mean parity of a data and a selector qubit is positive for the aligned patterns on both masks in every job, 0.0040 to 0.0085, and at the single sites on 53 of 61 and 56 of 61. Packing many copies beside each other does not explain it: packed minus isolated counts on the same qubits change sign between the jobs, on mask 12 with 20, -220, -18 and 102 of 8192. A test on the first 512 shots of each site finds no failure of the original decision rule, while the whole record holds 34 in 15616 batches.",
+      "boundary": "One of the four jobs chose the masks, so its signs are no test; on the other three the sites give 39 and 41 of 46. The packing comparison uses one pattern at one place. Batches of a site share circuits and calibration.",
+      "documents": [
+        "docs/evidence/gram-phase-controls/README.md",
+        "docs/evidence/gram-phase-controls/prediction.md"
+      ],
+      "evidence": [
+        {
+          "path": "docs/evidence/gram-phase-controls/result.json",
+          "sha256": "36360994f7d70d28d8b83c66346d17c037ea3f73acc55a303f3f5ef1864b6143"
+        },
+        {
+          "path": "results/live/2026-11-29T165013.404827Z/collect.json",
+          "sha256": "27be9b6b766c6b3dcc1a99faa244cda56a4c91870f73b5ec70694af0e5f3b5ab"
+        },
+        {
+          "path": "results/live/2026-12-12T192346.637478Z/collect.json",
+          "sha256": "94b175eb94981a13e65984cfbc00e3f331e9c57d1ef429e21e32354acde26b94"
+        },
+        {
+          "path": "results/live/2026-11-29T164815.625191Z/collect.json",
+          "sha256": "07ab60cc7bec59f6d427a97e0a779bad384c40440ca45988232bc0c980d08e5f"
+        },
+        {
+          "path": "results/live/2026-11-29T164915.521637Z/collect.json",
+          "sha256": "31ab5891a565d4a79e4df03a5d769ed19a356e5ea6b07cbe16b7d53a0fccc87e"
+        }
+      ],
+      "gates": {
+        "core-gram-phase-controls": "replay"
+      },
+      "acquisitions": [
+        "ibm-kingston-pathion-gram-moment-basis",
+        "ibm-kingston-gram-transfer",
+        "ibm-fez-pathion-gram-moment-basis",
+        "ibm-marrakesh-pathion-gram-moment-basis"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "related_claims": [
+        "gram-paired-discrimination"
+      ]
+    },
+    {
+      "id": "gram-phase-pair-pooling-gives-no-universal-gain",
+      "domain": "hardware",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "statement": "Pooling the two members of a phase pair of the Gram circuits at equal shots does not lower the failures of the decision in every job. At 32 words the pooled rule fails 445 times against 459 in 319488 decisions, but more often in all three Kingston jobs, and without Marrakesh 55 against 49. This refutes the prediction of weak improvement on each job. The same jobs give two circuits with one ideal final state, the aligned patterns with b = -i, common parity counts of opposite sign: positive less negative is above 0 at 76 of 78 placements.",
+      "boundary": "Retrospective and without correction for many tests. The opposite signs were found after the data were read and do not separate compilation, gate history and drift. The gate that separates the members exactly in the ideal circuit has not run in these jobs.",
+      "documents": [
+        "docs/evidence/gram-phase-pairs/README.md",
+        "docs/evidence/gram-phase-pairs/prediction.md"
+      ],
+      "evidence": [
+        {
+          "path": "docs/evidence/gram-phase-pairs/result.json",
+          "sha256": "65901fc5f76e44d61bf3b9ea6e8c9ab540b44d3f24f888dd081d5be54115ab33"
+        },
+        {
+          "path": "results/live/2026-11-29T165013.404827Z/collect.json",
+          "sha256": "27be9b6b766c6b3dcc1a99faa244cda56a4c91870f73b5ec70694af0e5f3b5ab"
+        },
+        {
+          "path": "results/live/2026-12-12T192346.637478Z/collect.json",
+          "sha256": "94b175eb94981a13e65984cfbc00e3f331e9c57d1ef429e21e32354acde26b94"
+        },
+        {
+          "path": "results/live/2026-11-29T164815.625191Z/collect.json",
+          "sha256": "07ab60cc7bec59f6d427a97e0a779bad384c40440ca45988232bc0c980d08e5f"
+        },
+        {
+          "path": "results/live/2026-11-29T164915.521637Z/collect.json",
+          "sha256": "31ab5891a565d4a79e4df03a5d769ed19a356e5ea6b07cbe16b7d53a0fccc87e"
+        },
+        {
+          "path": "results/live/2026-12-13T065549.035203Z/collect.json",
+          "sha256": "057dd31e52ea1736469376733f6c88c42360d85be407ad1ce519854a5e5a5597"
+        }
+      ],
+      "gates": {
+        "core-gram-phase-pairs": "replay"
+      },
+      "acquisitions": [
+        "ibm-kingston-pathion-gram-moment-basis",
+        "ibm-kingston-gram-transfer",
+        "ibm-fez-pathion-gram-moment-basis",
+        "ibm-marrakesh-pathion-gram-moment-basis",
+        "ibm-kingston-gram-prefix"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "related_claims": [
+        "gram-paired-discrimination",
+        "kingston-gram-standalone-health"
+      ]
+    },
+    {
+      "id": "ibm-returned-shots-hold-lines-at-60-and-29-7-hz",
+      "domain": "hardware",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "statement": "In the returned shot order of 64 retained IBM acquisitions (74 jobs, 116294 channels) narrow spectral lines stand at 59.98 to 60.05 Hz in 69 channels of seven jobs and at 29.70 to 29.72 Hz in 37 channels of six jobs, past the correction for the 348882 tests of that scan, if consecutive rows are consecutive shots with the modeled slot time.",
+      "boundary": "A periodicity of the returned array. IBM does not guarantee the order of the shots and the records hold no time per shot, so a frequency in hertz is conditional. The window at 29.70 Hz was found in these records. Columns of a job can share a noise source, which makes the stacked p-values too small. The test that decides is two slot periods in one job with the bands fixed before.",
+      "documents": [
+        "docs/evidence/hardware-residuals/README.md",
+        "docs/evidence/hardware-residuals/ibm/REPORT.md"
+      ],
+      "evidence": [
+        {
+          "path": "docs/evidence/hardware-residuals/ibm/a1_line_scan.json",
+          "sha256": "b58c88b09b166184efb7dab0b7d2ff7e55af017d095de0bc518391275aae11a5"
+        },
+        {
+          "path": "docs/evidence/hardware-residuals/ibm/a1b_job_stack.json",
+          "sha256": "78e940d9b86f09f57450b5c562c1081208540aa2b258f876a62387769a45b041"
+        },
+        {
+          "path": "docs/evidence/hardware-residuals/ibm/aggregate.json",
+          "sha256": "47148040e9e1440fe90edc1160a15c0cb5be73a0e0c07b1a908a97f7e6d9796b"
+        },
+        {
+          "path": "docs/evidence/hardware-residuals/ibm/catalog.json",
+          "sha256": "ead49b6d2474dea5b888f61178671dac943124c2ad3ed01cbd32b1fe15d79a40"
+        },
+        {
+          "path": "results/live/2026-10-11T152922.787095Z/collect.json",
+          "sha256": "0207f35e24ce37804aea3824e6ab693fbdad2232630fe3109532c8254c7df508"
+        }
+      ],
+      "gates": {},
+      "acquisitions": [
+        "kingston-mod15-pilot",
+        "kingston-folded-qpe-ladder",
+        "kingston-correction-first",
+        "kingston-correction-second",
+        "fez-ripple-atlas",
+        "fez-rank-sectors",
+        "kingston-wide-control",
+        "fez-n21-orbit-feedback",
+        "fez-n21-orbit-window",
+        "fez-patch-window",
+        "kingston-coherence-window",
+        "kingston-rank-sectors",
+        "kingston-ripple-atlas",
+        "kingston-corner-baseline",
+        "kingston-zero-divisor-fringe",
+        "kingston-init-control-prep0-50us",
+        "kingston-init-control-prep0-250us",
+        "kingston-init-control-xhistory-50us",
+        "kingston-init-control-xhistory-250us",
+        "kingston-n21-feedback-encoded-50us",
+        "kingston-init-control-xhistory-20us",
+        "kingston-init-control-prep0-20us",
+        "fez-n21-orbit-window-sweep",
+        "fez-n21-orbit-overlap-split",
+        "fez-n21-spectator-ground-control",
+        "fez-n21-spectator-ramsey-sweep",
+        "marrakesh-n21-q47-segmented-baseline",
+        "fez-n21-q143-segmented-sweep",
+        "kingston-latency-recovery",
+        "kingston-qet-ladder",
+        "kingston-qet-frame-diagnostic",
+        "kingston-qet-compensated-ladder",
+        "kingston-measurement-sequence-scatter-floor",
+        "kingston-idle-penalty-probe",
+        "kingston-primorial-coherence-case1",
+        "kingston-primorial-case2-prep0",
+        "kingston-primorial-case2-x-history",
+        "kingston-primorial-case2-probes",
+        "kingston-primorial-case2-gap88",
+        "kingston-primorial-case3-prep0-a",
+        "kingston-primorial-case3-x-history-a",
+        "kingston-primorial-case3-x-history-b",
+        "kingston-primorial-case3-prep0-b",
+        "kingston-primorial-case3-probes",
+        "kingston-primorial-case3-gap88",
+        "kingston-primorial-q147-remeasure",
+        "kingston-n21-window-dose",
+        "kingston-measurement-sequence-envelope",
+        "kingston-idle-penalty-focal-y",
+        "kingston-idle-penalty-focal-x",
+        "kingston-idle-readout-attribution",
+        "kingston-idle-penalty-repeat-point2",
+        "kingston-idle-penalty-repeat-point1",
+        "kingston-n21-detuning-sign",
+        "ibm-fez-actor-delay-pilot",
+        "fez-measurement-sequence-scatter-floor",
+        "fez-measurement-sequence-successor",
+        "ibm-fez-pathion-kernel-map",
+        "ibm-fez-pathion-coset-map",
+        "ibm-marrakesh-pathion-coset-map",
+        "ibm-kingston-pathion-parallel-coset",
+        "ibm-fez-pathion-parallel-coset",
+        "ibm-fez-pathion-wide-coset",
+        "ibm-kingston-pathion-wide-coset"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "related_claims": []
+    },
+    {
+      "id": "ibm-kingston-ground-reads-repeat-and-neighbors-err-together",
+      "domain": "hardware",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "statement": "In the ground-prepared reads of 12 wide ibm_kingston circuits a qubit reads 1 more often right after a 1, for 6 to 106 of 66 to 149 qubits a circuit and with no qubit the other way, and runs of five or more ones occur 53 times the rate of independent shots. Errors of two qubits in one shot correlate by 0.0051 at one coupler of distance, 0.0024 at two and 0.0001 at eleven or more, with the same sign and size under four calibrations. In 24 circuits of ibm_fez with 73728 shots neither is seen: the spread of the error count is at most 1.019 times that of independent qubits.",
+      "boundary": "Exploratory leads, past a correction for 627453 tests. A slow change within a block of 512 shots, 16 to 134 ms, lengthens runs too and is not excluded. The circuits sit under four calibrations on three dates. No readout line map exists in the repository, so the correlation with distance names no cause. The two devices ran different circuits.",
+      "documents": [
+        "docs/evidence/hardware-residuals/README.md",
+        "docs/evidence/hardware-residuals/ibm/REPORT.md"
+      ],
+      "evidence": [
+        {
+          "path": "docs/evidence/hardware-residuals/ibm/a2_burst.json",
+          "sha256": "c329a8cb74f7b83b8b6b5f65fffc96e4194a29e09285f952d9d34c1737e3107a"
+        },
+        {
+          "path": "docs/evidence/hardware-residuals/ibm/a3_coupler_distance.json",
+          "sha256": "ce06d50c32cf93dd8aa0de082589033ef3f80ebaeb722766a9f2c24e06196f6e"
+        },
+        {
+          "path": "docs/evidence/hardware-residuals/ibm/a4_lag1_memory.json",
+          "sha256": "f5b19a2930f83f4a2f6d0bc37f3a5c8a62abac2106df3b87f6c3947398f8db2b"
+        },
+        {
+          "path": "docs/evidence/hardware-residuals/ibm/a5_run_length.json",
+          "sha256": "06b05f9abe85ce8a8105f18cb539537390d32cdcb9ecd1863502c5a2b5432f4f"
+        },
+        {
+          "path": "results/live/2026-10-11T152922.787095Z/collect.json",
+          "sha256": "0207f35e24ce37804aea3824e6ab693fbdad2232630fe3109532c8254c7df508"
+        }
+      ],
+      "gates": {},
+      "acquisitions": [
+        "kingston-init-control-prep0-50us",
+        "kingston-init-control-prep0-250us",
+        "kingston-init-control-xhistory-50us",
+        "kingston-init-control-xhistory-250us",
+        "kingston-init-control-xhistory-20us",
+        "kingston-init-control-prep0-20us",
+        "kingston-primorial-case2-prep0",
+        "kingston-primorial-case2-x-history",
+        "kingston-primorial-case3-prep0-a",
+        "kingston-primorial-case3-x-history-a",
+        "kingston-primorial-case3-x-history-b",
+        "kingston-primorial-case3-prep0-b",
+        "kingston-primorial-q147-remeasure"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "related_claims": []
+    },
+    {
+      "id": "ibm-kingston-repeated-ones-across-circuits-not-identifiable",
+      "domain": "hardware",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "statement": "Whether a 1 read on ibm_kingston outlives the next reset cannot be read from 56 retained jobs under the rule written before. The rule asks the pairs that lead from the last circuit of a shot to the first of the next to agree with the pairs inside a shot within 3 standard errors; they give 0.160 (0.006) against 0.253 (0.001) after a ground read, and they fail after a driven one too. So no mechanism is rejected.",
+      "boundary": "The order of the circuits within a shot is taken from the order of submission, which IBM does not guarantee. Two sets of pairs inside a shot differ by more than 3 errors as well, so the failed control does not show that the order is wrong. An earlier analysis had joined two circuits of one of the 56 jobs.",
+      "documents": [
+        "docs/evidence/hardware-residuals/ibm-lifetime/README.md",
+        "docs/evidence/hardware-residuals/ibm-lifetime/prediction.md"
+      ],
+      "evidence": [
+        {
+          "path": "docs/evidence/hardware-residuals/ibm-lifetime/result.json",
+          "sha256": "53a54cd1fb5cdc1e41e4fec43627122da182df3596c90f8e362f5ba1378c0659"
+        },
+        {
+          "path": "docs/evidence/hardware-residuals/ibm-lifetime/inventory.json",
+          "sha256": "404ef8c81c2e7e592658694ef82a44ad62e9e12f3501044b2288cbf9aa0879a1"
+        },
+        {
+          "path": "results/live/2026-10-11T152922.787095Z/collect.json",
+          "sha256": "0207f35e24ce37804aea3824e6ab693fbdad2232630fe3109532c8254c7df508"
+        }
+      ],
+      "gates": {},
+      "acquisitions": [
+        "kingston-mod15-pilot",
+        "kingston-folded-qpe-ladder",
+        "kingston-correction-first",
+        "kingston-correction-second",
+        "kingston-coherence-window",
+        "kingston-rank-sectors",
+        "kingston-ripple-atlas",
+        "kingston-corner-baseline",
+        "kingston-zero-divisor-fringe",
+        "kingston-n21-feedback-encoded-50us",
+        "kingston-idle-penalty-probe",
+        "kingston-idle-penalty-repeat-point1",
+        "kingston-n21-detuning-sign",
+        "ibm-kingston-pathion-parallel-coset",
+        "ibm-kingston-pathion-wide-coset",
+        "ibm-kingston-a5-242-orientation-merged",
+        "ibm-kingston-pathion-gram-moment",
+        "ibm-kingston-pathion-gram-moment-basis",
+        "ibm-kingston-pathion-complex-kernel-map",
+        "ibm-kingston-pathion-complex-kernel-map-baseline",
+        "ibm-kingston-pathion-complex-kernel-map-dd",
+        "ibm-kingston-pathion-complex-kernel-map-dd-twirl",
+        "ibm-kingston-pathion-complex-kernel-map-twirl-targets-baseline",
+        "ibm-kingston-pathion-complex-kernel-map-twirl-targets-dd",
+        "ibm-kingston-pathion-complex-kernel-map-twirl-targets-measure",
+        "ibm-kingston-pathion-complex-kernel-map-twirl-targets-gates",
+        "ibm-kingston-pathion-complex-kernel-map-twirl-targets-all",
+        "ibm-kingston-pathion-complex-kernel-map-twirl-targets-dd-repeat",
+        "ibm-kingston-gram-transfer",
+        "ibm-kingston-gram-prefix",
+        "ibm-kingston-gram-standalone",
+        "ibm-kingston-gram-retention",
+        "ibm-kingston-gram-context",
+        "ibm-kingston-gram-echo",
+        "ibm-kingston-kernel-echo-frames"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "related_claims": [
+        "ibm-kingston-ground-reads-repeat-and-neighbors-err-together"
+      ]
+    },
+    {
+      "id": "qi-tuna17-shot-order-line-recurs-after-october-18",
+      "domain": "hardware",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "statement": "The line near 0.020 cycles per shot that earlier Tuna-17 records hold comes back in later ones: 21 of 165 raw files after 2026-10-18 cross the threshold fixed on the earlier corpus, all 9 files of the DeMarrais circuits among them, against 0 of 111 files of the QX emulator and 0 of 66 Tuna-17 readout files. The count of series with the line survives the correction for the tests of the pass. Its frequency, 0.02002 to 0.02023, does not differ from that of the earlier records.",
+      "boundary": "Cycles per shot of the returned list, with no time per shot. Jobs of one series are dependent, so the series is the unit. The circuits differ between the two corpora, so a smaller amplitude later is no change of the device.",
+      "documents": [
+        "docs/evidence/hardware-residuals/README.md",
+        "docs/evidence/hardware-residuals/tuna-quandela/REPORT.md"
+      ],
+      "evidence": [
+        {
+          "path": "docs/evidence/hardware-residuals/tuna-quandela/a1_shot_line_extension.json",
+          "sha256": "05b8da249a0ba325899b6d3ef3b05b45dc4b460d3f3223e9100ec45b703caf83"
+        },
+        {
+          "path": "docs/evidence/hardware-residuals/tuna-quandela/ledger_all.json",
+          "sha256": "4f1df5a9c0967b5b432e0a4c068d52351165ba4957cc31df7da6a905a8262955"
+        },
+        {
+          "path": "results/quantum_inspire/pathion_null_rotation_scan_tuna_17_analysis.json",
+          "sha256": "e12547ed29c124a7ebd4d70dfbef5be495edab6bd32f3b05a878dd366ddb85b3"
+        }
+      ],
+      "gates": {},
+      "acquisitions": [
+        "qi-tuna-destination-one-baseline-before",
+        "qi-tuna-destination-one-rotated",
+        "qi-tuna-destination-one-baseline-after",
+        "qi-tuna-destination-zero-baseline-before",
+        "qi-tuna-destination-zero-rotated",
+        "qi-tuna-destination-zero-baseline-after",
+        "qi-tuna17-quaternion-order-00",
+        "qi-tuna17-quaternion-order-01",
+        "qi-tuna17-quaternion-order-02",
+        "qi-tuna17-quaternion-order-03",
+        "qi-tuna17-quaternion-order-04",
+        "qi-tuna17-quaternion-order-05",
+        "qi-tuna17-quaternion-order-06",
+        "qi-tuna17-quaternion-order-07",
+        "qi-tuna17-bdsc-pauli-batch-00",
+        "qi-tuna17-bdsc-pauli-batch-01",
+        "qi-tuna17-bdsc-pauli-batch-02",
+        "qi-tuna17-bdsc-pauli-batch-03",
+        "qi-tuna17-bdsc-pauli-batch-04",
+        "qi-tuna17-bdsc-pauli-batch-05",
+        "qi-tuna17-bdsc-pauli-batch-06",
+        "qi-tuna17-bdsc-pauli-batch-07",
+        "qi-tuna17-bdsc-pauli-batch-08",
+        "qi-tuna17-kernel-cancellation-batch-00",
+        "qi-tuna17-kernel-cancellation-batch-01",
+        "qi-tuna17-kernel-cancellation-batch-02",
+        "qi-tuna17-kernel-cancellation-batch-03",
+        "qi-tuna17-kernel-cancellation-batch-04",
+        "qi-tuna17-kernel-cancellation-batch-05",
+        "qi-tuna-projector-register-qualification",
+        "qi-demarrais-tuna17-batch-00",
+        "qi-demarrais-tuna17-batch-01",
+        "qi-demarrais-tuna17-batch-02",
+        "qi-pathion-coset-block-tuna-17-2026-11-06t221626-batch-00",
+        "qi-pathion-coset-block-tuna-17-2026-11-06t221626-batch-01",
+        "qi-pathion-coset-block-tuna-17-2026-11-06t221626-batch-02",
+        "qi-pathion-coset-block-tuna-17-2026-11-06t221626-batch-03",
+        "qi-pathion-coset-coin-tuna-17-2026-11-07t001031-batch-00",
+        "qi-pathion-coset-coin-tuna-17-2026-11-07t001031-batch-01",
+        "qi-pathion-coset-coin-tuna-17-2026-11-07t001031-batch-02",
+        "qi-pathion-coset-coin-tuna-17-2026-11-07t001031-batch-03",
+        "qi-pathion-one-cz-null-tuna-17-2026-11-07t202323-batch-00",
+        "qi-pathion-one-cz-null-tuna-17-2026-11-07t202323-batch-01",
+        "qi-pathion-one-cz-null-tuna-17-2026-11-07t202323-batch-02",
+        "qi-pathion-one-cz-null-tuna-17-2026-11-07t202323-batch-03",
+        "qi-pathion-one-cz-null-tuna-17-2026-11-07t202323-batch-04",
+        "qi-pathion-one-cz-null-tuna-17-2026-11-07t202323-batch-05",
+        "qi-pathion-one-cz-null-tuna-17-2026-11-07t202323-batch-06",
+        "qi-pathion-one-cz-null-tuna-17-2026-11-07t202323-batch-07",
+        "qi-pathion-one-cz-null-tuna-17-2026-11-07t202323-batch-08",
+        "qi-pathion-one-cz-null-tuna-17-2026-11-07t202323-batch-09",
+        "qi-pathion-one-cz-null-tuna-17-2026-11-07t202323-batch-10",
+        "qi-pathion-one-cz-null-tuna-17-2026-11-07t202323-batch-11",
+        "qi-pathion-one-cz-null-tuna-17-2026-11-07t202323-batch-12",
+        "qi-pathion-one-cz-null-tuna-17-2026-11-07t202323-batch-13",
+        "qi-pathion-one-cz-null-tuna-17-2026-11-07t202323-batch-14",
+        "qi-pathion-one-cz-null-tuna-17-2026-11-07t202323-batch-15",
+        "qi-pathion-one-cz-null-tuna-17-2026-11-07t202323-batch-16",
+        "qi-pathion-one-cz-null-tuna-17-2026-11-07t202323-batch-17",
+        "qi-pathion-one-cz-null-tuna-17-2026-11-07t202323-batch-18"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "related_claims": []
+    },
+    {
+      "id": "qi-tuna17-readout-error-varies-beyond-shots-without-a-trend",
+      "domain": "hardware",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "statement": "In 100 readout jobs of Tuna-17 the flip rates of single qubits vary far beyond the shots, in part inside one job, and with no common direction: the slope in time is negative in 90 of 182 groups prepared in 0 and in 64 of 143 prepared in 1. Over 20 pairs of first and last readout in a cluster the difference does not grow with the hours between them (rank correlation 0.06).",
+      "boundary": "Twenty pairs bound a growth weakly, and the clusters are single series. Only one cluster spans more than six hours, so a daily cycle was not tested. Shots inside a job are taken as exchangeable, which the line in the shot order contradicts.",
+      "documents": [
+        "docs/evidence/hardware-residuals/README.md",
+        "docs/evidence/hardware-residuals/tuna-quandela/REPORT.md"
+      ],
+      "evidence": [
+        {
+          "path": "docs/evidence/hardware-residuals/tuna-quandela/a2_readout_bracket_drift.json",
+          "sha256": "50d9bf98d46a922a643b2e6868f888a4111acb83200004899fee26e3262bf50a"
+        },
+        {
+          "path": "docs/evidence/hardware-residuals/tuna-quandela/ledger_all.json",
+          "sha256": "4f1df5a9c0967b5b432e0a4c068d52351165ba4957cc31df7da6a905a8262955"
+        },
+        {
+          "path": "results/quantum_inspire/pathion_null_rotation_scan_tuna_17_analysis.json",
+          "sha256": "e12547ed29c124a7ebd4d70dfbef5be495edab6bd32f3b05a878dd366ddb85b3"
+        }
+      ],
+      "gates": {},
+      "acquisitions": [
+        "qi-tuna17-zero-divisor",
+        "qi-tuna17-coupler-zz-0",
+        "qi-tuna17-zero-divisor-visibility-floor-batch-00",
+        "qi-tuna17-zero-divisor-visibility-floor-batch-01",
+        "qi-tuna17-zero-divisor-visibility-floor-batch-02",
+        "qi-boxkite-tuna17-pre-batch-00",
+        "qi-boxkite-tuna17-t0-batch-00",
+        "qi-boxkite-tuna17-t0-batch-01",
+        "qi-boxkite-tuna17-t0-batch-02",
+        "qi-boxkite-tuna17-follow-batch-00",
+        "qi-boxkite-tuna17-follow-batch-03",
+        "qi-boxkite-tuna17-follow-batch-06",
+        "qi-boxkite-tuna17-ladder-batch-00",
+        "qi-boxkite-tuna17-ladder-batch-03",
+        "qi-boxkite-tuna17-ladder-batch-06",
+        "qi-walsh-exemplar-tuna17-batch-00",
+        "qi-walsh-exemplar-tuna17-batch-03",
+        "qi-tuna17-quaternion-order-00",
+        "qi-tuna17-quaternion-order-01",
+        "qi-tuna17-quaternion-order-02",
+        "qi-tuna17-quaternion-order-03",
+        "qi-tuna17-quaternion-order-04",
+        "qi-tuna17-quaternion-order-05",
+        "qi-tuna17-quaternion-order-06",
+        "qi-tuna17-quaternion-order-07",
+        "qi-tuna17-bdsc-pauli-batch-00",
+        "qi-tuna17-bdsc-pauli-batch-01",
+        "qi-tuna17-bdsc-pauli-batch-02",
+        "qi-tuna17-bdsc-pauli-batch-03",
+        "qi-tuna17-bdsc-pauli-batch-05",
+        "qi-tuna17-bdsc-pauli-batch-06",
+        "qi-tuna17-bdsc-pauli-batch-07",
+        "qi-tuna17-bdsc-pauli-batch-08",
+        "qi-tuna17-kernel-cancellation-batch-00",
+        "qi-tuna17-kernel-cancellation-batch-01",
+        "qi-tuna17-kernel-cancellation-batch-02",
+        "qi-tuna17-kernel-cancellation-batch-03",
+        "qi-tuna17-kernel-cancellation-batch-04",
+        "qi-tuna17-kernel-cancellation-batch-05",
+        "qi-pathion-coset-block-tuna-17-2026-11-06t221626-batch-00",
+        "qi-pathion-coset-block-tuna-17-2026-11-06t221626-batch-01",
+        "qi-pathion-coset-block-tuna-17-2026-11-06t221626-batch-02",
+        "qi-pathion-coset-block-tuna-17-2026-11-06t221626-batch-03",
+        "qi-pathion-coset-coin-tuna-17-2026-11-07t001031-batch-00",
+        "qi-pathion-coset-coin-tuna-17-2026-11-07t001031-batch-01",
+        "qi-pathion-coset-coin-tuna-17-2026-11-07t001031-batch-02",
+        "qi-pathion-one-cz-null-tuna-17-2026-11-07t202323-batch-00",
+        "qi-pathion-one-cz-null-tuna-17-2026-11-07t202323-batch-01",
+        "qi-pathion-one-cz-null-tuna-17-2026-11-07t202323-batch-02",
+        "qi-pathion-one-cz-null-tuna-17-2026-11-07t202323-batch-03",
+        "qi-pathion-one-cz-null-tuna-17-2026-11-07t202323-batch-04",
+        "qi-pathion-one-cz-null-tuna-17-2026-11-07t202323-batch-05",
+        "qi-pathion-one-cz-null-tuna-17-2026-11-07t202323-batch-06",
+        "qi-pathion-one-cz-null-tuna-17-2026-11-07t202323-batch-07",
+        "qi-pathion-one-cz-null-tuna-17-2026-11-07t202323-batch-08",
+        "qi-pathion-one-cz-null-tuna-17-2026-11-07t202323-batch-09",
+        "qi-pathion-one-cz-null-tuna-17-2026-11-07t202323-batch-10",
+        "qi-pathion-one-cz-null-tuna-17-2026-11-07t202323-batch-11",
+        "qi-pathion-one-cz-null-tuna-17-2026-11-07t202323-batch-12",
+        "qi-pathion-one-cz-null-tuna-17-2026-11-07t202323-batch-13",
+        "qi-pathion-one-cz-null-tuna-17-2026-11-07t202323-batch-14",
+        "qi-pathion-one-cz-null-tuna-17-2026-11-07t202323-batch-15"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "related_claims": []
+    },
+    {
+      "id": "qd-belenos-output-modes-changed-beyond-the-plan-record",
+      "domain": "hardware",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "statement": "On qpu:belenos the relative throughput of output modes 16 to 23 changed across 2026-10-23 by factors that the transmission read at submission misses. In three sets of byte-identical compiled circuits the clicks by mode, without the stray modes 0, 1 and 5, agree within one plan record (chi-square 15.9 and 25.7 on 20 degrees of freedom) and differ between records by up to 2156 on 20.",
+      "boundary": "Counts give factors relative to the other modes only, after the correction that the service applies. A loss at an output and a fixed offset of the mesh look alike. One pair of repeats 35 minutes apart differs too (144).",
+      "documents": [
+        "docs/evidence/hardware-residuals/README.md",
+        "docs/evidence/hardware-residuals/tuna-quandela/REPORT.md"
+      ],
+      "evidence": [
+        {
+          "path": "docs/evidence/hardware-residuals/tuna-quandela/a3_belenos_mode_efficiency.json",
+          "sha256": "697746bcb30ba4ef122b23fefee85b640c1f9293d1a951cf567162bef7e19654"
+        },
+        {
+          "path": "docs/evidence/hardware-residuals/tuna-quandela/ledger_all.json",
+          "sha256": "4f1df5a9c0967b5b432e0a4c068d52351165ba4957cc31df7da6a905a8262955"
+        },
+        {
+          "path": "results/quandela/runs/2026-10-18T030133Z-qpu_belenos-belenos_mesh-job-03/results.json",
+          "sha256": "197569533d943cfcb81ff1306011e639aab724dfe3d9988ddb006efe60ea18a1"
+        }
+      ],
+      "gates": {},
+      "acquisitions": [
+        "qd-qpu-belenos-mesh-job-03",
+        "qd-qpu-belenos-mesh-job-03-repeat",
+        "qd-qpu-belenos-bdsc-diagnostic-block1-job1",
+        "qd-qpu-belenos-bdsc-diagnostic-block1-job2",
+        "qd-qpu-belenos-bdsc-diagnostic-block2-job1",
+        "qd-qpu-belenos-bdsc-diagnostic-block2-job2",
+        "qd-qpu-belenos-bdsc-stationarity-b1-j1-precalibration",
+        "qd-qpu-belenos-bdsc-stationarity-b1-j1",
+        "qd-qpu-belenos-bdsc-stationarity-b1-j2",
+        "qd-qpu-belenos-bdsc-stationarity-b2-j1",
+        "qd-qpu-belenos-bdsc-stationarity-b2-j2",
+        "qd-qpu-belenos-bdsc-drift-series-t1",
+        "qd-qpu-belenos-bdsc-drift-series-t2",
+        "qd-qpu-belenos-bdsc-drift-series-t3",
+        "qd-qpu-belenos-bdsc-drift-series-t4",
+        "qd-qpu-belenos-bdsc-drift-series-t5",
+        "qd-qpu-belenos-bdsc-drift-series-t6",
+        "qd-qpu-belenos-bdsc-drift-series-t7"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "related_claims": []
+    },
+    {
+      "id": "qd-photon-number-holds-no-trend-inside-a-job",
+      "domain": "hardware",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "statement": "In the 12 retained Belenos and Ascella jobs that repeat a circuit often enough to test it, the mean number of detected photons a sample does not move with the place in the job: the least p-value is 0.09. The slopes lie within about 1e-5 an iteration for single-photon jobs, and within 0.4 percent for the six-photon job.",
+      "boundary": "A null with these bounds and no more. The place in the job is the only clock. Of 99 jobs 52 repeat no circuit, 8 hold too few events, and one is left out because its sample budget rises with the place. With one photon at the input the statistic reads events with several clicks and not loss.",
+      "documents": [
+        "docs/evidence/hardware-residuals/README.md",
+        "docs/evidence/hardware-residuals/tuna-quandela/REPORT.md"
+      ],
+      "evidence": [
+        {
+          "path": "docs/evidence/hardware-residuals/tuna-quandela/a4_photon_number_trend.json",
+          "sha256": "412ac509ca677f3d22560d0871502fd0c589abf37e8daeb6644b4a6c21213c76"
+        },
+        {
+          "path": "docs/evidence/hardware-residuals/tuna-quandela/ledger_all.json",
+          "sha256": "4f1df5a9c0967b5b432e0a4c068d52351165ba4957cc31df7da6a905a8262955"
+        },
+        {
+          "path": "results/quandela/runs/2026-10-18T193509Z-qpu_belenos-belenos_mesh-job-16/results.json",
+          "sha256": "6667e9a7334be2f0b061f1d284b349a4d04c8a399b017534578f2f3b5b34c7b9"
+        }
+      ],
+      "gates": {},
+      "acquisitions": [
+        "qd-ascella-signed-coherence-replication-job-06",
+        "qd-ascella-signed-coherence-replication-job-07",
+        "qd-ascella-signed-coherence-new-seeds-job-05",
+        "qd-ascella-signed-coherence-repeat",
+        "qd-ascella-signed-coherence",
+        "qd-qpu-belenos-mesh-job-16-pair-and-reload",
+        "qd-ascella-predecessor-current-schema",
+        "qd-ascella-target-slot-drift",
+        "qd-qpu-belenos-mode-swap-interleaved-job-00",
+        "qd-qpu-ascella-pathion-four-term-blocks",
+        "qd-qpu-ascella-pathion-coset-block-pairs",
+        "qd-qpu-ascella-pathion-mesh-persistence"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "related_claims": []
+    },
+    {
+      "id": "ibm-circuits-play-a-constant-time-beyond-the-plan",
+      "domain": "implementation",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "statement": "The schedule that IBM returns for a retained circuit is longer than the gate time planned for it, in 79 of 100 job folders by one number of dt for every circuit, within 3 dt. On ibm_kingston the most common number is 2245 dt, 8.98 us; it holds the reset before the circuit and the readout behind it, 1106 dt each. Two jobs that came after the table was first written, with 824 circuits, give 2245 for every circuit.",
+      "boundary": "A reading of the returned schedule, not of the chip. In the other 21 folders the number differs between circuits; broadcasts of feed-forward, which the plan leaves out, make the largest, 285521 dt. Twelve of the 79 folders hold one circuit. The two later jobs were read without a prediction.",
+      "documents": [
+        "docs/runbooks/run-lessons.md"
+      ],
+      "evidence": [
+        {
+          "path": "docs/evidence/ibm-recorded-fields/played-timing.json",
+          "sha256": "9441147e600d0d8f359be254ff34bc43665e1b3aeef9e8db18b36ca52793c93e"
+        },
+        {
+          "path": "results/live/2026-12-31T061727.093428Z/record.json",
+          "sha256": "2022a3dcad9c77aec4a68838a9cf6a15978ebd78444d6a3279aab63e4965c179"
+        },
+        {
+          "path": "results/live/2027-01-01T015934.681689Z/record.json",
+          "sha256": "e33a009375ecfd6bf45d4c3b070a5809d7fca3404123beac416fa4e2ab2df989"
+        }
+      ],
+      "gates": {
+        "core-ibm-played-timing": "replay"
+      },
+      "acquisitions": [
+        "kingston-mod15-pilot",
+        "kingston-folded-qpe-ladder",
+        "kingston-correction-first",
+        "kingston-correction-second",
+        "fez-ripple-atlas",
+        "fez-rank-sectors",
+        "kingston-wide-control",
+        "fez-n21-orbit-feedback",
+        "fez-n21-orbit-window",
+        "fez-patch-window",
+        "kingston-coherence-window",
+        "kingston-rank-sectors",
+        "kingston-ripple-atlas",
+        "kingston-corner-baseline",
+        "kingston-zero-divisor-fringe",
+        "kingston-init-control-prep0-50us",
+        "kingston-init-control-prep0-250us",
+        "kingston-init-control-xhistory-50us",
+        "kingston-init-control-xhistory-250us",
+        "kingston-n21-feedback-encoded-50us",
+        "kingston-init-control-xhistory-20us",
+        "kingston-init-control-prep0-20us",
+        "fez-n21-orbit-window-sweep",
+        "fez-n21-orbit-overlap-split",
+        "fez-n21-spectator-ground-control",
+        "fez-n21-spectator-ramsey-sweep",
+        "marrakesh-n21-q47-segmented-baseline",
+        "fez-n21-q143-segmented-sweep",
+        "kingston-latency-recovery",
+        "kingston-qet-ladder",
+        "kingston-qet-frame-diagnostic",
+        "kingston-qet-compensated-ladder",
+        "kingston-measurement-sequence-scatter-floor",
+        "kingston-idle-penalty-probe",
+        "kingston-primorial-coherence-case1",
+        "kingston-primorial-case2-prep0",
+        "kingston-primorial-case2-x-history",
+        "kingston-primorial-case2-probes",
+        "kingston-primorial-case2-gap88",
+        "kingston-primorial-case3-prep0-a",
+        "kingston-primorial-case3-x-history-a",
+        "kingston-primorial-case3-x-history-b",
+        "kingston-primorial-case3-prep0-b",
+        "kingston-primorial-case3-probes",
+        "kingston-primorial-case3-gap88",
+        "kingston-primorial-q147-remeasure",
+        "kingston-n21-window-dose",
+        "kingston-measurement-sequence-envelope",
+        "kingston-idle-penalty-focal-y",
+        "kingston-idle-penalty-focal-x",
+        "kingston-idle-readout-attribution",
+        "kingston-idle-penalty-repeat-point2",
+        "kingston-idle-penalty-repeat-point1",
+        "kingston-n21-detuning-sign",
+        "ibm-fez-actor-delay-pilot",
+        "fez-measurement-sequence-scatter-floor",
+        "fez-measurement-sequence-successor",
+        "ibm-fez-pathion-kernel-map",
+        "ibm-fez-pathion-coset-map",
+        "ibm-marrakesh-pathion-coset-map",
+        "ibm-kingston-pathion-parallel-coset",
+        "ibm-fez-pathion-parallel-coset",
+        "ibm-fez-pathion-wide-coset",
+        "ibm-kingston-pathion-wide-coset",
+        "ibm-kingston-a5-242-orientation-merged",
+        "ibm-kingston-pathion-gram-moment",
+        "ibm-fez-pathion-gram-moment-basis",
+        "ibm-marrakesh-pathion-gram-moment-basis",
+        "ibm-kingston-pathion-gram-moment-basis",
+        "ibm-fez-pathion-complex-kernel-map",
+        "ibm-kingston-pathion-complex-kernel-map",
+        "ibm-marrakesh-pathion-complex-kernel-map",
+        "ibm-kingston-pathion-complex-kernel-map-baseline",
+        "ibm-kingston-pathion-complex-kernel-map-dd",
+        "ibm-kingston-pathion-complex-kernel-map-dd-twirl",
+        "ibm-kingston-pathion-complex-kernel-map-twirl-targets-baseline",
+        "ibm-kingston-pathion-complex-kernel-map-twirl-targets-dd",
+        "ibm-kingston-pathion-complex-kernel-map-twirl-targets-measure",
+        "ibm-kingston-pathion-complex-kernel-map-twirl-targets-gates",
+        "ibm-kingston-pathion-complex-kernel-map-twirl-targets-all",
+        "ibm-kingston-pathion-complex-kernel-map-twirl-targets-dd-repeat",
+        "ibm-kingston-gram-transfer",
+        "ibm-kingston-gram-prefix",
+        "ibm-kingston-gram-standalone",
+        "ibm-kingston-gram-retention",
+        "ibm-kingston-gram-context",
+        "ibm-kingston-gram-echo",
+        "ibm-kingston-kernel-echo-frames",
+        "ibm-kingston-kernel-label-shifts",
+        "ibm-kingston-kernel-phase-correction",
+        "ibm-kingston-cz-phase-151",
+        "ibm-kingston-cz-growth-151",
+        "ibm-kingston-cz-rest",
+        "ibm-kingston-cz-settling"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "related_claims": []
+    },
+    {
+      "id": "iqm-garnet-grover-plane-fit-prefers-a-rotation-for-mark-101",
+      "domain": "hardware",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "statement": "Over the two retained Garnet Grover jobs of three qubits, a contraction in the search plane with no rotation leaves chi-square 12.6 on 4 degrees of freedom in the marked probabilities of depths 1 to 3. One rotation error for each mark lowers it to 1.5 on 2: 0.037 (0.011) rad an iteration for mark 101 and -0.013 (0.014) for mark 011.",
+      "boundary": "Fitted after the jobs were read, 10 points on 6 and 8 parameters. The contrast of the two marks sits nearer to a wrong CZ phase than to a wrong pulse amplitude (3.1 and 3.0 errors off in two fits), chosen after the data. The case that was to confirm the rotation ended inconclusive, which is its own claim. The plane reduction is known (Khan and Faryad 2026).",
+      "documents": [
+        "docs/evidence/iqm-garnet-grover-plane/README.md",
+        "docs/design/iqm-garnet-grover-plane-model.md"
+      ],
+      "evidence": [
+        {
+          "path": "docs/evidence/iqm-garnet-grover-plane/fits.json",
+          "sha256": "de8563cdbe7d655984076c7ee7aa073ea103de9638aed376088372a846f48b57"
+        },
+        {
+          "path": "results/iqm/runs/2026-11-20T230142Z-garnet-grover-line-ccz-grover/results.json",
+          "sha256": "e959bd47b96a737ba2a00da8f2e3a4c9ad9454ba0821cf27ab6f92d96a2e7ac3"
+        },
+        {
+          "path": "results/iqm/runs/2026-11-21T220358Z-garnet-grover-depth-sedenion-walsh-grover/results.json",
+          "sha256": "90e67ffa905696491d77199ce7c130296f09e5a5970f4d53adb5f857654a4695"
+        }
+      ],
+      "gates": {
+        "core-iqm-grover-plane-retained": "replay"
+      },
+      "acquisitions": [
+        "iqm-garnet-grover-line-ccz",
+        "iqm-garnet-grover-depth-sedenion-walsh-grover"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "related_claims": [
+        "iqm-garnet-grover-plane-mirrored-101-inconclusive",
+        "iqm-garnet-grover-depth-sedenion-walsh-decisions"
+      ]
+    },
+    {
+      "id": "iqm-garnet-herald-share-flags-no-wrong-readings",
+      "domain": "hardware",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "statement": "On the two Garnet coupler checks of 2026-12-25 the share of shots that the herald keeps does not flag circuits that read wrong: its correlation with the wrong readings of QB3 and QB9 is 0.18 and 0.14, where the prediction asks for at most -0.4. The 64 circuits that both checks hold repeat at p 0.21, where the second prediction asks for less than 0.05. Both predictions fail.",
+      "boundary": "The first test had little power: an effect as large as that seen on 2026-12-27, where copies with a low kept share read worse on all four qubits, would give about -0.2. The second is blind to an error that acts alike on 0 and 1. Why the coupler circuits scatter stays open between circuit and time.",
+      "documents": [
+        "docs/evidence/iqm-garnet-herald-share/README.md",
+        "docs/evidence/iqm-garnet-herald-share/PREDICTION.md",
+        "docs/evidence/iqm-garnet-herald-share/PREDICTION-equal-circuits.md"
+      ],
+      "evidence": [
+        {
+          "path": "docs/evidence/iqm-garnet-herald-share/result.json",
+          "sha256": "1170b417fbd3d7a64b2deb4ef65d8c1dc8c654150fec2a5b0a31ae9cf311591a"
+        },
+        {
+          "path": "results/iqm/runs/2026-12-25T183454Z-garnet-a5-kernel-link-check-garnet-check-a/results.json",
+          "sha256": "7a6a961b9121c6ecb2ac289ce5d70069e859a9769836eaf8f98b379d08461c42"
+        },
+        {
+          "path": "results/iqm/runs/2026-12-25T183907Z-garnet-a5-kernel-link-check-garnet-check-b/results.json",
+          "sha256": "ff004a2c4689d3b7947e2a059e320458a5577f8d27dfae2818ff9c015c85ae5c"
+        }
+      ],
+      "gates": {
+        "core-iqm-herald-share": "replay"
+      },
+      "acquisitions": [
+        "iqm-garnet-a5-kernel-link-check-a",
+        "iqm-garnet-a5-kernel-link-check-b"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "related_claims": [
+        "iqm-garnet-first-star-center-loss"
+      ]
+    },
+    {
+      "id": "iqm-garnet-qubits-of-a-star-fail-together-after-cz-gates",
+      "domain": "hardware",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "statement": "On two stars of IQM Garnet that share no qubit, the four qubits read wrong in the same shot more often than independent errors allow once CZ gates on three couplers run. On QB16, as predicted before its joint counts were read, two leaves that share no coupler have a covariance of 0.0033 (0.0006), and all four qubits are wrong in 23 shots against 4.7. Without gates the covariance is 0.0000 (0.0001), and it vanishes when the shots of each qubit are shifted. On QB8 the counts are 92 against 17.0 in the same job, and 170 against 51.5 on 2026-12-25.",
+      "boundary": "A center in level 2 makes the center and one leaf wrong together, so it does not give the common error of two leaves. What does is open: the gates, the pulses on the leaves, or a disturbance of the star while the train runs. The mean covariance of all pairs of QB16 was known before the prediction. On QB8 a small covariance of the leaves, 3.5 errors, stands without gates too, in trains with waits. Two calibration sets for QB8, one for QB16.",
+      "documents": [
+        "docs/evidence/iqm-garnet-shared-errors/README.md",
+        "docs/evidence/iqm-garnet-shared-errors/PREDICTION-second-star.md"
+      ],
+      "evidence": [
+        {
+          "path": "docs/evidence/iqm-garnet-shared-errors/second-star.json",
+          "sha256": "6c8f89a546a88fcd065f2971606c01ff532623c52dbc10859fb5d197d4326824"
+        },
+        {
+          "path": "docs/evidence/iqm-garnet-shared-errors/result.json",
+          "sha256": "31cc376f2670db87ef8b40c5405588f01bea85abb925445cd9669846bb14655e"
+        },
+        {
+          "path": "results/iqm/runs/2026-12-28T045422Z-garnet-loss-by-setting-garnet-settings/raw/measurements.json",
+          "sha256": "f2b767721a062601504f86cb7d2490ac77a8184d41dd9514c56f11432a7b0882"
+        },
+        {
+          "path": "results/iqm/runs/2026-12-25T183454Z-garnet-a5-kernel-link-check-garnet-check-a/results.json",
+          "sha256": "7a6a961b9121c6ecb2ac289ce5d70069e859a9769836eaf8f98b379d08461c42"
+        },
+        {
+          "path": "results/iqm/runs/2026-12-25T183907Z-garnet-a5-kernel-link-check-garnet-check-b/results.json",
+          "sha256": "ff004a2c4689d3b7947e2a059e320458a5577f8d27dfae2818ff9c015c85ae5c"
+        },
+        {
+          "path": "results/iqm/runs/2026-12-27T043837Z-garnet-qb8-level-check-garnet-levels/results.json",
+          "sha256": "d6606924a3bd40813a44b2af852a5b1ac6cf2decd53afe68a03a842bfc2257a9"
+        }
+      ],
+      "gates": {
+        "core-iqm-second-star": "replay",
+        "core-iqm-shared-errors": "replay"
+      },
+      "acquisitions": [
+        "iqm-garnet-a5-kernel-link-check-a",
+        "iqm-garnet-a5-kernel-link-check-b",
+        "iqm-garnet-qb8-level-check",
+        "iqm-garnet-loss-by-setting"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "related_claims": [
+        "iqm-garnet-center-reaches-level-2-at-cz",
+        "iqm-garnet-first-star-center-loss"
+      ]
+    },
+    {
+      "id": "ibm-kingston-one-gate-phase-makes-half-the-frame-shifts-at-53",
+      "domain": "hardware",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "statement": "In IBM job dco9i8cs3rfc73bhk120 one Z phase of -0.14 rad on qubit 53 at each CZ with qubit 39 predicts 0.55 of the variance that random Pauli frames put on the 32 labels of the A_5 kernel circuit, on frames left out of its choice from 21 angles; with the frames exchanged it predicts -0.01. It gives 0.60 for the identity frame, which took no part. On the three other placements no single angle predicts a frame left out, and none does on five placements of the job of 2026-12-26 or on the seven that the rule reads of 2026-11-30.",
+      "boundary": "Found in shots that had been read before. The model holds no loss, so the size is a lower bound, and 0.45 of the variance at 53 has no name. A job sent afterwards measured the phase and corrected it, which is its own claim. One placement of 2026-11-30 was left out for its contrast and could hold one angle.",
+      "documents": [
+        "docs/evidence/kingston-frame-angle/README.md",
+        "docs/evidence/kingston-frame-angle/PREDICTION_echo.md",
+        "docs/evidence/kingston-frame-angle/PREDICTION_operand.md"
+      ],
+      "evidence": [
+        {
+          "path": "docs/evidence/kingston-frame-angle/result.json",
+          "sha256": "260dbfe03280cd38e6cbcf4047deeaa5a6508b461d7d85f6275c39b1ff208748"
+        },
+        {
+          "path": "docs/evidence/kingston-frame-angle/result_echo.json",
+          "sha256": "c7ad1f309f78820351013533049559f6fe9a8247282c98048799ceddad4a9532"
+        },
+        {
+          "path": "docs/evidence/kingston-frame-angle/result_operand.json",
+          "sha256": "cea654382e798f04d5a0294d2eda1a9df41a285570033e8afcdaabfb6ab616ae"
+        },
+        {
+          "path": "results/live/2026-12-27T044443.777443Z/collect.json",
+          "sha256": "fb17decbe1e54933474ebd85b6fd086d03f1fdad9b9bc41e0566332a1183677a"
+        }
+      ],
+      "gates": {
+        "core-kingston-frame-angle": "replay",
+        "core-kingston-operand-angle": "replay"
+      },
+      "acquisitions": [
+        "ibm-kingston-kernel-label-shifts"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "related_claims": [
+        "ibm-kingston-virtual-z-corrects-the-gate-of-53-and-39",
+        "ibm-kingston-kernel-label-shift-belongs-to-the-frame"
+      ]
+    },
+    {
+      "id": "qd-belenos-part-of-the-block-error-stays-with-the-output",
+      "domain": "hardware",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "statement": "On qpu:belenos a new compiled mesh does not redraw the whole error of a block: meshes of one block share 0.31 (0.11) of the squared error for blocks with ideal share 1/2, and 0.42 (0.13) for blocks with ideal share 0 or 1, against predictions of at most 0.2 and at least 0.5, which both fail. For the half blocks the shared part belongs to the output slot, 0.0028 (0.0007) against 0.0009 (0.0009) between slots, and dividing each mode by its transmission read at submission lowers it to 0.0008 (0.0005). Over 16 other jobs that division halves the error of one pair of modes, 0.097 to 0.047.",
+      "boundary": "Retrospective. The half blocks come from one day, and two readings of the transmission disagree: on the four blocks of the first the division takes away 28 percent, which does not differ from nothing. Across the 16 jobs the error stays steady while the reading moves, slope 0.06 where 1 was predicted, so the division adds the scatter of the reading. These jobs ran without the mitigation of the service.",
+      "documents": [
+        "docs/evidence/sign-average-variance/README.md",
+        "docs/evidence/sign-average-variance/PREDICTION.md"
+      ],
+      "evidence": [
+        {
+          "path": "docs/evidence/sign-average-variance/seed-average.json",
+          "sha256": "9ec40a6c2322e750e75f61a84a43a820539a79cdad6f2b0193d53c96d46d44d3"
+        },
+        {
+          "path": "docs/evidence/sign-average-variance/output-efficiency.json",
+          "sha256": "cbfaa06b191727874ac8b208b971bf0d6ba3d71b9eea8e5e801d1273a1237bd5"
+        },
+        {
+          "path": "docs/evidence/sign-average-variance/other-days.json",
+          "sha256": "d8915539ce4daaaa55044b6abd77997a60e85b17ac8eb4c6116217e7383e6b79"
+        },
+        {
+          "path": "results/quandela/runs/2026-10-31T060538Z-qpu_belenos-belenos_mode_swap_interleaved-job-00/results.json",
+          "sha256": "48ad9dc6157f7247587bdb3012c2d8fb2780258972ccf82e3223155ad145a29f"
+        }
+      ],
+      "gates": {
+        "core-sign-average-meshes": "replay"
+      },
+      "acquisitions": [
+        "qd-qpu-belenos-bdsc-diagnostic-block1-job1",
+        "qd-qpu-belenos-bdsc-diagnostic-block1-job2",
+        "qd-qpu-belenos-bdsc-diagnostic-block2-job1",
+        "qd-qpu-belenos-bdsc-diagnostic-block2-job2",
+        "qd-qpu-belenos-bdsc-stationarity-b1-j1-precalibration",
+        "qd-qpu-belenos-bdsc-stationarity-b1-j1",
+        "qd-qpu-belenos-bdsc-stationarity-b1-j2",
+        "qd-qpu-belenos-bdsc-stationarity-b2-j1",
+        "qd-qpu-belenos-bdsc-stationarity-b2-j2",
+        "qd-qpu-belenos-bdsc-drift-series-t1",
+        "qd-qpu-belenos-bdsc-drift-series-t2",
+        "qd-qpu-belenos-bdsc-drift-series-t3",
+        "qd-qpu-belenos-bdsc-drift-series-t4",
+        "qd-qpu-belenos-bdsc-drift-series-t5",
+        "qd-qpu-belenos-bdsc-drift-series-t6",
+        "qd-qpu-belenos-bdsc-drift-series-t7",
+        "qd-qpu-belenos-mode-swap-interleaved-job-00",
+        "qd-qpu-belenos-mode-swap-interleaved-job-03",
+        "qd-qpu-belenos-mode-swap-interleaved-job-04",
+        "qd-qpu-belenos-mode-swap-interleaved-job-05",
+        "qd-qpu-belenos-mode-swap-interleaved-job-06",
+        "qd-qpu-belenos-mode-swap-interleaved-job-07",
+        "qd-qpu-belenos-mode-swap-interleaved-job-08",
+        "qd-qpu-belenos-mode-swap-interleaved-job-09",
+        "qd-qpu-belenos-mode-swap-interleaved-job-10"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "related_claims": [
+        "qd-belenos-mode-swap-per-seed-mesh-variance",
+        "qd-belenos-visibility-per-seed-mesh-spread"
+      ]
+    },
+    {
+      "id": "ascella-cz-band-scatter-needs-output-weights-and-mesh-spread",
+      "domain": "hardware",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "statement": "The excess scatter of that tomography lies inside a reference that gives each output mode of a job its own weight and each compiled mesh a share error of the larger recorded size, 0.0177: 166240 against a mean of 113368 and a 95 percent range of 67720 to 176211. With the smaller recorded size, 0.011, it lies outside, and with the spread of the meshes alone it lies outside at both.",
+      "boundary": "Tested by a rule fixed before the computation, on counts read before. The weights come from the events off the rails, so the scored events do not enter them. The larger size was measured on another chip. Cells where the fit expects less than one event carry 93 percent of the statistic, and the other cells ask for a smaller spread, so the size is open.",
+      "documents": [
+        "docs/notes/topics/ascella-cz-tomography-band-results.md"
+      ],
+      "evidence": [
+        {
+          "path": "docs/evidence/ascella-cz-tomography-band/job-weight-reference.json",
+          "sha256": "0b3119335c55e7843bc20087ff7e93eda1e04d1c5207973eb16b551fef20bb6a"
+        },
+        {
+          "path": "docs/evidence/ascella-cz-tomography-band/mesh-variance-reference.json",
+          "sha256": "5a537b704d676239e05bcadce404b513f41c7babc5010be7383bd98fb1e5b8ee"
+        },
+        {
+          "path": "docs/evidence/ascella-cz-tomography-band/calibrated-reference.json",
+          "sha256": "b86673a0b21de316b26ecbdcbc5d687e159bbab46fabede82ec20d5f13510b80"
+        },
+        {
+          "path": "docs/evidence/ascella-cz-tomography-band/findings.json",
+          "sha256": "4c810039748a5c4ce5cba963e81914a59ad4193c75465bad48d037c2baee4270"
+        },
+        {
+          "path": "results/quandela/ascella-cz-tomography-reference-analysis.json",
+          "sha256": "b97d5b6f5c3a07849eb9469e72b7d3f34149e8aebadf5ca0d1ede4e03e76141a"
+        }
+      ],
+      "gates": {},
+      "acquisitions": [
+        "qd-qpu-ascella-cz-tomography-reference-job-00",
+        "qd-qpu-ascella-cz-tomography-reference-job-01"
+      ],
+      "assumptions": [],
+      "depends_on": [
+        "ascella-cz-reference-fidelity-with-a-failed-model-check"
+      ],
+      "supersedes": [],
+      "superseded_by": null,
+      "related_claims": [
+        "ascella-cz-tomography-pair-score-and-spread"
       ]
     }
   ]
