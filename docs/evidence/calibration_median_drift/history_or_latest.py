@@ -3,8 +3,8 @@
 The snapshots are those that later-snapshots.json names. The control replaces the log values of each qubit by their
 running sums about the mean, a walk, on which the latest value must win.
 
-The loops over qubits run serially: the longest takes 19 ms on the 58 snapshots (2027-01-02, build host), less than a pool
-needs to start.
+The loops over qubits run serially: the longest takes 19 ms on the 58 snapshots (2027-01-02, build host), and a pool
+needs longer to start.
 
 Usage: "$PYTHON" docs/evidence/calibration_median_drift/history_or_latest.py [--write | --check]
 """
