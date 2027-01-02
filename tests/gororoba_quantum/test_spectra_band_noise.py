@@ -44,6 +44,13 @@ def test_scan_equals_the_scan_over_the_arrivals() -> None:
     require(np.abs(got[both] - whole[both]).max() < 1e-6 * whole[both].max())
 
 
+def test_sizes_are_the_diagonal_of_the_gram_matrix() -> None:
+    rng = np.random.default_rng([TEST_SEED, 6])
+    band = band_noise.BandNoise(made(rng))
+    columns = rng.standard_normal((len(band.marginal.data.days), 7))
+    require(band.sizes(columns, LAW) == pytest.approx(np.diag(band.gram(columns, LAW)), rel=1e-9))
+
+
 def test_likelihood_differences_equal_the_dense_ones() -> None:
     rng = np.random.default_rng([TEST_SEED, 1])
     data = made(rng, 90)

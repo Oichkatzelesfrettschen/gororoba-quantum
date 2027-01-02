@@ -38,12 +38,10 @@ Array = np.ndarray
 def planted(band: band_noise.BandNoise, law: tuple[float, float], f: Array, phase: Array, strength: float) -> Array:
     """Sinusoids (arrivals, count) whose expected statistic under LAW is STRENGTH, averaged over phase."""
     days = band.marginal.data.days
-    out = []
-    for x, p in zip(f, phase, strict=True):
-        wave = timing.quadratures(days, x)
-        each = np.diag(band.gram(wave, law)).mean()
-        out.append(np.sqrt(strength / each) * wave @ [np.cos(p), np.sin(p)])
-    return np.array(out).T
+    angle = 2 * np.pi * np.outer(days - days.mean(), f)
+    sines, cosines = np.sin(angle), np.cos(angle)
+    each = (band.sizes(sines, law) + band.sizes(cosines, law)) / 2
+    return np.asarray((sines * np.cos(phase) + cosines * np.sin(phase)) * np.sqrt(strength / each))
 
 
 def drop_and_least(

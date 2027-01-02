@@ -18,13 +18,19 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import band_scan as bs  # noqa: E402
 
+import parallel  # noqa: E402
 from spectra import band_noise, timing  # noqa: E402
 
 NONE = (band_noise.AMPLITUDES[0], 0.0)  # a law too weak to matter
 
 
-def peak(release: Path, name: str) -> dict[str, Any]:
-    band = bs.nanograv_band(release, name)
+def peak(item: tuple[str, str]) -> dict[str, Any]:
+    release, name = item
+    warnings.simplefilter("ignore")
+    import pint.logging
+
+    pint.logging.setup("ERROR")
+    band = bs.nanograv_band(Path(release), name)
     data = band.marginal.data
     reading = band.read(data.residual[:, None])
     law = band.fit(reading.waves[:, 0])
@@ -52,11 +58,7 @@ def main() -> None:
     parser.add_argument("nanograv", type=Path)
     parser.add_argument("--out", type=Path, required=True)
     a = parser.parse_args()
-    warnings.simplefilter("ignore")
-    import pint.logging
-
-    pint.logging.setup("ERROR")
-    record = [peak(a.nanograv, name) for name in bs.OPEN]
+    record = parallel.ordered_map(peak, [(str(a.nanograv), name) for name in bs.OPEN], min_items=2)
     a.out.write_text(json.dumps(record, indent=1, allow_nan=False) + "\n")
 
 

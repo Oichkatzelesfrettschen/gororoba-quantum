@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
-from scipy.linalg import cho_factor, solve_triangular
+from scipy.linalg import cho_factor, cho_solve, solve_triangular
 from scipy.optimize import minimize
 
 from .timing import DAY, YEAR, Arrivals, Marginal, frequency_grid, quadratures
@@ -53,8 +53,6 @@ class BandNoise:
         self.smallest = floor * np.linalg.eigvalsh(white)[:, 1]
 
     def _left(self, columns: np.ndarray) -> np.ndarray:
-        from scipy.linalg import cho_solve
-
         m = self.marginal
         white, held = m.residue(columns)
         return np.asarray((white - m.columns @ cho_solve(m.factor, held)).T * m.white)
@@ -91,6 +89,15 @@ class BandNoise:
         size, lower = self._factor(law)
         part = solve_triangular(lower, size[:, None] * (self.left_waves @ sines), lower=True)
         return np.asarray(self.marginal.inner(sines, sines) - part.T @ part)
+
+    def sizes(self, columns: np.ndarray, law: tuple[float, float]) -> np.ndarray:
+        """The diagonal of gram, for many columns at the cost of one matrix product."""
+        m = self.marginal
+        size, lower = self._factor(law)
+        white, held = m.residue(columns)
+        part = solve_triangular(lower, size[:, None] * (self.left_waves @ columns), lower=True)
+        kept = (white**2).sum(axis=0) - (held * cho_solve(m.factor, held)).sum(axis=0)
+        return np.asarray(kept - (part**2).sum(axis=0))
 
     def scan(self, reading: Reading, law: tuple[float, float]) -> np.ndarray:
         """The statistic of each grid frequency (first axis) for the vectors of READING (second), NaN where the model
