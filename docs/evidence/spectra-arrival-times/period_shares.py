@@ -1,0 +1,202 @@
+"""How often the period scan names a wrong period, against the share of a sinusoid that the timing fit leaves.
+
+    period_shares.py RELEASE --out FILE [--trials N]
+    period_shares.py --score FILE
+
+PREDICTIONS-period-shares.md beside this file states the rules. The share is the least part of a sinusoid's weight, over
+its phases, that stays after the timing parameters are fitted with white errors. For twelve pulsars, sinusoids at
+periods of each range of shares go into fresh draws of the pulsar's noise model, at two strengths: "left" gives a
+statistic of 60 after the fit, "emitted" gives 60 before it, so the fit takes its part. Three answers are judged: the highest peak, the
+highest peak over the least statistic that 1 percent of pure noise reaches, and the name of period_sets.py.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+import warnings
+from dataclasses import replace
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE), str(HERE.parents[2] / "gororoba_quantum")]
+import period_sets as ps  # noqa: E402
+
+import parallel  # noqa: E402
+from spectra import timing  # noqa: E402
+
+SEED = 40961
+EDGES = (0.0, 0.05, 0.1, 0.2, 0.4, 0.6, 0.8, 0.9, 1.0)
+PULSARS = 12
+NULLS = 2000
+CANDIDATES = 4000
+BLOCK = 250
+ANSWERS = ("peak", "detected", "named")
+STRENGTHS = ("left", "emitted")
+Array = np.ndarray
+
+
+def fitted(data: timing.Arrivals) -> timing.Marginal:
+    """The timing parameters alone, with white errors."""
+    return timing.Marginal(replace(data, basis=data.basis[:, :0], variance=data.variance[:0]))
+
+
+def shares(marginal: timing.Marginal, frequencies: Array) -> Array:
+    return np.concatenate([timing.Scan(marginal, part).kept for part in np.array_split(frequencies, 20)])
+
+
+def candidates(data: timing.Arrivals, rng: np.random.Generator) -> Array:
+    """Frequencies even over the scanned band, and as many close to what a timing fit absorbs: the year, its half, and
+    the long periods."""
+    span = float(np.ptp(data.days))
+    low, high, year = 1 / span, 1 / 30.0, 1 / timing.YEAR
+    lines = np.array([low + 0.5 / span, year, 2 * year])
+    near = rng.choice(lines, CANDIDATES) + rng.uniform(-1, 1, CANDIDATES) * 1.5 / span
+    both = np.concatenate([rng.uniform(low, high, CANDIDATES), near])
+    return both[(both >= low) & (both <= high)]
+
+
+def planted(marginal: timing.Marginal, white: timing.Marginal, f: Array, phase: Array) -> dict[str, Array]:
+    """Unit sinusoids (arrivals, count) scaled to a mean statistic of 60 after the fit, and to 60 of the same noise with
+    no timing parameter but the phase fitted."""
+    out: dict[str, list[Array]] = {name: [] for name in STRENGTHS}
+    for x, p in zip(f, phase, strict=True):
+        wave = timing.quadratures(marginal.data.days, x)
+        for name, model in (("left", marginal), ("emitted", white)):
+            scale = np.sqrt(ps.EXPECTED / (np.trace(model.inner(wave, wave)) / 2))
+            out[name].append(scale * wave @ [np.cos(p), np.sin(p)])
+    return {name: np.array(waves).T for name, waves in out.items()}
+
+
+def pulsar(item: tuple[int, int, float, str, str]) -> dict[str, Any]:
+    index, trials, drop, par, tim = item
+    warnings.simplefilter("ignore")
+    import pint.logging
+
+    pint.logging.setup("ERROR")
+    data = timing.from_pint(*timing.load(Path(par), Path(tim)))
+    rng = np.random.default_rng([SEED, index])
+    marginal, fit = timing.Marginal(data), fitted(data)
+    offset = timing.Marginal(replace(data, design=np.ones((len(data.days), 1)), names=("offset",)))
+    scan = timing.Scan(marginal, timing.frequency_grid(data.days), floor=ps.FLOOR)
+    element = 1.0 / float(np.ptp(data.days))
+    highest = np.concatenate([np.nanmax(scan(marginal.noise(rng, BLOCK))[0], axis=0) for _ in range(NULLS // BLOCK)])
+    least = float(np.quantile(highest, 0.99))
+    f = candidates(data, rng)
+    share = shares(fit, f)
+    bins = np.digitize(share, EDGES[1:-1])
+    rows = []
+    for b in range(len(EDGES) - 1):
+        places = np.flatnonzero(bins == b)
+        if len(places) == 0:
+            continue
+        chosen = rng.choice(places, trials)
+        waves = planted(marginal, offset, f[chosen], rng.uniform(0, 2 * np.pi, trials))
+        noise = marginal.noise(rng, trials)
+        for strength, wave in waves.items():
+            statistic = scan(wave + noise)[0]
+            top = np.nanmax(statistic, axis=0)
+            right = np.abs(scan.grid[np.nanargmax(statistic, axis=0)] - f[chosen]) <= element
+            given = {
+                "peak": np.ones(trials, dtype=bool),
+                "detected": top > least,
+                "named": timing.named(statistic, drop, least=least),
+            }
+            rows.append(
+                {
+                    "share_from": EDGES[b],
+                    "strength": strength,
+                    "periods": len(places),
+                    "median_share": float(np.median(share[chosen])),
+                    "median_period": float(np.median(1 / f[chosen])),
+                    "median_statistic": float(np.median(top)),
+                    **{name: [int(yes.sum()), int((yes & ~right).sum())] for name, yes in given.items()},
+                }
+            )
+    return {
+        "pulsar": Path(par).name.split("_")[0],
+        "arrivals": len(data.days),
+        "span_years": float(np.ptp(data.days)) / timing.YEAR,
+        "drop": drop,
+        "least": least,
+        "trials": trials,
+        "rows": rows,
+    }
+
+
+def rate(
+    record: dict[str, Any], strength: str, answer: str, low: float, of: str = "trials"
+) -> tuple[float, float, int]:
+    """Percent of wrong periods of one range of shares, its standard error between pulsars, and the pulsars counted.
+
+    OF is "trials" or "given", the trials with an answer. The mean weighs pulsars by what it divides by.
+    """
+    pairs = []
+    for p in record["pulsars"]:
+        for r in p["rows"]:
+            if (r["strength"], r["share_from"]) == (strength, low):
+                given, wrong = r[answer]
+                pairs.append((wrong, p["trials"] if of == "trials" else given))
+    wrong, base = np.array(pairs, dtype=float).T
+    n, total = len(pairs), base.sum()
+    if total == 0 or n < 2:
+        return float("nan"), float("nan"), n
+    mean = wrong.sum() / total
+    spread = np.sqrt(((wrong - mean * base) ** 2).sum() * n / (n - 1)) / total
+    return 100 * mean, 100 * float(spread), n
+
+
+def score(record: dict[str, Any]) -> list[str]:
+    """The table, and one line for each prediction."""
+    lines = []
+    for strength in STRENGTHS:
+        for answer, of in (("peak", "trials"), ("detected", "given"), ("named", "given"), ("named", "trials")):
+            cells = [rate(record, strength, answer, low, of) for low in EDGES[:-1]]
+            lines.append(f"{strength:8}{answer:9}wrong of {of:7}" + "".join(f"{m:7.1f}+-{e:4.1f}" for m, e, _ in cells))
+    upper = [low for low in EDGES[:-1] if low >= 0.1]
+    left = [rate(record, "left", "named", low, "given")[0] for low in upper]
+    silent = [rate(record, "emitted", "named", low)[0] for low in EDGES[:-1]]
+    bare = rate(record, "emitted", "peak", EDGES[0])[0]
+    low_left, high_left = (rate(record, "left", "named", low, "given")[0] for low in (EDGES[0], EDGES[-2]))
+    for name, holds, seen in (
+        ("T1", max(left) <= 5, f"{max(left):.1f}"),
+        ("T2", max(silent) <= 5, f"{max(silent):.1f}"),
+        ("T3", bare >= 50, f"{bare:.1f}"),
+        ("T4", low_left > high_left, f"{low_left:.1f} against {high_left:.1f}"),
+    ):
+        lines.append(f"{name} {'holds' if holds else 'FAILS'} {seen}")
+    return lines
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("release", type=Path, nargs="?")
+    parser.add_argument("--out", type=Path)
+    parser.add_argument("--trials", type=int, default=500)
+    parser.add_argument("--score", type=Path)
+    a = parser.parse_args()
+    if a.score:
+        print("\n".join(score(json.loads(a.score.read_text()))))
+        return
+    held = json.loads((HERE / "period-sets-fresh.json").read_text())["pulsars"]
+    held = [r for r in held if re.fullmatch(r"[BJ]\d+[+-]\d+", r["pulsar"])][: 3 * PULSARS : 3]
+    folder = a.release / "narrowband"
+    items = []
+    for i, r in enumerate(held):
+        (tim,) = (folder / "tim").glob(f"{r['pulsar']}_*.nb.tim")
+        items.append((i, a.trials, r["drop"], str(folder / "par" / tim.name.replace(".nb.tim", ".nb.par")), str(tim)))
+    rows = []
+    for row in parallel.ordered_map(pulsar, items, min_items=2):
+        rows.append(row)
+        print(row["pulsar"], f"least {row['least']:.1f}", len(row["rows"]), flush=True)
+    lines = ",\n".join(json.dumps(r, allow_nan=False) for r in rows)
+    a.out.write_text(f'{{"expected": {ps.EXPECTED}, "edges": {json.dumps(EDGES)}, "pulsars": [\n{lines}\n]}}\n')
+
+
+if __name__ == "__main__":
+    main()
