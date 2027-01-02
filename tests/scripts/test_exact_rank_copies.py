@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import sys
+from collections.abc import Callable
 from fractions import Fraction
 from functools import cache
 from pathlib import Path
@@ -36,6 +37,7 @@ import symmetry_algebra_qi as symmetry  # noqa: E402
 import w8_component_arc_matrices_qi as arc_matrices  # noqa: E402
 
 import gaussian_wheel as wheel  # noqa: E402
+import parallel  # noqa: E402
 
 ROOTS_OF_MINUS_ONE = {32009: 10754, 32029: 9115}
 GaussMatrix = list[list[exact_rank.Gauss]]
@@ -71,50 +73,59 @@ def _divided(matrix: GaussMatrix) -> GaussMatrix:
     return [[(re / (k + 2), im / (k + 2)) for re, im in row] for k, row in enumerate(matrix)]
 
 
-def test_ranks_over_the_gaussian_rationals_agree_with_every_pinned_copy() -> None:
+def _compare_ranks(index: int) -> None:
+    integral, expected = _retained()[index]
     field = attaching.GaussianRationals()
-    for integral, expected in _retained():
-        _same(birational.gaussian_rank([[(int(re), int(im)) for re, im in row] for row in integral]), expected)
-        matrix = _divided(integral) if expected == 4 else integral
-        width = len(matrix[0])
-        reduced, pivots = attaching.rref(field, matrix, width)
-        _same(exact_rank.gaussian_rref(matrix), (reduced[: len(pivots)], pivots))
-        _same(exact_rank.gaussian_rank(matrix), expected)
-        _same(arc_matrices.gaussian_rank(matrix), expected)
-        _same(attaching.rank(field, matrix, width), expected)
-        _same(holomorphic._rank(tuple(tuple(row) for row in matrix)), expected)
-        _same(symmetry.rank([[symmetry.Gauss(*entry) for entry in row] for row in matrix], width), expected)
-        _same(wheel.rank([[wheel.GaussianRational(*entry) for entry in row] for row in matrix]), expected)
+    _same(birational.gaussian_rank([[(int(re), int(im)) for re, im in row] for row in integral]), expected)
+    matrix = _divided(integral) if expected == 4 else integral
+    width = len(matrix[0])
+    reduced, pivots = attaching.rref(field, matrix, width)
+    _same(exact_rank.gaussian_rref(matrix), (reduced[: len(pivots)], pivots))
+    _same(exact_rank.gaussian_rank(matrix), expected)
+    _same(arc_matrices.gaussian_rank(matrix), expected)
+    _same(attaching.rank(field, matrix, width), expected)
+    _same(holomorphic._rank(tuple(tuple(row) for row in matrix)), expected)
+    _same(symmetry.rank([[symmetry.Gauss(*entry) for entry in row] for row in matrix], width), expected)
+    _same(wheel.rank([[wheel.GaussianRational(*entry) for entry in row] for row in matrix]), expected)
 
 
-def test_kernels_over_the_gaussian_rationals_agree_with_the_pinned_copies() -> None:
-    field = attaching.GaussianRationals()
-    for matrix, rank in _retained():
-        width = len(matrix[0])
-        kernel = exact_rank.gaussian_kernel(matrix, width)
-        _same(len(kernel), width - rank)
-        _same(kernel, attaching.nullspace(field, matrix, width))
-        _same(kernel, [list(v) for v in holomorphic._nullspace(tuple(tuple(row) for row in matrix))])
-        found = symmetry.null_space([[symmetry.Gauss(*entry) for entry in row] for row in matrix], width)
-        _same(
-            [[(Fraction(int(x.re.p), int(x.re.q)), Fraction(int(x.im.p), int(x.im.q))) for x in v] for v in found],
-            exact_rank.gaussian_rref(kernel)[0],
-        )
+def _compare_kernels(index: int) -> None:
+    matrix, rank = _retained()[index]
+    width = len(matrix[0])
+    kernel = exact_rank.gaussian_kernel(matrix, width)
+    _same(len(kernel), width - rank)
+    _same(kernel, attaching.nullspace(attaching.GaussianRationals(), matrix, width))
+    _same(kernel, [list(v) for v in holomorphic._nullspace(tuple(tuple(row) for row in matrix))])
+    found = symmetry.null_space([[symmetry.Gauss(*entry) for entry in row] for row in matrix], width)
+    _same(
+        [[(Fraction(int(x.re.p), int(x.re.q)), Fraction(int(x.im.p), int(x.im.q))) for x in v] for v in found],
+        exact_rank.gaussian_rref(kernel)[0],
+    )
 
 
-def test_ranks_and_kernels_modulo_a_prime_agree_with_the_pinned_copy() -> None:
+def _compare_modulo(index: int) -> None:
+    matrix, rank = _retained()[index]
     for prime, root in ROOTS_OF_MINUS_ONE.items():
-        _same(root * root % prime, prime - 1)
-        for matrix, rank in _retained():
-            reduced = [[int(re + root * im) % prime for re, im in row] for row in matrix]
-            width = len(reduced[0])
-            _same(twisted.rank_mod(np.array(reduced, dtype=np.int64), prime), rank)
-            _same(exact_rank.rank_mod(reduced, prime), rank)
-            kernel = exact_rank.kernel_mod(reduced, width, prime)
-            _same(len(kernel), width - rank)
-            if kernel:
-                _same(exact_rank.rank_mod(kernel, prime), width - rank)
-                _same({sum(a * b for a, b in zip(row, v, strict=True)) % prime for row in reduced for v in kernel}, {0})
+        reduced = [[int(re + root * im) % prime for re, im in row] for row in matrix]
+        width = len(reduced[0])
+        _same(twisted.rank_mod(np.array(reduced, dtype=np.int64), prime), rank)
+        _same(exact_rank.rank_mod(reduced, prime), rank)
+        kernel = exact_rank.kernel_mod(reduced, width, prime)
+        _same(len(kernel), width - rank)
+        if kernel:
+            _same(exact_rank.rank_mod(kernel, prime), width - rank)
+            _same({sum(a * b for a, b in zip(row, v, strict=True)) % prime for row in reduced for v in kernel}, {0})
+
+
+@pytest.mark.parametrize("compare", [_compare_ranks, _compare_kernels, _compare_modulo])
+def test_the_helper_agrees_with_the_pinned_copies(compare: Callable[[int], None]) -> None:
+    parallel.ordered_map(compare, range(len(_retained())), min_items=2)
+
+
+def test_the_modulus_decides_the_rank() -> None:
+    _same(
+        [root * root % prime for prime, root in ROOTS_OF_MINUS_ONE.items()], [prime - 1 for prime in ROOTS_OF_MINUS_ONE]
+    )
     # det [[1, 2], [3, 32015]] = 32009: singular modulo the first prime alone.
     _same([exact_rank.rank_mod([[1, 2], [3, 32015]], prime) for prime in ROOTS_OF_MINUS_ONE], [1, 2])
 

@@ -35,3 +35,7 @@ a fixed prime.
 The Advisor read last. It upheld rows 6, 7, 8 and 10, asked for the reason now in row 10, and asked about
 `gororoba_quantum/complex_skew.py`: its `realify` builds a symbolic SymPy matrix, holds no rank or kernel elimination, and its
 bytes are pinned, so it stays.
+
+One hosted Codex round read ac4909acb: the comparison loops ran outside `parallel.py`. Fixed: each comparison is a worker under
+`parallel.ordered_map`, and the seven mutants of the helper still fail. The test session gives each test one worker, where
+the three maps take 1.8 s, 0.9 s and 0.1 s.
