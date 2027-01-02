@@ -232,10 +232,12 @@ def self_test() -> str:
     ranks = sorted({rank for rank, _ in results})
     nullities = sorted({nullity for _, nullity in results})
     factors = []
-    for _ in range(GAUSSIAN_MATRICES):
-        rows, columns = rng.randint(1, 8), rng.randint(1, 8)
-        inner = rng.randint(1, min(rows, columns))
-        factors.append((_gaussian_factor(rng, inner, rows), _gaussian_factor(rng, inner, columns)))
+    for index in range(GAUSSIAN_MATRICES):
+        inner = 1 + index % 8
+        rows, columns = inner + rng.randint(0, 3), inner + rng.randint(0, 3)
+        order = rng.sample(range(columns), columns)
+        right = [[row[column] for column in order] for row in _gaussian_factor(rng, inner, columns)]
+        factors.append((_gaussian_factor(rng, inner, rows), right))
     gaussian = sorted(set(parallel.ordered_map(_check_gaussian, factors, min_items=2)))
     return (
         f"exact_rank: {len(matrices)} matrices agree; ranks {ranks}, nullities {nullities}; "
