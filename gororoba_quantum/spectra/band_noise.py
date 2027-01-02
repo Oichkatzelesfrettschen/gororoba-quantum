@@ -17,7 +17,7 @@ from scipy.optimize import minimize
 
 from .timing import DAY, YEAR, Arrivals, Marginal, frequency_grid, quadratures
 
-AMPLITUDES = (-18.0, -11.0)  # log10, in the convention of enterprise
+AMPLITUDES = (-18.0, -9.0)  # log10, in the convention of enterprise
 SLOPES = (0.0, 7.0)
 
 
@@ -58,6 +58,7 @@ class BandNoise:
         return np.asarray((white - m.columns @ cho_solve(m.factor, held)).T * m.white)
 
     def read(self, residual: np.ndarray) -> Reading:
+        """RESIDUAL holds one vector (s) a column."""
         return Reading(self.left_waves @ residual, self.left_sines @ residual)
 
     def _factor(self, law: tuple[float, float]) -> tuple[np.ndarray, np.ndarray]:
@@ -77,12 +78,19 @@ class BandNoise:
         def loss(law: np.ndarray) -> float:
             return -self.log_likelihood(waves, (float(law[0]), float(law[1])))
 
-        starts = [np.array([a, g]) for a in np.arange(-15.5, -11.4, 1.0) for g in (0.5, 2.0, 4.0)]
-        best = min(starts, key=loss)
-        found = minimize(
-            loss, best, method="Nelder-Mead", bounds=(AMPLITUDES, SLOPES), options={"xatol": 0.02, "fatol": 0.02}
-        )
-        return float(found.x[0]), float(found.x[1])
+        starts = [np.array([a, g]) for a in np.arange(-15.5, -10.9, 0.5) for g in (0.0, 0.5, 2.0, 4.0)]
+        law = min(starts, key=loss)
+        # A strong shallow law has a narrow ridge, on which one run of the search can stop early: a second starts anew.
+        for reach in (np.diag([0.3, 0.5]), np.diag([0.05, 0.1])):
+            simplex = np.clip(np.vstack([law, law + reach]), *np.transpose([AMPLITUDES, SLOPES]))
+            law = minimize(
+                loss,
+                law,
+                method="Nelder-Mead",
+                bounds=(AMPLITUDES, SLOPES),
+                options={"xatol": 0.01, "fatol": 0.01, "initial_simplex": simplex},
+            ).x
+        return float(law[0]), float(law[1])
 
     def gram(self, sines: np.ndarray, law: tuple[float, float]) -> np.ndarray:
         """Inner products of any columns (arrivals, count) under the whole noise model."""
@@ -124,7 +132,8 @@ class BandNoise:
 
     def laws(self, slopes: int = 29, step: float = 0.075) -> list[tuple[float, float]]:
         """A grid of power laws, and first the one too weak to matter. For each slope the lowest frequency runs from a
-        tenth of what the arrivals could show in one wave to 3,000 times that."""
+        tenth of what the arrivals could show in one wave to 3,000 times that. Strong shallow noise has the narrowest
+        likelihood, and the best law of the grid stands up to 0.8 under the best of all in log-likelihood."""
         shown = float(np.median(np.diag(self.waves)) ** -0.5)
         out = [(AMPLITUDES[0], 0.0)]
         for slope in np.linspace(*SLOPES, slopes):

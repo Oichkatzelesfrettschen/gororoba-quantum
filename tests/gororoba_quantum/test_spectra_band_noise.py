@@ -108,10 +108,29 @@ def test_the_card_gives_the_statistic_of_the_processor() -> None:
     require(got == pytest.approx(want, abs=1e-6, nan_ok=True))
 
 
-def test_the_grid_of_laws_reaches_what_the_search_finds() -> None:
+def test_the_grid_of_laws_and_the_search_reach_the_same_height() -> None:
+    """For a steep law, a strong shallow one, on whose narrow ridge a single search stopped 15 short, and a flat one."""
     rng = np.random.default_rng([TEST_SEED, 4])
     band = band_noise.BandNoise(made(rng))
     laws = band.laws()
-    for w in band.read(band.noise(rng, (-12.3, 5.0), 5)).waves.T:
-        best = max(band.log_likelihood(w, law) for law in laws)
-        require(best > band.log_likelihood(w, band.fit(w)) - 0.4)
+    for drawn in ((-12.3, 5.0), (-11.6, 1.2), (-12.6, 0.0)):
+        for w in band.read(band.noise(rng, drawn, 4)).waves.T:
+            grid, found = max(band.log_likelihood(w, law) for law in laws), band.log_likelihood(w, band.fit(w))
+            require(-0.02 < found - grid < 1)
+
+
+def test_a_model_with_noise_of_its_own_gives_the_scan_over_the_arrivals() -> None:
+    """Waves that the data already hold, as the chromatic noise of the release does, stay marginalized."""
+    rng = np.random.default_rng([TEST_SEED, 7])
+    data = made(rng, 150)
+    data = replace(data, basis=rng.standard_normal((150, 12)), variance=np.full(12, 1e-12))
+    band = band_noise.BandNoise(data)
+    residual = band.noise(rng, LAW, 2)
+    size = band_noise.deviations(band.frequencies, band.span, *LAW)
+    waves = np.hstack([timing.quadratures(data.days, f) for f in band.frequencies])
+    whole = replace(data, basis=np.hstack([data.basis, waves]), variance=np.concatenate([data.variance, size**2]))
+    want = timing.Scan(timing.Marginal(whole), band.grid, floor=1e-6)(residual)[0]
+    got = band.scan(band.read(residual), LAW)
+    both = np.isfinite(want) & np.isfinite(got)
+    require(both.mean() > 0.9)
+    require(np.abs(got[both] - want[both]).max() < 1e-6 * want[both].max())

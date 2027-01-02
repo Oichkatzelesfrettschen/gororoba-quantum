@@ -1,36 +1,53 @@
 [
  {
   "pulsar": "J0023+0923",
-  "period_days": 49.150244037153335,
-  "statistic_without_red_noise": 34.58401546561867,
+  "period_days": 52.829941451699575,
+  "statistic_without_red_noise": 30.191341740660395,
   "law": [
-   -13.463230133056783,
-   0.0
+   -13.458234214782717,
+   0.00154876708984375
   ],
-  "gain": 14.693663833842258,
-  "statistic": 7.795526696389221,
+  "gain": 14.695553305995599,
+  "statistic": 13.9102183683267,
   "law_without_the_peak": [
-   -13.67660608291622,
-   0.021380519866944232
+   -13.414536800980564,
+   0.6250396445393562
   ],
-  "gain_without_the_peak": 2.412231527267947,
-  "statistic_under_that_law": 15.804194689692793
+  "gain_without_the_peak": 7.443429987066375,
+  "statistic_under_that_law": 21.005145177219255
+ },
+ {
+  "pulsar": "J0023+0923",
+  "period_days": 49.150244037153335,
+  "statistic_without_red_noise": 34.584015465758625,
+  "law": [
+   -13.458234214782717,
+   0.00154876708984375
+  ],
+  "gain": 14.695553305995599,
+  "statistic": 7.6679975209436675,
+  "law_without_the_peak": [
+   -13.681047677993773,
+   0.00402069091796875
+  ],
+  "gain_without_the_peak": 2.4125766717215598,
+  "statistic_under_that_law": 15.71211844392637
  },
  {
   "pulsar": "J1125+7819",
   "period_days": 43.38735418028871,
-  "statistic_without_red_noise": 20.9371655793455,
+  "statistic_without_red_noise": 20.937165579341876,
   "law": [
-   -12.7850341796875,
+   -12.784374999999999,
    0.0
   ],
-  "gain": 8.987886221732609,
-  "statistic": 9.097363323747198,
+  "gain": 8.98799174357923,
+  "statistic": 9.083000687176872,
   "law_without_the_peak": [
-   -12.902124023437507,
-   0.0027374267578125586
+   -12.912695312500002,
+   0.0
   ],
-  "gain_without_the_peak": 3.671937964186812,
-  "statistic_under_that_law": 11.740407397396849
+  "gain_without_the_peak": 3.6758215790654436,
+  "statistic_under_that_law": 11.953381195000256
  }
 ]
