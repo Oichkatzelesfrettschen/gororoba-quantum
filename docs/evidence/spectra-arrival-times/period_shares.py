@@ -32,7 +32,7 @@ import period_sets as ps  # noqa: E402
 import parallel  # noqa: E402
 from spectra import timing  # noqa: E402
 
-SEED = 40961
+SHARE_SEED = 32735
 EDGES = (0.0, 0.05, 0.1, 0.2, 0.4, 0.6, 0.8, 0.9, 1.0)
 PULSARS = 12
 NULLS = 2000
@@ -63,13 +63,23 @@ def candidates(data: timing.Arrivals, rng: np.random.Generator) -> Array:
     return both[(both >= low) & (both <= high)]
 
 
-def planted(marginal: timing.Marginal, white: timing.Marginal, f: Array, phase: Array) -> dict[str, Array]:
+def small_shares(fit: timing.Marginal, common: float) -> list[list[float]]:
+    """[shortest period (d), longest, count] of each run of neighbors with a share under the first edge, on an even grid
+    of 2,000 frequencies."""
+    days = fit.data.days
+    f = np.linspace(1 / float(np.ptp(days)), 1 / 30.0, 2000)
+    low = np.flatnonzero(shares(fit, f) / common < EDGES[1])
+    runs = np.split(low, np.flatnonzero(np.diff(low) > 1) + 1) if len(low) else []
+    return [[round(float(1 / f[r[-1]]), 2), round(float(1 / f[r[0]]), 2), len(r)] for r in runs]
+
+
+def planted(marginal: timing.Marginal, offset: timing.Marginal, f: Array, phase: Array) -> dict[str, Array]:
     """Sinusoids (arrivals, count) with a mean statistic of 60 after the fit, and with 60 where the same noise and only
     an offset are fitted."""
     out: dict[str, list[Array]] = {name: [] for name in STRENGTHS}
     for x, p in zip(f, phase, strict=True):
         wave = timing.quadratures(marginal.data.days, x)
-        for name, model in (("left", marginal), ("emitted", white)):
+        for name, model in (("left", marginal), ("emitted", offset)):
             scale = np.sqrt(ps.EXPECTED / (np.trace(model.inner(wave, wave)) / 2))
             out[name].append(scale * wave @ [np.cos(p), np.sin(p)])
     return {name: np.array(waves).T for name, waves in out.items()}
@@ -81,8 +91,10 @@ def pulsar(item: tuple[int, int, float, str, str]) -> dict[str, Any]:
     import pint.logging
 
     pint.logging.setup("ERROR")
-    data = timing.from_pint(*timing.load(Path(par), Path(tim)))
-    rng = np.random.default_rng([SEED, index])
+    model, toas = timing.load(Path(par), Path(tim))
+    data = timing.from_pint(model, toas)
+    orbit = float(model.pb()[0].to_value("d")) if model.is_binary else None
+    rng = np.random.default_rng([SHARE_SEED, index])
     marginal, fit = timing.Marginal(data), fitted(data)
     offset = timing.Marginal(replace(data, design=np.ones((len(data.days), 1)), names=("offset",)))
     scan = timing.Scan(marginal, timing.frequency_grid(data.days), floor=ps.FLOOR)
@@ -118,6 +130,7 @@ def pulsar(item: tuple[int, int, float, str, str]) -> dict[str, Any]:
                     "median_share": float(np.median(share[chosen])),
                     "median_period": float(np.median(1 / f[chosen])),
                     "median_statistic": float(np.median(top)),
+                    "median_amplitude_us": float(np.median(1e6 * np.sqrt(2 * (wave**2).mean(axis=0)))),
                     **{name: [int(yes.sum()), int((yes & ~right).sum())] for name, yes in given.items()},
                 }
             )
@@ -128,6 +141,8 @@ def pulsar(item: tuple[int, int, float, str, str]) -> dict[str, Any]:
         "drop": drop,
         "least": least,
         "common_share": common,
+        "orbit_days": orbit,
+        "small_shares": small_shares(fit, common),
         "trials": trials,
         "rows": rows,
     }
@@ -162,11 +177,34 @@ def score(record: dict[str, Any]) -> list[str]:
         for answer, of in (("peak", "trials"), ("detected", "given"), ("named", "given"), ("named", "trials")):
             cells = [rate(record, strength, answer, low, of) for low in EDGES[:-1]]
             lines.append(f"{strength:8}{answer:9}wrong of {of:7}" + "".join(f"{m:7.1f}+-{e:4.1f}" for m, e, _ in cells))
+        given, wrong = (
+            [
+                sum(
+                    r["named"][i]
+                    for p in record["pulsars"]
+                    for r in p["rows"]
+                    if r["strength"] == strength and r["share_from"] == low
+                )
+                for low in EDGES[:-1]
+            ]
+            for i in (0, 1)
+        )
+        lines.append(f"{strength:8}{'named':9}{'given':16}" + "".join(f"{n:13}" for n in given))
+        lines.append(f"{strength:8}{'named':9}{'wrong':16}" + "".join(f"{n:13}" for n in wrong))
+    year = timing.YEAR
+    for p in record["pulsars"]:
+        orbit = p["orbit_days"] or float("nan")
+        lines.append(
+            f"{p['pulsar']:11} span {p['span_years'] * year:6.0f} d, orbit {orbit:7.2f} d, small shares (d): "
+            + ", ".join(f"{a:g} to {b:g}" for a, b, _ in p["small_shares"])
+        )
     upper = [low for low in EDGES[:-1] if low >= 0.1]
     left = [rate(record, "left", "named", low, "given")[0] for low in upper]
     silent = [rate(record, "emitted", "named", low)[0] for low in EDGES[:-1]]
     bare = rate(record, "emitted", "peak", EDGES[0])[0]
     low_left, high_left = (rate(record, "left", "named", low, "given")[0] for low in (EDGES[0], EDGES[-2]))
+    if not np.isfinite([*left, *silent, bare, low_left, high_left]).all():
+        raise ValueError("a range has too few names to be scored")
     for name, holds, seen in (
         ("T1", max(left) <= 5, f"{max(left):.1f}"),
         ("T2", max(silent) <= 5, f"{max(silent):.1f}"),

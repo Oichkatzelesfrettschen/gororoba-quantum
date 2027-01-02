@@ -19,6 +19,10 @@ A timing model absorbs a sinusoid near one year, half a year and the length of t
 
 Recorded on 2027-01-02 UTC, after the shares of two pulsars were printed and before any rate was. In J1843-1113 and J0613-0200 no period leaves a share over about 0.15, since the timing model fits the dispersion of every epoch anew and that takes most of any sinusoid, whatever its period. The ranges from 0.2 up would stay empty. The share is therefore divided by its median over 1,000 periods even in frequency, so 1 stands for what the pulsar leaves of a sinusoid in general, and the edges stay: the last range takes everything from 0.9 up. The predictions keep their words with this share.
 
+## Second run
+
+Recorded on 2027-01-02 UTC, after the first run was scored and before this one. The first run (`3363b00b2`) took its seed from no registered draw, which the rules of the repository ask for, and T1 to T4 held in it. The same trials run again with the seed of a quantum draw, and that run decides. It also records the amplitudes and where the small shares lie. The predictions stay, and a verdict that changes is reported as unstable. Two limits of the predictions were seen in between: fewer than 5 percent of the emitted trials get a name in the first two ranges, so T2 cannot fail there, and half of the candidate periods are drawn near a year, half a year and the span, to fill the ranges of small shares.
+
 ## Predictions
 
 | Id | Prediction | Counts against it |
