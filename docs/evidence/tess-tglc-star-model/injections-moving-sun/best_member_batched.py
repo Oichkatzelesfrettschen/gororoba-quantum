@@ -29,8 +29,10 @@ def kernels() -> tuple[Any, Any]:
     import triton.language as tl
 
     @triton.jit
-    def sum_tracks(partials, base, out, runs, split, plane, h, w, wp, n, BLOCK: tl.constexpr):
-        """out[image, track, y, x]: the partials of a track added in the order of its runs, each orbit by itself."""
+    def sum_tracks(partials, base, out, runs, split, plane, h, w, wp, size, BLOCK: tl.constexpr):
+        """out[image, track, y, x]: the partials of a track added in the order of its runs, each orbit by itself.
+
+        SIZE is the length of one image: a count of tracks would fail at 1, which Triton passes as a constant."""
         m = tl.program_id(0)
         at = tl.program_id(1) * BLOCK + tl.arange(0, BLOCK)
         live = at < h * w
@@ -52,11 +54,10 @@ def kernels() -> tuple[Any, Any]:
             u1 += tl.load(p, mask=live, other=0.0)
             w1 += tl.load(p + 2 * plane, mask=live, other=0.0)
             s1 += tl.load(p + 3 * plane, mask=live, other=0.0)
-        size = n.to(tl.int64) * h * w
         dst = out + m.to(tl.int64) * h * w + at
         tl.store(dst, u0 + u1, mask=live)
         tl.store(dst + size, w0 + w1, mask=live)
-        tl.store(dst + 2 * size, s0 + s1, mask=live)
+        tl.store(dst + size + size, s0 + s1, mask=live)
 
     @triton.jit
     def best_of_members(z, member, out, count, members, side, h, w, BLOCK: tl.constexpr):
@@ -157,7 +158,7 @@ def maps(images: Any, shifts: Array, plan: list[tuple[int, int, Any, Any]], turn
         n, split, block = end - start, sum(e <= gpu.split for _, e in runs), 1024
         acc = t.empty((3, n, h, w), dtype=t.float32, device="cuda")
         kernels()[0][(n, ccd.triton_cdiv(h * w, block))](
-            gpu.pool, card(t, base), acc, len(runs), split, hp * wp, h, w, wp, n, BLOCK=block
+            gpu.pool, card(t, base), acc, len(runs), split, hp * wp, h, w, wp, n * h * w, BLOCK=block
         )
         z = (acc[0] / (np.sqrt(images.kappa) * t.sqrt(t.clamp(acc[1], min=1e-30))) - images.mean) / images.scale
         z = t.where((acc[2] >= images.cover) & (acc[1] > 0) & t.isfinite(z), z, -t.inf)

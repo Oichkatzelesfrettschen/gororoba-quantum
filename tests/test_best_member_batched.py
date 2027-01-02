@@ -49,5 +49,9 @@ def test_the_batched_read_equals_the_read_member_by_member(monkeypatch: pytest.M
             want, got = eight.read(images, data, members, at), batched.read(images, data, members, at)
             if want["score"] is None or got != want:
                 raise AssertionError((got, want))
+    for few in ([3], [3, 4]):
+        want, got = eight.read(images, data, few), batched.read(images, data, few)
+        if want["score"] is None or got != want:
+            raise AssertionError((few, got, want))
     if batched.read(images, data, []) != eight.read(images, data, []):
         raise AssertionError("no members")
