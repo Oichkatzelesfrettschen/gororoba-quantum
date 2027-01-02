@@ -53,3 +53,7 @@ The first runs of vibe and andorra ended without a report; the rows name their s
 | The seconds booked for the four slices are older than the fusion and stand far too low | survives: processor seconds of the build host, 6,573 to 7,803 |
 | The fixes after the second pass were read by no reader: a `.git` that appears, cache files, directory modes | survives: the pull request says so; each has a test |
 | The branch adds loops of its own, and the rule wants a pool or a measured time under 100 ms | survives: the walk of `tree_state` took 0.78 s for 63,091 entries and takes 0.32 with `scandir`. It finds its own items, so it stays in one process, with its time in the docstring. The other loops run inside pool workers |
+
+## Hosted round
+
+Codex read `4bb4b231d` and found nothing.
