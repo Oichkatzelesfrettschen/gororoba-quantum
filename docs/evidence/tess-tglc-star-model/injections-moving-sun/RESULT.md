@@ -3,7 +3,7 @@
 The cross-sector searches and their injections both hold the Sun at rest. Here the same 16 bodies per set move as an n-body model with the giant planets moves them, and the unchanged searches look for them.
 
 **On CCD 3 the family follows the moving bodies to a third of a pixel, and the joint score shows no large drop, so by the rule set beforehand the cross-sector read is not repeated.** A small loss near the detection threshold is not excluded. The answer rests on I3 and I4;
-the counts of passes hold as well, but they could hardly have failed. **On CCD 4 a new follow-up that can pass excludes a loss of 25 percent at 1.0 e/s for bodies spread evenly over the family, so that read is not repeated either** ([below](#ccd-4-with-a-test-that-can-pass)). The retained follow-up in sector 73 could not tell: as the search reads it, 15 or 16 of the 16 bodies cannot pass at any flux. Once the Sun moves, one orbit at the edge of the CCD 3 box has no member within 2 pixels, and one at the near side of the CCD 4 box has none within 1 pixel, the radius of that search.
+the counts of passes hold as well, but they could hardly have failed. **On CCD 4 a new follow-up that can pass excludes a loss of 25 percent at 1.0 e/s for bodies spread evenly over the family, so that read is not repeated either** ([below](#ccd-4-with-a-test-that-can-pass)). The retained follow-up in sector 73 could not tell: as the search reads it, 15 or 16 of the 16 bodies cannot pass at any flux. Once the Sun moves, one orbit at the edge of the CCD 3 box has no member within 2 pixels, and one at the near side of the CCD 4 box has none within 1 pixel, the radius of that search. From the peak that the search itself measures, 41 percent of such bodies pass both sectors with the Sun at rest and 37 with it moving ([below](#the-whole-chain-from-a-measured-peak)).
 
 [PREDICTIONS.md](PREDICTIONS.md) fixed the rules in `cc1db4dc8`, with three amendments. 
 
@@ -166,3 +166,31 @@ The control, the peaks and the bodies come from `e9a59072c`, which stacks the tr
 - **Scope:** camera 1 of sector 73, three-hour bins, groups of the held family, one peak at a time, with members picked by the true path. The sixteen fields of a chip share its detector and its scattered light, so they are not sixteen independent observations. Other sectors, cameras and bin lengths are not covered.
 
 Replay: `python more_images.py score best-member/more-images.json` gives the table and the shares of single images. The null tracks came from `c9c0e27e3` on one NVIDIA RTX 4070 Ti.
+
+## The whole chain from a measured peak
+
+**A body of 1.0 e/s in both sectors passes the search of sector 59 and the rank in sector 73 in 41 percent of cases with the Sun at rest and in 37 with it moving. Taking the members from the measured peak in place of the true path costs 12.5 percent of the bodies, and the moving Sun 5; both limits lie under the 25 percent that count.** All six predictions hold ([predictions](PREDICTIONS-search-chain.md), [script](search_chain.py), [scores](search_chain_score.py), records [bodies](best-member/chain/bodies.json) and [control](best-member/chain/control.json)).
+
+| Of 128 spaced bodies | Sun at rest | Sun moving |
+|---|---|---|
+| Found in sector 59 | 121 | 123 |
+| Found, and under the cut of 0.0082 at the true path | 69 | 68 |
+| Found, and under the cut at the measured peak | 53 | 47 |
+| The same on chips 4 and 3, of 64 each | 26 and 27 | 19 and 28 |
+
+| Id | Found | Holds |
+|---|---|---|
+| S0, control | 32 reads of sector 59 return their scores, and all 256 reads at the true path their scores and ranks | yes |
+| S1, found in sector 59 | 94.5 and 96.1 percent, for at least 80 | yes |
+| S2, peak within 1 pixel of the true place | 99.2 percent in both arms, for at least 80 | yes |
+| S3, price of a measured peak, Sun at rest | 12.5 percent, limits 4.9 and 20.1, for under 25 | yes |
+| S4, price of the moving Sun in the whole chain | 4.7 percent, limits -5.9 and 15.2, for under 25 | yes |
+| S5, near side, of 32 bodies | 13 pass with the Sun at rest and 10 with it moving | yes |
+
+- **Where the bodies go:** sector 59 finds nearly all of them and places them well. Nearly half of those then fail the rank in sector 73 even at the true path, and the measured peak adds to that. The rank, and not the peak, is the larger loss at this flux.
+- **Why the measured peak costs bodies,** read after the run: the track of the best member lies 1.2 pixels from the true one in the median at its farthest bin, and the rule takes the members within 1 pixel. A true path brings some 90 members to the rank and a measured one 10. For 37 and 45 of the peaks no member is that near and the nearest one stands alone; of these, 13 and 11 pass, where 19 and 22 do at the true path.
+- **A wider selection is the next test, on other bodies.** More members also give noise more chances, so the false-alarm rate of a wider rule has to be measured with it. The 1 pixel stays until then.
+- **S5 rests on 3 bodies of 32** and could fall either way in a repeat.
+- **Scope:** one flux, equal in both sectors; one held image for each chip, planted again and again; the false-alarm rate of a search over all its peaks is not in these numbers.
+
+The run took 2.3 hours on one NVIDIA RTX 4090 Laptop GPU beside other work.
