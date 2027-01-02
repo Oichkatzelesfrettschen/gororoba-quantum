@@ -571,7 +571,7 @@ control because one cutout began a column away.
 
 [The same body in seven later ZTF seasons](PREDICTIONS-ab309-ztf-seasons.md) asks an orbit of data before 2020 for a place a season. [The results](ab309-ztf-seasons-results.md) show a body at each of the seven, and the orbit through all of them is locked to Neptune as Pluto is.
 
-[findings.tsv](findings.tsv) lists what the records here found: one line a finding, with its record, line, status, decisive numbers and what it leaves open. A new results record adds its lines; `tests/test_tess_findings_ledger.py` fails without them, and when a number of a line is not in its record.
+[findings.tsv](findings.tsv) lists what the records here found: one line a finding, with its record, line, status, decisive numbers and what it leaves open. A new results record adds its lines; `tests/test_tess_findings_ledger.py` fails without them, and when a number of a line does not stand within three lines of the place it names.
 
 [The same peak at any distance the sector 19 arc allows](PREDICTIONS-blind-s19-ccd3-cross-sector-wide.md) replaces the search grid's distance band and bound-orbit cut with a family the sector 19 track admits (15 to 80 au, up to twice the escape speed, within 1 px of the peak's track), read from full-width row strips of the calibrated images through [tess_ffi_strips.py](tess_ffi_strips.py), which takes two HTTP range reads per frame from the public archive.
 

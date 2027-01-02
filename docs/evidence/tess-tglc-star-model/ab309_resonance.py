@@ -1,12 +1,14 @@
 """Whether (2015 AB309) keeps the 3:2 rhythm with Neptune: its orbit and its errors carried for a million years.
 
   ab309_resonance.py states WORK       the orbits through the published places alone and through all seasons, each with
-                                       states one error away, and Pluto and the giant planets, from Horizons
+                                       states one error away to each side, for the second ten as well, and Pluto and the
+                                       giant planets, from Horizons
   ab309_resonance.py run [--check]     the angle 3 L - 2 L(Neptune) - perihelion of each state
 
-An orbit in the resonance has an angle that swings about 180 degrees; outside it the angle goes round. The Sun, the four
-giant planets and a body without mass are stepped together with a fourth-order symplectic scheme. Pluto must swing and
-Pluto moved outward by 1 au must go round, or the run refuses to report.
+An orbit in the resonance has an angle that swings about 180 degrees; outside it the angle goes round. All states are
+from the center of mass of the Solar System. The Sun, the four giant planets and bodies without mass are stepped
+together with a fourth-order symplectic scheme. Pluto must swing by 80 to 86 degrees to each side, its published range
+(arXiv:2204.04121), within 3, and Pluto moved outward by 1 au must go round, or the run refuses to report.
 """
 
 from __future__ import annotations
@@ -99,17 +101,16 @@ def elements(s: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndar
 
 
 def reading(out: np.ndarray, body: int) -> dict[str, str]:
-    """The span of the angle and the widest arc that it never enters."""
+    """The angle followed through its turns; it swings when its least and greatest are less than a turn apart."""
     a, e, peri, mean = elements(out[:, body] - out[:, 0])
     neptune = elements(out[:, 4] - out[:, 0])[3]
-    angle = np.sort(np.degrees(3 * mean - 2 * neptune - peri) % 360)
-    gaps = np.diff(np.append(angle, angle[0] + 360))
-    k = int(gaps.argmax())
-    low = angle[(k + 1) % len(angle)]
+    angle = np.degrees(np.unwrap(3 * mean - 2 * neptune - peri))
+    span = float(np.ptp(angle))
+    low = float(angle.min()) % 360
     return {
-        "swings": "yes" if gaps[k] > 30 else "no",
-        "angle_low": f"{low:.0f}",
-        "angle_span": f"{360 - gaps[k]:.0f}",
+        "swings": "yes" if span < 360 else "no",
+        "angle_low": f"{low:.0f}" if span < 360 else "-",
+        "angle_span": f"{span:.0f}",
         "a_mean": f"{a.mean():.2f}",
         "e_low": f"{e.min():.3f}",
         "e_high": f"{e.max():.3f}",
@@ -155,7 +156,8 @@ def states_stage(work: Path) -> None:
         "all seasons": later.orbit(work, tuple(later.season_sets(work).values()))[:2],
     }.items():
         lines.append(row(name, state))
-        lines += [row(f"{name}, axis {k + 1}", s) for k, s in enumerate(arms)]
+        for size in (1, -1, 10, -10) if name == "all seasons" else (1, -1):
+            lines += [row(f"{name}, {size:+d} on axis {k + 1}", state + size * (s - state)) for k, s in enumerate(arms)]
     warps.write_rows(OUT / "resonance-states.tsv", lines)
 
 

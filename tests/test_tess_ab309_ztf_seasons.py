@@ -148,16 +148,26 @@ def test_elements_return_a_known_ellipse() -> None:
     require(np.allclose([got[0], got[1], *np.cos([got[2], got[3]])], [a, e, np.cos(peri), np.cos(mean)]), got)
 
 
-def test_an_angle_that_goes_round_is_no_swing() -> None:
+def test_a_turning_angle_is_no_swing_and_a_bounded_one_is() -> None:
+    def states(a: float, e: float, peri: np.ndarray, mean: np.ndarray) -> np.ndarray:
+        x = mean.copy()
+        for _ in range(60):
+            x -= (x - e * np.sin(x) - mean) / (1 - e * np.cos(x))
+        b = np.sqrt(1 - e**2)
+        rate = np.sqrt(rhythm.GM_SUN / a**3) / (1 - e * np.cos(x))
+        flat = a * np.array([np.cos(x) - e, b * np.sin(x)]), a * rate * np.array([-np.sin(x), b * np.cos(x)])
+        c, s, none = np.cos(peri), np.sin(peri), np.zeros_like(mean)
+        return np.stack([w for u, v in flat for w in (c * u - s * v, s * u + c * v, none)], 1)
+
     def reading(turns: float, half: float) -> dict[str, str]:
         t = np.linspace(0, 1, 2000)
         angle = np.pi + 2 * np.pi * turns * t + half * np.sin(40 * t)
+        peri = 0.4 + 0.2 * t
         out = np.zeros((2000, 6, 6))
-        for body, mean in ((4, np.zeros_like(t)), (5, angle / 3)):
-            out[:, body, :2] = 30 * np.stack([np.cos(mean), np.sin(mean)], 1)
-            speed = np.sqrt(rhythm.GM_SUN / 30)
-            out[:, body, 3:5] = speed * np.stack([-np.sin(mean), np.cos(mean)], 1)
-            out[:, body, 3:] *= 1 + 1e-9
+        out[:, 4] = states(30, 0.01, 0 * t, 5 * t)
+        out[:, 5] = states(39.5, 0.2, peri, (angle + 2 * 5 * t - 2 * peri) / 3)
         return rhythm.reading(out, 5)
 
     require(reading(5, 0)["swings"] == "no")
+    swing = reading(0, 1.5)
+    require(swing["swings"] == "yes" and abs(float(swing["angle_span"]) - 172) < 2, swing)

@@ -9,22 +9,32 @@
 orbit, before 2020: 2019-20 off by -0.300 east, +0.210 north, 1.90 errors
 orbit, before 2020: 2020-21 off by -0.040 east, +0.250 north, 1.45 errors
 orbit, before 2020: 2021-22 off by +0.100 east, -0.220 north, 1.28 errors
-orbit, before 2020: 2022-23 off by +0.080 east, +0.500 north, 1.94 errors
+orbit, before 2020: 2022-23 off by +0.080 east, +0.500 north, 1.91 errors
 orbit, before 2020: 2023-24 off by +0.230 east, +0.630 north, 2.14 errors
-orbit, before 2020: 2024-25 off by +0.220 east, +0.840 north, 2.48 errors
-orbit, before 2020: 2025-26 off by +0.690 east, +0.890 north, 2.06 errors
-orbit, without the last two: 2019-20 off by -0.216 east, +0.075 north, 1.48 errors
-orbit, without the last two: 2020-21 off by -0.049 east, +0.054 north, 0.60 errors
-orbit, without the last two: 2021-22 off by +0.031 east, -0.476 north, 3.75 errors
-orbit, without the last two: 2022-23 off by -0.035 east, +0.161 north, 1.22 errors
-orbit, without the last two: 2023-24 off by +0.015 east, +0.222 north, 1.78 errors
-orbit, without the last two: 2024-25 off by -0.049 east, +0.330 north, 1.92 errors
-orbit, without the last two: 2025-26 off by +0.279 east, +0.302 north, 2.14 errors
-orbit, all seasons: 2019-20 off by -0.167 east, +0.047 north, 1.12 errors
-orbit, all seasons: 2020-21 off by -0.039 east, +0.006 north, 0.32 errors
-orbit, all seasons: 2021-22 off by +0.018 east, -0.544 north, 4.29 errors
-orbit, all seasons: 2022-23 off by -0.067 east, +0.063 north, 0.68 errors
-orbit, all seasons: 2023-24 off by -0.059 east, +0.100 north, 0.93 errors
-orbit, all seasons: 2024-25 off by -0.145 east, +0.170 north, 1.49 errors
-orbit, all seasons: 2025-26 off by +0.120 east, +0.112 north, 1.34 errors
+orbit, before 2020: 2024-25 off by +0.220 east, +0.840 north, 2.49 errors
+orbit, before 2020: 2025-26 off by +0.690 east, +0.890 north, 2.07 errors
+orbit, without the last two: 2019-20 off by -0.215 east, +0.075 north, 1.48 errors
+orbit, without the last two: 2020-21 off by -0.050 east, +0.054 north, 0.61 errors
+orbit, without the last two: 2021-22 off by +0.028 east, -0.474 north, 3.74 errors
+orbit, without the last two: 2022-23 off by -0.025 east, +0.156 north, 1.17 errors
+orbit, without the last two: 2023-24 off by +0.010 east, +0.222 north, 1.78 errors
+orbit, without the last two: 2024-25 off by -0.055 east, +0.329 north, 1.92 errors
+orbit, without the last two: 2025-26 off by +0.270 east, +0.301 north, 2.11 errors
+orbit, all seasons: 2019-20 off by -0.166 east, +0.047 north, 1.12 errors
+orbit, all seasons: 2020-21 off by -0.039 east, +0.005 north, 0.32 errors
+orbit, all seasons: 2021-22 off by +0.015 east, -0.542 north, 4.27 errors
+orbit, all seasons: 2022-23 off by -0.049 east, +0.057 north, 0.56 errors
+orbit, all seasons: 2023-24 off by -0.061 east, +0.101 north, 0.95 errors
+orbit, all seasons: 2024-25 off by -0.147 east, +0.170 north, 1.50 errors
+orbit, all seasons: 2025-26 off by +0.116 east, +0.113 north, 1.32 errors
 even against odd images: 14 gaps, root mean square 1.76 errors
+quarters of a season, all seasons: chi-square 287.8 for 42, errors short by 2.62
+quarters of a season, seasons with every quarter at S 5 or more: chi-square 86.3 for 24, errors short by 1.90
+apart, 2019-20: 7.61 by 35 nights, least without one 7.08, g 2.76, r 7.29; largest of 200 mixed 3.32
+apart, 2020-21: 13.01 by 64 nights, least without one 12.45, g 6.00, r 11.65; largest of 200 mixed 3.40
+apart, 2021-22: 11.40 by 38 nights, least without one 10.83, g 4.86, r 10.33; largest of 200 mixed 3.87
+apart, 2022-23: 9.89 by 55 nights, least without one 9.35, g 4.03, r 9.38; largest of 200 mixed 4.19
+apart, 2023-24: 12.00 by 68 nights, least without one 11.30, g 6.57, r 10.10; largest of 200 mixed 3.98
+apart, 2024-25: 7.96 by 64 nights, least without one 7.33, g 4.65, r 6.46; largest of 200 mixed 4.19
+apart, 2025-26: 12.48 by 86 nights, least without one 11.70, g 4.98, r 11.59; largest of 200 mixed 3.58
+apart, 2026-27: 2.39 by 17 nights, least without one 2.06, g 2.69, r 1.88; largest of 200 mixed 4.23

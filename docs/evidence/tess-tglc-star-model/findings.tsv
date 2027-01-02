@@ -1,280 +1,330 @@
 record	line	kind	status	claim	numbers	open	superseded_by
 README.md	197	method	holds	The vendored TGLC star model matches stock tglc 0.8.1 arithmetic on a synthetic cutout; every pre-registered row passes.	5.776e-16; 5.955e-16	-	-
-ab309-hsc-frames-results.md	18	body	holds	Planted 2015 AB309 boxes in 2016 Subaru frames sit above the largest control box at nearly every planted position.	58 and 59	-	-
-ab309-ps1-warps-results.md	14	body	holds	AB309 early home cell in Pan-STARRS1 exposures stands above every control cell, S 9.95 against 5.08.	9.95; 5.08	-	-
-ab309-ztf-region-results.md	145	limit	holds	Sector 19 search: at r 21.62, 22.30 and 23.12 the positive-end strip fifth recovers 0.94; the r 23.1 statement holds at 0.99 overall.	0.99; 0.94	-	-
-ab309-ztf-seasons-results.md	22	body	holds	An orbit fitted to data before 2020 names the place of (2015 AB309) in seven later ZTF seasons, and a body stands there in all seven.	7 of 7; 4.75	The season 2026-27 reads 2.39 on 32 images and is too short to tell.	-
-ab309-ztf-seasons-results.md	24	limit	refuted	One orbit through all seasons fits each within 0.5 arcsec: the season 2021-22 misses by 0.54.	0.54	The place errors are too small by about 1.76; the cause, plates or shared noise, is open.	-
-ab309-ztf-seasons-results.md	25	body	holds	An orbit without the last two seasons predicts them within three of its errors.	0.33; 1.92; 0.41; 2.14	-	-
-ab309-ztf-seasons-results.md	46	body	holds	The orbit of (2015 AB309) through all places and seasons is locked 3:2 with Neptune for a million years, swinging 87 degrees to each side.	94 and 268; 87; 39.46	How long the lock has lasted and will last is not tested.	-
-ab309-ztf-seasons-results.md	47	limit	holds	The published places alone do not decide whether (2015 AB309) is locked to Neptune.	27	-	-
-ab309-ztf-seasons-results.md	62	body	undecided	The brightness of (2015 AB309) is constant within three of four Subaru groups, each under an hour long; no rotation follows.	0.3 for 1; 2.8 for 4; 0.8 for 5	147 Palomar images of 2010 to 2016 and 35 Pan-STARRS exposures of 2014 and 2015 stand unread.	-
-ab309-ztf-seasons-results.md	68	compute	holds	The ZTF archive answers one question for a whole season faster than many for small windows.	44 s; 8; 128	-	-
-after-gap-frame-halves-results.md	19	instrument	holds	Shared variance in bins 0 to 2 after the sector 59 gap is 30 or more times the formal variance.	64 to 599	Left open: pixel response error, star-model residual that grows with the level, background shape (line 85).	-
-after-gap-second-sector-results.md	37	method	holds	Equal weights leave the after-gap shared variance 2.8 +- 1.0 and 3.1 +- 1.1 times the GLS value: weights do not make the pattern.	2.8 +- 1.0; 3.1 +- 1.1	-	-
-after-gap-second-sector-results.md	41	body	refuted	Part of the after-gap pattern returns in sector 67, refuting that nothing in it is fixed to the pixels.	-	-	-
-annulus-residual-results.md	26	method	refuted	The annulus residual level does not carry the sector 59 offset bias; prediction AR-1 fails.	+0.022; 0.125; 24.38	-	-
-asteroid-calibration/RESULT.md	189	body	undecided	Raw and star-subtracted flux ratios agree within 0.013 per half-magnitude bin, and both fall with magnitude; the cause is not measured.	0.86; 0.71; 0.013	Whether one flux scale overpredicts faint bodies is an untested hypothesis (line 197).	-
-asteroid-calibration/RESULT.md	210	limit	holds	Asteroid calibration: star subtraction shifts ln z by 0.24, spread 0.23 a body; the spread of a smaller change is unmeasured.	0.24; 0.23	Slow-body background removal is untested; these bodies leave the pixel within the background window (line 212).	-
-background-box-size/RESULT-efficiency.md	16	body	refuted	EF-2 is refuted: sector 19 injection counts fit magnitude alone (deviance under 29.1 on three CCDs); the test has little power.	29.1	-	-
-background-box-size/RESULT-efficiency.md	19	instrument	holds	CCD 4 of the sector 19 search reaches half recovery 0.33 magnitude brighter than CCD 3.	0.33	-	-
-background-box-size/RESULT.md	1	method	holds	Smaller box median raises injected scores 4 to 8 percent, reversed null 2 to 5; size rule takes 7 by 7 on three CCDs, proposes none.	4 to 8 percent; 2 to 5 percent	Three peaks stay open; a forced score in another sector or a ground stack would decide, neither run (line 78). Trial-count rise not decided (line 112).	-
-background-box-size/velocity/RESULT.md	36	method	holds	The speed prediction holds on both detectors at both absolute rates; the second prediction fails on camera 1 CCD 4.	42 to 31; 124 to 102	-	-
-background-selection-results.md	31	method	holds	Background selection: k = 30 removes more injected signal than k = 10 (median F 6.78 against 11.44).	6.78; 11.44	-	-
-background-selection-results.md	33	method	holds	Background variant V4 reaches 1.79 times the V0 metric; the selection rule still picks V2k30.	8.78; 4.91; 1.79	-	-
-bin-error-scaling-results.md	38	method	undecided	Bin-error scaling is undecided: all three fields read tie, and field 2 scatter-drop 3.16 misses its 2.3 to 2.9 band.	3.16; 2.3 to 2.9	-	-
+ab309-hsc-frames-results.md	13	body	holds	Single 2016 Subaru exposures show (2015 AB309) on the ZTF orbit: early z-band S 84.3 against control 5.9; the catalogued orbit is empty.	84.3; 5.9	-	-
+ab309-hsc-frames-results.md	18	limit	holds	Planted (2015 AB309) bodies in z-band Subaru frames of 2016-11-24 beat the largest control box: 58 (early) and 59 (late) of 60.	58 and 59	-	-
+ab309-ps1-warps-results.md	7	body	holds	(2015 AB309) is in Pan-STARRS1 exposures of 2010 to 2013 on the ZTF orbit: S 9.95, largest of 160 control cells 5.08.	9.95; 5.08	-	-
+ab309-ztf-region-results.md	11	body	holds	Of 922,317 ZTF orbit-family tracks for (2015 AB309), only the known hit (16.64) stands above control bars 5.046 and 5.397, within 3 sigma.	922,317; 16.64; 5.046; 5.397	-	-
+ab309-ztf-region-results.md	145	limit	holds	ZTF search for (2015 AB309): injections at r 21.62 to 23.12 recover 0.99 overall, 0.94 in the positive-end strip fifth; fainter than r 23.1 unexcluded.	21.62 to 23.12; 0.99; 0.94	-	-
+ab309-ztf-seasons-results.md	22	body	holds	An orbit fitted to data before 2020 names the place of (2015 AB309) in seven later ZTF seasons, and a body stands there in all seven.	7 of 7	The season 2026-27 reads 2.39 on 32 images and is too short to tell.	-
+ab309-ztf-seasons-results.md	24	limit	refuted	One orbit through all seasons fits each within 0.5 arcsec: the season 2021-22 misses by 0.54.	0.54	-	-
+ab309-ztf-seasons-results.md	25	body	holds	An orbit without the last two seasons predicts them within three of its errors.	0.33; 1.92; 0.40; 2.11	-	-
+ab309-ztf-seasons-results.md	34	instrument	holds	Places of (2015 AB309) from parts of one ZTF season scatter 1.8 to 1.9 times more than star width over S predicts, in most seasons.	1.76; 86.3 for 24; 1.90	The cause is not shown; residues of the image subtraction are the likely one.	-
+ab309-ztf-seasons-results.md	49	body	holds	No single night or sum of misplaced nights makes the seven ZTF detections of (2015 AB309): nights moved apart reach 4.19 at most.	7.08; 4.19	-	-
+ab309-ztf-seasons-results.md	65	body	holds	The orbit of (2015 AB309) through all places and seasons is locked 3:2 with Neptune for a million years, swinging 87 degrees to each side.	94 and 268; 87; 82 to 92; 39.46	How long the lock has lasted and will last is not tested.	-
+ab309-ztf-seasons-results.md	66	limit	holds	The published places alone do not decide whether (2015 AB309) is locked to Neptune.	27	-	-
+ab309-ztf-seasons-results.md	81	body	undecided	The brightness of (2015 AB309) is constant within three of four Subaru groups, each under an hour long; no rotation follows.	0.3 for 1; 2.8 for 4; 0.8 for 5	147 Palomar images of 2010 to 2016 and 35 Pan-STARRS exposures of 2014 and 2015 stand unread.	-
+ab309-ztf-seasons-results.md	91	compute	holds	The ZTF archive answers one question for a whole season faster than many for small windows.	44 s; 8; 128	-	-
+after-gap-frame-halves-results.md	9	instrument	holds	Sector 59 after-gap scatter: 89 to 95 percent of half-bin variance recurs in disjoint cadences, a local pattern growing with background; the rest is noise.	89 to 95 percent	-	-
+after-gap-frame-halves-results.md	19	instrument	holds	Sector 59 camera 1 CCD 4: after the gap, shared variance in bins 0 to 2 is far above formal variance (prediction: 30 times or more).	64 to 599	Left open: pixel response error, star-model residual that grows with the level, background shape (line 85).	-
+after-gap-second-sector-results.md	8	instrument	holds	Part of the sector 59 after-gap pattern returns on the same pixels in sector 67 (correlation 0.20, 0.35); most of it is not fixed to pixels.	0.20; 0.35	-	-
+after-gap-second-sector-results.md	37	method	holds	On the sector 59 read square, equal weights leave shared variance 2.8 +- 1.0 and 3.1 +- 1.1 times the GLS value: weights do not make the pattern.	2.8 +- 1.0; 3.1 +- 1.1	-	-
+annulus-residual-results.md	26	method	refuted	Sector 59 annulus level does not carry the offset bias: b measured +0.022, 0.18 of the predicted 0.125; prediction AR-1 fails.	+0.022; 0.125; 0.18	-	-
+asteroid-calibration/RESULT.md	12	limit	holds	Sector 19 camera 1 CCD 3 asteroids: flux scale 0.760 raw, 0.756 star-subtracted; half stand above z 5 to V 21.63 star-subtracted, 21.28 raw.	0.760; 0.756; 21.63; 21.28	Background removal of slow bodies is untested (line 212).	-
+asteroid-calibration/RESULT.md	189	instrument	holds	Sector 19 asteroid flux ratios, raw and star-subtracted, agree within 0.013 from V 19.5 to 22 and fall with magnitude (0.86 to 0.71).	19.5 to 22; 0.013; 0.86; 0.71	Whether one flux scale overpredicts faint bodies is an untested hypothesis (line 197).	-
+asteroid-calibration/RESULT.md	210	method	holds	Sector 19 asteroid calibration: star subtraction shifts ln z by 0.24, spread 0.23 a body; the spread of a smaller change is unmeasured.	0.24; 0.23	-	-
+background-box-size/RESULT-efficiency.md	8	limit	holds	Sector 19 search half recovery: camera 1 CCD 3 at 21.04, CCD 4 at 20.71 (0.33 brighter), camera 3 CCD 2 at 21.31, TESS magnitude.	21.04; 20.71; 21.31	-	-
+background-box-size/RESULT-efficiency.md	16	limit	refuted	EF-2 is refuted: sector 19 injection counts fit magnitude alone (deviance under 29.1 on three CCDs); the test has little power.	29.1	-	-
+background-box-size/RESULT.md	1	method	holds	Sector 19: smaller box median raises injected scores 4 to 8 percent, reversed null 2 to 5; size rule takes 7 by 7, proposes none.	4 to 8 percent; 2 to 5 percent	Three peaks stay open; a forced score in another sector or a ground stack would decide, neither run (line 78). Trial-count rise not decided (line 112).	-
+background-box-size/velocity/RESULT.md	7	limit	holds	Five-pixel reversal cuts recover 299 of 512 moving plants, 92 in a wrong distance shell; the 15-pixel default stays.	299; 512; 92	-	-
+background-box-size/velocity/RESULT.md	37	limit	holds	Five-pixel signed search: strict hits on moving plants fall with speed (6 to 18 arcsec a day), 42 to 31 and 124 to 102 of 128.	42 to 31; 124 to 102; 128	-	-
+background-selection-results.md	31	method	holds	Sector 19 CCD 4 V2 background: 30 temporal modes remove more injected signal than 10 (median forced score 6.78 against 11.44).	6.78; 11.44	-	-
+background-selection-results.md	33	method	holds	Sector 19 CCD 4: background variant V4 reaches 1.79 times the V0 metric; the selection rule still picks V2k30.	8.78; 4.91; 1.79	-	-
+bin-error-scaling-results.md	38	method	undecided	Bin-error scaling is not shown best on three new fields (all tie); ED138 sector 39 scatter under "drop", 3.16, misses 2.3 to 2.9.	3.16; 2.3 to 2.9	-	-
 bin-order-results.md	47	method	holds	Held-out ED138 sectors 12 and 104: reverse upper p is 0.71 to 0.90 under both block nulls, at least 0.05 as predicted.	0.71; 0.90	-	-
-bin-order-results.md	50	method	holds	ED138 sectors 12 and 104: removing the leading time component lowers offset scatter 35 and 22 percent, against 25 and 15 predicted.	35 and 22 percent; 6.36	-	-
-blind-s19-cam3-ccd2-cross-sector-results.md	57	limit	holds	Sector 20: registered Z-1 holds, 12 of 16 injections at 0.50 e/s; a later 48-orbit run moved the flux limit to 0.70 e/s.	12 of 16; 0.50; 0.70	-	-
-blind-s19-cam3-ccd2-cross-sector-results.md	59	method	holds	Sector 20 cross-sector read: registered Z-2 holds at p 0.239; noise meets this prediction 99 times in 100, so it carries little weight.	0.239; 99 times in 100	-	-
-blind-s19-cam3-ccd2-sector20-masked-results.md	117	body	undecided	The sector 20 peak stays undecided; injections at places clear of bright pixels recover 15 of 16 at 0.50 e/s on both cubes.	15 of 16	The star-model read of the sector 20 cutout has not run (line 92).	-
-blind-s19-cam3-ccd2-ztf-stack-results.md	12	body	undecided	Camera 3 CCD 2 peak reads noise at C3-2 (S 6.22 against 6.89, p 0.57) but stays undecided: the stack failed its power prediction.	6.22; 6.89; 0.57	-	-
-blind-s19-cam3-ccd2/sector20-rehearsal/README.md	47	method	undecided	Exploratory rehearsal on sector 19 pixels: the anchor-row5 stand-in recovers 16 of 16 injections at 0.50 e/s; it tests nothing about the peak.	16; 0.50	-	-
-blind-s19-candidate-cross-sector-results.md	60	body	undecided	Stage 3 candidate, sector 59 search: the top forward score is 5.2624 against a reversed top of 5.0046.	5.2624; 5.0046	-	-
-blind-s19-candidate-null-structure-results.md	12	body	holds	VC-1 holds: the reversed cube puts fewer peaks around the candidate than a uniform density predicts.	p = 0.98	-	-
+bin-order-results.md	50	method	holds	ED138 sectors 12, 104: removing the leading offset component, which sits at segment edges, lowers scatter 35, 22 percent (25, 15 predicted).	35 and 22 percent	-	-
+blind-s19-cam3-ccd2-cross-sector-results.md	12	limit	holds	Camera 3 CCD 2 peak, sector 20: 12 of 16 injections at 0.50 e/s recover; 48 later orbits move the flux limit to 0.70 e/s.	12 of 16; 0.50; 0.70	-	-
+blind-s19-cam3-ccd2-cross-sector-results.md	59	method	holds	Camera 3 CCD 2 peak not seen in sector 20: p 0.239; noise meets that prediction 99 times in 100, so it carries little weight.	0.239; 99 times in 100	-	-
+blind-s19-cam3-ccd2-sector20-masked-results.md	117	body	undecided	Camera 3 CCD 2 peak stays undecided with bright pixels masked in sector 20: unseen; clear-place injections recover 15 of 16 at 0.50 e/s.	15 of 16	The star-model read of the sector 20 cutout has not run (line 92).	-
+blind-s19-cam3-ccd2-ztf-stack-results.md	12	body	undecided	ZTF stack reads camera 3 CCD 2 peak as noise (6.22, largest control 6.89, p 0.57) but cannot test r 21.7 to 22.4; undecided.	6.22; 6.89; 0.57; 21.7 to 22.4	-	-
+blind-s19-cam3-ccd2/sector20-rehearsal/README.md	47	limit	holds	Exploratory sector 19-pixel rehearsal for camera 3 CCD 2: anchor-row5 recovers 16 of 16 injections at 0.50 e/s; tests nothing about the peak.	16; 0.50	-	-
+blind-s19-candidate-cross-sector-results.md	3	body	undecided	Sector 19 stage 3 candidate is neither confirmed nor excluded: sector 59 recovers 11 of 16 injections at 0.72 e/s, 12 required.	11 of 16; 0.72; 12	-	-
+blind-s19-candidate-null-structure-results.md	12	method	holds	Reversed peaks around the sector 19 stage 3 candidate are fewer than uniform density predicts: no static source raises trials there.	p = 0.98	-	-
 blind-s19-ccd-results.md	41	body	holds	Sector 19 CCD 4 stage 2 finds no new object; the largest reversed robust peak sets R at 13.309.	R = 13.309	The range 103.6 to 800 au lies outside the stage 2 grid and stays unsearched (line 122).	-
+blind-s19-ccd-stage3-results.md	13	body	holds	Sector 19 CCD 4 stage 3 recovers 19521 Chaos as a regression and finds no new object; one peak, 0.065 over threshold, stays a candidate.	0.065	-	-
 blind-s19-ccd-stage3-results.md	19	method	holds	Sector 19 CCD 4 stage 3 threshold R3 is 7.013, inside the predicted 5.5 to 9 band.	7.013	-	-
-blind-s19-ccd-stage3-results.md	31	body	refuted	Sector 19 CCD 4 stage 3: candidate is positive in all six segments, missing SV-2; null controls pass too, so the rule decides nothing.	6 of 6; 0.26; 0.27 and 0.28	-	-
-blind-s19-ccd3-candidate-vetting-results.md	33	body	superseded	The first vetting found no catalogued body at the CCD 3 peak; the peak was later identified as 2018 PO175.	63; 56.4; 3.0 to 3.3	-	blind-s19-ccd3-ztf-stack-results.md
-blind-s19-ccd3-candidate-vetting-results.md	35	method	refuted	VS-2 fails: the segment rule passes 59 of 64 null maxima, so the rule passes nulls as on CCD 4.	59 of 64; p0 = 0.92	The segment rule carries no weight on either CCD; a calibrated rule needs its own prediction record (line 82).	-
+blind-s19-ccd-stage3-results.md	31	body	refuted	Sector 19 stage 3 candidate is positive in 6 of 6 segments, against prediction; both null controls are too, so the rule decides nothing.	6 of 6; 0.26; 0.27 and 0.28	-	-
+blind-s19-ccd3-candidate-vetting-results.md	33	body	superseded	The first vetting of the sector 19 CCD 3 peak found no catalogued body; it was later identified as 2018 PO175.	63; 56.4; 3.0 to 3.3	-	blind-s19-ccd3-ztf-stack-results.md
+blind-s19-ccd3-candidate-vetting-results.md	35	method	refuted	Sector 19 CCD 3: the segment rule passes 59 of 64 null maxima, so passing it carries no weight (prediction VS-2 fails).	59 of 64; p0 = 0.92	The segment rule carries no weight on either CCD; a calibrated rule needs its own prediction record (line 82).	-
 blind-s19-ccd3-cross-sector-results.md	3	body	holds	The CCD 3 core 5,7 peak is the trans-Neptunian object 2018 PO175, as the ZTF stack shows.	-	-	-
-blind-s19-ccd3-cross-sector-results.md	17	limit	refuted	Cross-sector pixel-distance replay: 1 of 16 injections pass each of J-1 and J-3, so both power tests still fail the required 12.	one of 16; 12	-	-
-blind-s19-ccd3-int8-clock-gap-results.md	32	instrument	holds	The RTX 4090 Laptop GPU holds 466 to 467 integer operations per SM per clock at 1,500 to 1,947 MHz.	466 to 467; 1,947	-	-
-blind-s19-ccd3-int8-clock-gap-results.md	64	method	refuted	H1, that the sampled clock misses the clock the work ran at, is refuted, though both its stated predictions held.	-	-	-
-blind-s19-ccd3-int8-l2-residency-results.md	12	compute	holds	The DRAM reading of the 8-bit integer kernel holds; its rate fraction at n = 2,048 lies in the registered band.	0.995	Stall split by warp latency reason is unread (line 68); the DRAM byte fall from 8.99 to 5.95 GB has no explanation (line 72).	-
-blind-s19-ccd3-narrow-census-results.md	26	compute	refuted	Exact whole-track deduplication gives the narrow family no scoring speed-up; the predicted pattern fraction fails.	2.1 percent	-	-
-blind-s19-ccd3-null-scale-results.md	37	method	holds	NS-2 holds: under 200 tracks the forward peak's snr exceeds the reversed points at every scale checked.	7.719; 7.163; 6.682	-	-
-blind-s19-ccd3-null-scale-results.md	48	method	undecided	Core 5,7 carries the lower reversed scale; the quieter residual is not yet shown to be a property of its pixels.	1.26; 124	A scale map over the 64 windows of core 5,7 would settle it; the other 59 reversed cores were not recomputed (lines 48 to 51).	-
-blind-s19-ccd3-variants-results.md	29	body	holds	Under V4k3 and V4k10 more factor-1 tracks at 80 au are recovered than under V2k30.	V4k3 16, V4k10 16, V2k30 6 of 16	The 5-day window median stays open; a V2k0 pass with no temporal modes would test it (line 91).	-
-blind-s19-ccd3-wide-decomposition.md	58	compute	holds	One strip bin holds 280,466 to 815,104 pixels, 2.2 to 6.5 MB, so the 64 MiB L2 holds 10 to 30 bins.	280,466 to 815,104	The sector 19 covering of the lattice is open (line 8); slab 6 waits on its prefilter model (line 109).	-
+blind-s19-ccd3-cross-sector-results.md	17	limit	refuted	Corrected sectors 59 and 73 replay of the CCD 3 peak: each power test passes one of 16 injections, failing the required 12.	one of 16; 12	-	-
+blind-s19-ccd3-int8-clock-gap-results.md	30	instrument	holds	The 8-bit integer per-clock gap is the clock each row ran at: RTX 4090 Laptop holds 466 to 467, RTX 4070 Ti falls 19 percent.	466 to 467; 19 percent	-	-
+blind-s19-ccd3-int8-clock-gap-results.md	64	method	refuted	H1, that the sampled clock misses the working clock in the 8-bit integer gap, is refuted although both stated predictions held.	-	-	-
+blind-s19-ccd3-int8-l2-residency-results.md	12	compute	holds	The 8-bit integer kernel loses rate only with DRAM access: inside L2 it keeps work per clock, R(2,048) = 0.995.	2,048; 0.995	Stall split by warp latency reason is unread (line 68); the DRAM byte fall from 8.99 to 5.95 GB has no explanation (line 72).	-
+blind-s19-ccd3-narrow-census-results.md	46	compute	refuted	Neither exact-track deduplication (at most 2.1 percent) nor shift-class correlation images materially speed narrow-family scoring.	2.1 percent	-	-
+blind-s19-ccd3-null-scale-results.md	37	method	holds	Sector 19 CCD 3 peak: under 200 null tracks its snr (7.719) exceeds the reversed points (7.163, 6.682); the excess survives.	7.719; 7.163; 6.682	-	-
+blind-s19-ccd3-null-scale-results.md	48	method	undecided	The sector 19 CCD 3 peak core has a lower reversed scale; that its quiet residual belongs to its pixels is not shown.	1.26; 124	A scale map over the 64 windows of core 5,7 would settle it; the other 59 reversed cores were not recomputed (lines 48 to 51).	-
+blind-s19-ccd3-variants-results.md	15	method	holds	V2k30 background is replaced on sector 19 CCD 3: of 192 injected tracks V4 recovers 189, V4k3 188, V4k10 184, V2k30 166.	192; 189; 188; 184; 166	-	-
+blind-s19-ccd3-variants-results.md	29	limit	holds	Sector 19 CCD 3 at 80 au, factor 1: V4k3 and V4k10 each recover 16 of 16 injections, V2k30 6 of 16.	V4k3 16, V4k10 16, V2k30 6 of 16	The 5-day window median stays open; a V2k0 pass with no temporal modes would test it (line 91).	-
+blind-s19-ccd3-wide-decomposition.md	58	compute	holds	One wide-family strip bin holds 280,466 to 815,104 pixels (2.2 to 6.5 MB), so a 64 MiB L2 holds 10 to 30 bins.	280,466 to 815,104	-	-
+blind-s19-ccd3-wide-fused-scorer.md	29	compute	holds	Fused GPU scorer reproduces the narrow null: 1,000 maxima within 2.6e-6, in 1587 s against 18,486 GPU-seconds for the merged scorer.	1,000; 2.6e-6; 1587; 18,486	-	-
 blind-s19-ccd3-wide-fused-scorer.md	34	compute	holds	geometry.cu computes member geometry at 0.47 us a sector 19 track and 0.31 to 0.36 us a strip track, 12 to 15 times under TorchTracker.	0.47 us; 12 to 15 times	Reductions not yet measured: box splitting on the device or in parallel host processes (line 125).	-
 blind-s19-ccd3-wide-geometry-units-results.md	15	method	refuted	Float32 geometry with a float64 guard is falsified for the wide units: speedup 1.7 to 3.4, under 4 against either baseline.	1.7 to 3.4	-	-
-blind-s19-ccd3-wide-geometry-units-results.md	17	compute	refuted	Gather profile: the predicted L1 and load-store issue limit is refuted by load-latency stalls; L2 residency holds.	-	-	-
-blind-s19-ccd3-wide-member-count-results.md	64	method	undecided	The covering check of the wide family has not run; the admitted band around the center plane is unmeasured.	0.29 to 0.48; 1.4 to 2.9	The cheapest check is the covering test on slab 3 alone (lines 62 to 64); twelve slab-5 planes admit no sample (line 49).	-
+blind-s19-ccd3-wide-geometry-units-results.md	17	compute	refuted	Wide-scorer gather profile: load-latency stalls refute the predicted L1 and load-store issue limit; data stay in L2.	-	-	-
+blind-s19-ccd3-wide-member-count-results.md	13	method	holds	Wide lattice on slabs 1 to 4 is one plane, carrying 2.1 to 3.45 times the continuum count; the census counts 2.76e11 stand.	2.1 to 3.45; 2.76e11	-	-
+blind-s19-ccd3-wide-member-count-results.md	60	method	undecided	The covering check of the wide family has not run; the admitted band around the center plane is unmeasured.	0.29 to 0.48; 1.4 to 2.9	The cheapest check is the covering test on slab 3 alone (lines 62 to 64); twelve slab-5 planes admit no sample (line 49).	-
 blind-s19-ccd3-wide-member-count-results.md	75	method	holds	Wide member count: plane count over census is 0.970 to 1.001 on slabs 1 to 5.	0.970; 1.001	-	-
-blind-s19-ccd3-wide-pattern-census-results.md	42	compute	holds	The stop condition for a pattern-stack scorer holds on slabs 1 to 5 at a margin of 7.5 times, so no K_w reaches the line.	7.5; 13.6	-	-
+blind-s19-ccd3-wide-pattern-census-results.md	17	compute	holds	No mix of per-pattern images and per-member gathers scores the wide family, slabs 1 to 5, within 7 days on two GPUs.	7 days	-	-
 blind-s19-ccd3-ztf-stack-results.md	13	method	holds	Control Z-3: 2007 XV50 exceeds its largest null cell within 3 arcsec of its JPL position at T0.	28.55; 12.61	-	-
-blind-s19-ccd3-ztf-stack-results.md	14	limit	holds	Injection power holds: 64 of 64 at r = 21.0, 21.4 and 21.8; 30 of 64 at 22.2.	64 of 64; 30 of 64	-	-
-blind-s19-ccd4-astrometry-results.md	25	body	holds	The CCD 4 body fits a semi-major axis of 39.391 au over five more seasons, with little force from the fit.	39.391 au	-	-
-blind-s19-ccd4-far-ztf-stack-results.md	11	limit	holds	Far-search injection power holds: 64 and 64 at r 21.4, 63 and 64 at r 21.8.	64; 63	-	-
-blind-s19-ccd4-far-ztf-stack-results.md	12	body	holds	The CCD 4 core 6,7 peak near 80 au reads noise on the 77.8 au track: S = 7.70, tail p 0.11.	7.70; 0.11	-	-
-blind-s19-ccd4-nights-results.md	20	body	refuted	CCD 4 body, night by night: three of six nights exceed their null cells where five were predicted.	3 of 6	-	-
-blind-s19-ccd4-sdss-results.md	13	body	holds	D-1 holds: the CCD 4 body's S in SDSS is 8.73, against 3.81 at the 51 null places.	8.73; 3.81	-	-
-blind-s19-ccd4-sdss-results.md	18	body	holds	SDSS: a fixed source with 0.36 of the body r flux lies 1.5 arcsec off; removed, r reads 5.96, g 5.91, together 8.23.	5.96; 5.91; 8.23	-	-
-blind-s19-ccd4-sdss-results.md	76	method	undecided	SDSS-era follow-up: nights of three or more images of the CCD 4 body scatter 1.20 times their variance; the cause is undecided.	1.20; 0.124; 0.052	-	-
-blind-s19-ccd4-seasons-results.md	18	body	holds	D-3 holds at its lower edge: the seasons flux of the CCD 4 body is 1.108 +- 0.05.	1.108; 22.65	-	-
-blind-s19-ccd4-seasons-results.md	39	body	holds	Isolated tracklets: the one near the CCD 4 body track (V00524, 2004) moves east where the body moves west, so it is not the body.	820,389; 108	-	-
-blind-s19-ccd4-seasons-results.md	45	body	superseded	The CCD 4 body: SDSS, PTF, NEWFIRM and Tautenburg images unread here were later read in survey-response; the joint archive rank stays unresolved.	-	-	survey-response/RESULT.md
-blind-s19-ccd4-v4-results.md	4	body	undecided	Sector 19 CCD 4 under the V4 background finds the three known bodies V2k30 finds, no other peak above threshold; known-body gate undecided.	all 18	-	-
+blind-s19-ccd3-ztf-stack-results.md	14	limit	holds	ZTF stack for the CCD 3 peak: injections recover 64 of 64 at r 21.0, 21.4 and 21.8; 30 of 64 at 22.2.	64 of 64; 30 of 64	-	-
+blind-s19-ccd3-ztf-stack-results.md	15	body	holds	The sector 19 CCD 3 blind-search peak is the real body 2018 PO175: ZTF S 12.29, largest offset null 8.29; noise prediction fails.	12.29; 8.29	-	-
+blind-s19-ccd4-astrometry-results.md	7	body	holds	The sector 19 CCD 4 body stands in all five seasons 2021 to 2025, within 2.3 arcsec of prediction; one orbit fits eight seasons.	2.3	-	-
+blind-s19-ccd4-astrometry-results.md	25	body	holds	CCD 4 body orbit: a = 39.391 au, with little force; the fit error 0.007 au nears half the predicted range width.	39.391; 0.007	-	-
+blind-s19-ccd4-far-ztf-stack-results.md	11	limit	holds	ZTF stack of CCD 4 core 6,7: injections clear the bar, 64 of 64 on both tracks at r 21.4, 63 and 64 at 21.8.	64; 63; 21.4; 21.8	-	-
+blind-s19-ccd4-far-ztf-stack-results.md	12	body	holds	CCD 4 core 6,7 peak near 80 au reads noise in ZTF on both tracks: S 7.70 and 8.04 against bar 8.568.	7.70; 8.04; 8.568	-	-
+blind-s19-ccd4-nights-results.md	20	body	refuted	CCD 4 body night by night: 3 of 6 nights exceed null cells where 5 were predicted; the evidence is the sum.	3 of 6	-	-
+blind-s19-ccd4-sdss-results.md	7	body	holds	One orbit fits 1,374 images of the CCD 4 body over 20 years; nothing human-made fits its distance, motion or brightness.	1,374; 20	-	-
+blind-s19-ccd4-sdss-results.md	13	body	holds	The CCD 4 body stands in 2005 SDSS images where the later orbit puts it: S 8.73, largest of 51 null places 3.81.	8.73; 3.81	-	-
+blind-s19-ccd4-sdss-results.md	18	body	holds	A fixed source with 0.36 of the CCD 4 body r flux lies 1.5 arcsec off; removed, SDSS r reads 5.96, g 5.91, together 8.23.	5.96; 5.91; 8.23	-	-
+blind-s19-ccd4-sdss-results.md	76	method	undecided	Nights with three or more images of the CCD 4 body scatter 1.20 times their variance; the cause is undecided.	1.20; 0.124; 0.052	-	-
+blind-s19-ccd4-seasons-results.md	13	body	holds	The CCD 4 body is real: ZTF seasons either side give S 24.66 (nulls 5.05), Pan-STARRS1 2010 to 2014 gives 19.82 (nulls 5.58).	24.66; 5.05; 19.82; 5.58	-	-
+blind-s19-ccd4-seasons-results.md	18	body	holds	CCD 4 body brightness prediction D-3 holds at its lower edge: seasons flux 1.108 +- 0.05.	1.108	-	-
+blind-s19-ccd4-seasons-results.md	39	body	holds	The one MPC isolated tracklet near the CCD 4 body track (V00524, 2004) moves east, the body west: another object.	820,389; 108	-	-
+blind-s19-ccd4-seasons-results.md	45	body	superseded	CCD 4 body images unread here were later examined in survey-response; the Tautenburg frames do not cover its positions.	-	-	survey-response/RESULT.md
+blind-s19-ccd4-v4-results.md	4	body	holds	V4 search of sector 19 CCD 4 finds the three known bodies V2k30 finds and no other peak above threshold.	-	-	-
 blind-s19-ccd4-ztf-stack-results.md	1	body	holds	The CCD 4 core 0,7 peak is a moving body that no list read here holds.	-	-	-
-blind-s19-ccd4-ztf-stack-results.md	12	limit	holds	Injection power of the CCD 4 core 0,7 search holds: 64 of 64 at r 21.0, 21.4 and 21.8; 27 of 64 at 22.2.	64 of 64; 27 of 64	-	-
-blind-s19-cross-between-results.md	10	method	holds	Sector 19 stand-ins: a body between family members loses nothing measurable; the midpoint rank is fair in both time directions on five of six.	0.13 px; five of the six	-	-
-blind-s19-cross-between-results.md	35	method	undecided	BM-3 finds no unfair rank within its band, yet its counts lie above the expected count.	7; 9; 4.8	-	-
-blind-s19-cross-gaps-results.md	45	limit	holds	Sector 20 gap read: summed gain with each member and its pixel steps within 1 px removed is 0.934, above the 0.90 bar (GL-7).	0.934; 0.90	Masked cutout and time-reversed pass were not read between members (line 85).	-
-blind-s19-cross-gaps-results.md	77	limit	holds	Sector 20 exclusion: using the 12-of-16 rule on 48 drawn orbits was chosen after the 0.50 e/s count was known.	12 of 16; 48; 0.50 e/s	-	-
+blind-s19-ccd4-ztf-stack-results.md	12	limit	holds	ZTF stack for the CCD 4 core 0,7 peak: injections recover 64 of 64 at r 21.0, 21.4 and 21.8; 27 of 64 at 22.2.	64 of 64; 27 of 64	-	-
+blind-s19-cross-between-results.md	10	method	holds	Camera 3 CCD 2 stand-ins: a body within 0.13 px of members loses nothing measurable; midpoint rank is fair on five of the six.	0.13 px; five of the six	-	-
+blind-s19-cross-between-results.md	33	method	undecided	Camera 3 CCD 2 stand-ins: midpoint-rank low counts 7 and 9 exceed the expected 4.8, inside band; a twofold excess is not excluded.	7; 9; 4.8	-	-
+blind-s19-cross-gaps-results.md	13	limit	holds	The sector 20 read of the camera 3 CCD 2 peak needs no gap correction and excludes 0.70 e/s at 45 of 48 orbits.	0.70; 45 of 48	-	-
+blind-s19-cross-gaps-results.md	45	limit	holds	Camera 3 CCD 2 sector 20 read: with members within 1 px of each injected orbit removed, summed gain keeps 0.934, above 0.90.	0.934; 0.90	Masked cutout and time-reversed pass were not read between members (line 85).	-
+blind-s19-cross-gaps-results.md	77	limit	holds	Camera 3 CCD 2 sector 20 exclusion: applying the 12-of-16 rule to 48 drawn orbits was chosen after the 0.50 e/s count.	12 of 16; 48; 0.50 e/s	-	-
 blind-s19-results.md	24	limit	holds	Sector 19 stage 1: injections at twice flux pass the reversed maximum 16 of 16, at unit flux 10, at half flux 0.	2x: 16 of 16; 1x: 10 of 16; 0.5x: 0 of 16	-	-
-blind-s19-shape-test-results.md	18	method	refuted	SH-1 fails narrowly: the shape test was predicted powerless (ROC area below 0.75), and the area measured 0.7745.	0.7745; 0.75	-	-
-blind-s19-shape-test-results.md	32	method	undecided	The injections fit narrower than the noiseless ePSF (0.538 against 0.690 px); the cause is open.	0.538; 0.690	A fit of the same injections at 2 times flux separates background-bias from temporal-mode wing loss (line 32).	-
-box-prefix.md	27	compute	holds	Sparse and prefix interval sums agree on all 4096 boxes, with largest absolute difference 1.89e-13 and all ranks matched.	4096; 1.89e-13; 4.45e-15	-	-
-cd-bridge-results.md	11	method	holds	Cayley-Dickson sign tables satisfy T T^T = 2^n I for n = 1 to 8, and every nonzero row sums to 0 (exact check).	1 to 8; 256	Property at every level unproved here; Ren and Zhao 2024 on Cayley-Dickson Hadamard transforms unread (line 35).	-
+blind-s19-results.md	28	body	holds	Sector 19 stage 1: only 2010 WD81, rank 1, clears the largest reversed peak 9.958; no new object.	9.958	-	-
+blind-s19-shape-test-results.md	18	method	refuted	Point-source shape test of stage 3 peaks: predicted powerless (ROC area below 0.75), measured 0.7745, so SH-1 fails narrowly.	0.7745; 0.75	-	-
+blind-s19-shape-test-results.md	30	method	holds	Sector 19 injections fit narrower than the noiseless ePSF (0.538 against 0.690 px); the cause is open.	0.538; 0.690	A fit of the same injections at 2 times flux separates background-bias from temporal-mode wing loss (line 32).	-
+box-prefix.md	27	compute	holds	Synthetic box search: sparse and prefix interval sums agree on all 4096 boxes, largest difference 1.89e-13, all ranks matched.	4096; 1.89e-13	-	-
+box-prefix.md	39	compute	holds	Prefix interval sums scan about 14.5 times faster than sparse sums in one run; no general speedup is claimed.	14.5	-	-
+cd-bridge-results.md	11	method	holds	Cayley-Dickson sign tables satisfy T T^T = 2^n I for n = 1 to 8 (exhaustive check).	1 to 8; 256	Property at every level unproved here; Ren and Zhao 2024 unread (lines 31 to 37).	-
+cd-bridge-results.md	11	method	holds	No examined Cayley-Dickson structure has yet helped: sign tables match the Walsh null, box kites lack an entry point; the full-CCD tree stack stays open.	-	-	-
 cd-shuffle-null/RESULT-T1-T3.md	7	method	holds	A constant source leaks exactly 0 through a Cayley-Dickson signed bin shuffle, for every nonzero unit, at 140 and 128 bins.	0; 140; 128	-	-
-cd-shuffle-null/RESULT-T4-controls.md	18	method	refuted	The reversed pass without the images unit 121 loses shifts by -0.151 +- 0.045, so lost images carry a shift.	-0.151 +- 0.045; -0.007 +- 0.014	-	-
-cd-shuffle-null/RESULT-T4-controls.md	67	method	undecided	The lost-image term and the neighboring-track route are not separated; the discriminating check is not run.	0.501; 0.987; 0.151	Shifting each image on the sky by its own large offset would break persistent residuals and separate the two routes (line 67).	-
+cd-shuffle-null/RESULT-T4-controls.md	3	method	holds	Shuffled stacks give lower maxima: losing 45 images lowers them by 0.15, and unit 9's new order lowers its own by 0.20.	45; 0.15; 0.20	-	-
+cd-shuffle-null/RESULT-T4-controls.md	58	method	undecided	The lost-image term and the neighboring-track route are not separated; the discriminating check is not run.	0.501; 0.987; 0.151	Shifting each image on the sky by its own large offset would break persistent residuals and separate the two routes (line 67).	-
 cd-shuffle-null/RESULT-T4-controls.md	74	method	undecided	The order term of units 83 and 121 stays unresolved; its reading needs more cores than are planned.	-0.078; 0.26; 560	-	-
-cd-shuffle-null/RESULT-T4-controls.md	81	method	refuted	No shuffle of this set extends the reversed null; the claim covers these units on this cube.	-0.188 +- 0.053	-	-
-cd-shuffle-null/RESULT-T4-full.md	9	method	refuted	On 56 fresh cores the unsigned shuffle-null mean of k_c over 4 is 0.714, 4.5 sd above 0.5; the family fails the exchangeable hold.	0.714; +4.5 sd	Unit 127 was not scored; the mechanism separation rerun is an open item (line 30).	-
-cd-shuffle-null/RESULT-T4-pilot.md	21	method	refuted	On the pilot the signed family reads 0.562 against a predicted 0.75 or more; the prediction fails.	0.562	-	-
-cd-shuffle-null/RESULT-T5.md	4	method	holds	The two-term matrix C is nonzero on exactly the 42 sedenion zero-divisor pairs of cd_core.	42 pairs	-	-
-cd-shuffle-null/RESULT-T6.md	19	method	refuted	The straddling-pair count H-a fails; the total also holds two copies of the level below.	210, 930, 3906, 16002	-	-
+cd-shuffle-null/RESULT-T4-controls.md	81	method	refuted	CCD 3 shuffle controls: no shuffle of this set extends the reversed null (unit 127 reads -0.188 +- 0.053).	-0.188 +- 0.053	-	-
+cd-shuffle-null/RESULT-T4-full.md	9	method	refuted	On 56 fresh CCD 3 cores both shuffle families fail exchangeability with the reversed pass: unsigned 0.714, signed 0.723.	0.714; 0.723	Width-rescaling hypothesis untested; needs its own prediction (line 30).	-
+cd-shuffle-null/RESULT-T4-pilot.md	21	method	refuted	Shuffle pilot on 8 CCD 3 cores: signed family reads 0.562 against a predicted 0.75 or more; the prediction fails.	0.562	-	-
+cd-shuffle-null/RESULT-T5.md	4	method	holds	The two-term shuffle matrix is nonzero on exactly the 42 sedenion zero-divisor pairs.	42 pairs	-	-
+cd-shuffle-null/RESULT-T6.md	9	method	holds	At dimensions 16 to 128, two-term combinations fail orthogonality for 42, 294, 1518 and 6942 pairs, exactly those with a two-term annihilator.	42; 294; 1518; 6942	-	-
+cd-shuffle-null/RESULT-T6.md	19	method	refuted	Count prediction H-a fails: straddling pairs alone (210, 930, 3906, 16002) miss the total, which adds two copies of the level below.	210, 930, 3906, 16002	-	-
 cd-shuffle-null/RESULT-T6b-T6c.md	10	method	holds	The recursion Z(N) = 2 Z(N-1) + (2^(N-1) - 1)(2^(N-1) - 2) holds at N = 4 to 9.	N = 4 to 9	-	-
 cd-shuffle-null/RESULT-T6b-T6c.md	12	method	holds	At dims 16 to 128 each two-term kernel is spanned by its two-term annihilators, and the summed counts match Levratti.	16 to 128	The count reading is not checked at dims 256 and 512 (line 30).	-
 cd-shuffle-null/RESULT-T6e-proof-map.md	22	method	holds	The closed form Z(N) = 2^(2N-1) - (6N-3) 2^(N-2) - 2 follows from the recursion and gives 42 to 124542 for N = 4 to 9.	42; 124542	-	-
 cd-shuffle-null/RESULT-T6f-closed-form-and-associator.md	9	method	holds	The fitted defect formula agrees with a proved closed form on all 349,440 ordered pairs at N = 4 to 9.	349,440	-	-
 cd-shuffle-null/RESULT-T7-associator-theorem.md	4	method	holds	The associator count of the Cayley-Dickson basis equals 2 alignedPairCount(k, a, b) + 4, a theorem of gororoba-math.	2 alignedPairCount(k, a, b) + 4	-	-
-censored-ranking.md	73	method	holds	Confounded counterexample: selection adjustment reverses source rates 0.005 and 0.0072 into posterior means 0.4590 and 0.0815.	0.4590 and 0.0815	-	-
-cross-survey-stack/RESULT.md	17	method	holds	Synthetic cross-survey stack meets P1: mean z_J with the source reads 4.942 and 4.901, against 4.950 within 0.15.	4.942; 4.901; 4.950	-	-
-cross-survey-stack/RESULT.md	24	method	holds	Synthetic cross-survey stack: 0.0912 of null trials reach level 1/11, inside the predicted 0.0848 to 0.0970.	0.0912; 0.0848 to 0.0970	-	-
-cutout-transfer.md	19	method	holds	The registered 7-pixel ratios exceed 0.90 in both sectors, while the 5-pixel ratio shows relative response alone can mislead.	1.071; 1.046; 0.511	-	-
-cutout-transfer.md	44	method	undecided	The 2-pixel and 5-pixel radius interventions move the 7-pixel ratio; the practical filter effect is not yet tested.	1.07045; 1.04590; 1.02019	A new temporal fit with the predicted source masked and a measured point response on held-out sites would test carry-over (lines 43 to 45).	-
-detection-budget.md	52	body	undecided	2018 RW137 returns 0.41 e/s, 57 percent of photometric flux, at the noise limit; the image does not confirm its position.	0.41; 57	-	-
-detection-budget.md	68	compute	holds	Stage 2 spent 76 to 148 s per core in batched gathers, against about 1 s of memory traffic for the tracks.	76 to 148 s; 1.3e11; 576	-	-
-detector-controls/RESULT.md	14	body	holds	Propagated forward peak 14.6241, above the reversed maximum 13.3091, lies within two pixels of 2010 WD81 and triggers the veto.	14.6241	-	-
-detector-falsification.md	12	body	superseded	The GLS detector's calibrated forward score on 2010 WD81 is below the published blind S/N of the cited paper.	5.17; 10.1; 9.7	-	gls-robust-results.md
-detector-falsification.md	17	instrument	undecided	The offset null of sector 59 is biased: offset IVW S/N median is -12.7 with scatter 12.3.	-12.7; 12.3	-	-
-detector-falsification.md	33	instrument	undecided	Exploratory: the sector 59 offset bias traces to strap columns beside the track.	-12.71; -0.25	-	-
-floor-edge-audit-results.md	22	method	holds	P1-1 holds: no forward-peak excess at the 30 au floor; CCD 3 V4 gives Z = -0.60, below 3.	-0.60; 3	-	-
-floor-edge-audit-results.md	23	method	holds	P1-2 holds: three other variants give Z of the same sign; agreement under V2k30 and V4k10 carries little, V4 and V4k3 carry it.	-0.07; -1.34; -1.68	-	-
-fs4-v2-scale-calibration.md	9	method	undecided	FS-4 v2 core term adds little on sector 19 (rms 1.018 and 0.925 times a constant rescale); this reading tests nothing.	1.018; 0.925	The fresh-sector test run the draft specifies has not run (line 13).	-
+censored-ranking.md	73	method	holds	Deliberately confounded synthetic survey: selection adjustment reverses source rates 0.005 and 0.0072 into posterior means 0.4590 and 0.0815.	0.4590 and 0.0815	-	-
+censored-ranking.md	89	limit	holds	Synthetic transit panels: combined score recovers .60784 of injections, detector alone .56377; a contaminated comparison pixel drops it below the white feature search.	.60784; .56377	-	-
+cross-survey-stack/RESULT.md	17	method	holds	Synthetic cross-survey stack meets P1 to P5 (P1 mean z 4.942, 4.901 against 4.950); AB309 fluxes show no significant inconsistency.	4.942; 4.901; 4.950	-	-
+cross-survey-stack/RESULT.md	24	method	holds	Synthetic cross-survey stack, second seed: 0.0912 of null trials reach level 1/11, inside the predicted 0.0848 to 0.0970.	0.0912; 0.0848 to 0.0970	-	-
+cutout-transfer.md	14	method	holds	Sectors 59, 73: a 7-pixel median keeps as much slow source at 80 au as 40 au (1.071, 1.046); V2k30 falls to 0.511, 0.367.	1.071; 1.046; 0.511; 0.367	-	-
+cutout-transfer.md	39	method	holds	Zeroing the source change within 5 or 2 pixels moves the 7-pixel ratios (1.07045, 1.04590; 1.02019, 0.98410); practical effect untested.	1.07045; 1.04590; 1.02019; 0.98410	A new temporal fit with the predicted source masked and a measured point response on held-out sites would test carry-over (lines 43 to 45).	-
+detection-budget.md	32	method	holds	Sector 19 CCD 4 threshold 13.31 sits about 5.3 widths above the null mean, since correlated bins widen the null to about 2.3.	13.31; 5.3; 2.3	-	-
+detection-budget.md	52	body	undecided	Sector 19 CCD 4: 2018 RW137 returns 0.41 e/s, 57 percent of photometric flux, at the noise limit; the image does not confirm position.	0.41; 57	-	-
+detection-budget.md	68	compute	holds	Sector 19 stage 2 spent 76 to 148 s per core in batched gathers, against about 1 s of memory traffic for the tracks.	76 to 148 s; 1.3e11; 576	-	-
+detector-controls/RESULT.md	14	method	holds	Sector 19 forward peaks above reversed maximum 13.3091 follow known bodies, 2010 WD81 (14.6241) and 2003 VS2 (18.1216); the screen flags them.	13.3091; 14.6241; 18.1216	-	-
+detector-controls/RESULT.md	36	method	holds	Whole-CCD sign-flip translation test ranks the forward maximum ordinary, 469 of 512, with zero independent empty-field trials.	469 / 512	-	-
+detector-falsification.md	12	body	superseded	IVW GLS scored 2010 WD81 5.17, 2.49, 3.36: 26 to 51 percent of the published 10.1, 9.7, 8.8.	5.17; 2.49; 3.36; 10.1; 9.7; 8.8; 26 to 51 percent	-	gls-robust-results.md
+detector-falsification.md	17	instrument	holds	2010 WD81 sector 59 offset null is biased: offset IVW S/N median -12.7 with scatter 12.3.	-12.7; 12.3	-	-
+detector-falsification.md	33	instrument	holds	Exploratory: the 2010 WD81 sector 59 offset bias traces to strap columns beside the track.	-	-	-
+floor-edge-audit-results.md	22	method	holds	Sector 19 searches show no forward-peak excess at the 30 au floor: CCD 3 V4 gives Z = -0.60, below 3.	-0.60; 3	-	-
+floor-edge-audit-results.md	23	method	holds	Floor-edge Z keeps its sign in three other CCD 3 variants (-0.07, -1.34, -1.68); V4k3 carries weight, the other two little.	-0.07; -1.34; -1.68	-	-
+fs4-v2-scale-calibration.md	9	method	holds	Sector 19 CCDs 3 and 4: FS-4 v2 rms error is 1.018 and 0.925 times a constant rescale; untested on a fresh sector.	1.018; 0.925	The fresh-sector test run the draft specifies has not run (line 13).	-
 gaia-calibration.md	5	limit	refuted	Frozen ED138 design fails its catalog condition: all 20 selected fields yield zero isolated stars, so 300 injections lack support.	20; 300; 40	-	-
-gls-bins/README.md	17	instrument	holds	ED138 sector 93 has no gls-bins track file, since its 140 pixel square leaves the science pixels.	140 pixel square	-	-
-gls-flux-results.md	32	method	holds	Calibrated scores move by less than 0.3 under the flux unit; the largest move is 0.134 (Huber, sector 59).	0.134; 0.3	-	-
-gls-flux-results.md	33	method	holds	Flux-unit calibration, three sectors: IVW chi-square 1.368 and combined ratio 0.984 of sqrt(sum z^2).	1.368; 0.984	-	-
-gls-gap-results.md	32	method	refuted	GV-3 fails: only 1 of 8 runs lowers the IVW null scatter by 20 percent or more.	1 of 8; -22 percent	Separate effect of the 0.1 variance floor is unmeasured; a rerun at 1e-6 would separate it (line 54).	-
-gls-gap-results.md	33	body	holds	GV-4 holds: ED138 39 and 66 forward scores exceed 3 with reverse inside (-3, 3).	11.94; 8.22; -1.40	-	-
+gls-bins/README.md	17	instrument	holds	Retained per-bin GLS amplitudes lack ED138 sector 93, whose 140 pixel square leaves the science pixels.	140 pixel square	-	-
+gls-flux-results.md	14	method	holds	A unit-response kernel puts 2010 WD81 sectors 19, 59 and 73 on one flux scale: amplitudes 0.932, 1.071, 0.872.	0.932; 1.071; 0.872	-	-
+gls-flux-results.md	32	method	holds	2010 WD81 calibrated scores move by less than 0.3 under the flux unit; the largest move is 0.134 (Huber, sector 59).	0.134; 0.3	-	-
+gls-gap-results.md	16	method	holds	Four-sample rule removes the gap-edge defect: ED138 sector 66 reverse at 3.0 days falls from 4.055 to 2.216.	4.055; 2.216	-	-
+gls-gap-results.md	32	method	refuted	Variance-floor rule: only 1 of 8 runs lowers IVW null scatter by 20 percent or more (-22 percent); GV-3 fails.	1 of 8; -22 percent	Separate effect of the 0.1 variance floor is unmeasured; a rerun at 1e-6 would separate it (line 54).	-
+gls-gap-results.md	33	body	holds	ED138 sectors 39 and 66 score 11.94 and 8.22 with reverses inside (-3, 3); 2010 WD81 loses at most 1.0.	11.94; 8.22; -1.40	-	-
 gls-robust-results.md	34	method	holds	Robust offset scatter is 46 to 82 percent below IVW in all five fields at 5.0 days.	46; 82	-	-
 gls-robust-results.md	36	body	holds	2010 WD81 sectors 19 and 73 score 9.89 and 5.42 under the robust estimator, above 5.17 and 3.36.	9.89; 5.42	-	-
 gls-walsh-results.md	39	body	holds	ED138 sectors 39 and 66 score 10.08 and 8.63 forward, with reverses -1.20 and 0.58 (G-W3 holds).	10.08; 8.63	-	-
 gls-walsh-results.md	40	body	refuted	G-W4 is refuted: 2010 WD81 sector 19 scores 5.17 and sector 73 scores 3.36 against a prediction below 3.	5.17; 3.36	-	-
-gls-window-results.md	20	method	refuted	ED138 forward score holds above 5, but the sector 66 reverse scores 4.06 through one gap-edge bin, so GW-2 fails.	8.65 and 20.52	-	-
-half-pixel/RESULT.md	8	method	refuted	The forced half-pixel test fails its predicted gain: the median significance ratio 0.970 meets the falsifier.	0.970; 1.05	The half-pixel test on fresh cores has not run (line 32).	-
+gls-window-results.md	20	method	refuted	3.0-day window: ED138 forwards 8.65 and 20.52 exceed 5, but the sector 66 reverse scores 4.06 at a gap edge.	8.65 and 20.52	-	-
+gls-window-results.md	25	instrument	holds	One gap-edge bin with underestimated variance carries 5.50 of the ED138 sector 66 reverse 10.13 at 3.0 days.	5.50; 10.13	-	-
+half-pixel/RESULT.md	8	method	refuted	Forced half-pixel test fails its predicted gain (ratio 0.970, predicted 1.05 or more); the full-search gain stays undecided.	0.970; 1.05	The half-pixel test on fresh cores has not run (line 32).	-
 half-pixel/RESULT.md	29	method	undecided	The half-pixel noise term is open: best scores over 25 half-pixel starts exceed the 9 whole-pixel starts.	1.81; 1.58	-	-
-in-grid-forced-scores-results.md	23	method	refuted	FS-2 fails: the trial lattice costs 2010 WD81 0.643 of snr against its exact track; the other 26 differ 0.43 or less.	0.643; 0.5; 0.43	-	-
-inference-calibration/RESULT.md	74	limit	refuted	Inference calibration: the faint-source schedule fails 90 percent coverage even with perfect conditional coverage.	90%	-	-
-injections-moving-sun/RESULT.md	85	body	holds	Moving-Sun injections on chip 3 pass the first look (37 and 40 of 64, loss -5 percent); chip 4 was undecided then.	37 and 40 of 64; -5 percent	-	-
-joint-fit/RESULT.md	11	method	holds	At 400 au and 1.2 e/s the joint fit recovers 198 bodies against 43 for V4, a ratio of 4.60 that meets its prediction.	43; 198; 4.60	Why forward maxima exceed reversed ones: compare each forward maximum track with the drift of nearby stars (line 38).	-
-known-body-gate/RESULT.md	151	body	undecided	Known-body gate, V2k30 against V4: undecided over both CCDs, mean change +0.93 over 19 bodies with 2018 PO175.	+0.93; 19	-	-
-offset-tails-results.md	12	method	refuted	Offset-tails hypothesis refuted as stated: ED138 sector 104 holds, sector 12 fails only in the jackknife bias of the contrast.	-	-	-
-offset-tails-results.md	29	method	refuted	Kurtosis prediction for unscaled arrays fails: 2.95 lies outside 3.0 to 7.0 in sector 12.	2.95; 3.0; 7.0	-	-
-one-sector-set/RESULT.md	12	body	refuted	2003 UP292 misses its own link through its sector 19 motion (north off 2.80 arcsec a day), not sector 45 as predicted.	2.80 arcsec a day	-	-
-orbit-split-contrast/RESULT.md	22	method	refuted	C1 fails as registered (reversed sd 1.45 to 1.56) through the unit alone; corrected sd is 1.06 to 1.11.	1.45, 1.52, 1.56; 1.06, 1.07 and 1.11	-	-
-orbit-split-contrast/RESULT.md	25	method	refuted	C4 fails or counts against as registered; it compared reversed and forward sets without flipping the orbit order.	0.016; 0.46; 0.009	-	-
-orbit-split-contrast/RESULT.md	451	body	undecided	Orbit split: the time split leaves the camera 3 CCD 2 forward peak at (213, 1966) open; other data or another statistic is needed.	-	-	-
-paired_fields.md	52	limit	undecided	The paired comparison cannot recover the historical predictions verdict or support an exclusion of TNO-2.	-	-	-
-pilot-verdict.md	29	body	holds	ED138 pilot, Addendum B: both revised fields fail calibration, so the pipeline needs rework and no significance claim is allowed.	-	-	-
-plant-before-subtraction-results.md	52	method	holds	A source planted before star subtraction is recovered at 0.987 to 0.988, inside the predicted 0.90 to 1.00.	0.987; 0.988	-	-
+in-grid-forced-scores-results.md	23	method	refuted	Sector 19 in-grid scores: the trial lattice costs 2010 WD81 0.643 of snr; the other 26 bodies differ by at most 0.5.	0.643; 26; 0.5	-	-
+in-grid-forced-scores-results.md	25	body	undecided	In-grid forced scores: 2 of 3 deep bodies hold and none of 12 faint bodies reaches p 0.01.	2 of 3; 12; 0.01	-	-
+inference-calibration/RESULT.md	3	method	refuted	Covariance estimated from the fitted disk residuals fails its predictions: the fit removes the fitted component, so independent noise information is needed.	-	-	-
+inference-calibration/RESULT.md	74	limit	holds	Inference calibration: the faint-source schedule cannot reach 90 percent coverage, even with perfect conditional coverage.	90%	-	-
+injections-moving-sun/RESULT.md	6	limit	holds	Moving-Sun injections: CCD 3 shows no large joint-score drop; CCD 4 excludes a 25 percent loss at 1.0 e/s; neither read is repeated.	25 percent; 1.0	-	-
+injections-moving-sun/RESULT.md	85	limit	holds	Moving-Sun injections: CCD 3 passes (37, 40 of 64); CCD 4, undecided at first look, passed a later second look.	37 and 40 of 64; -5 percent	-	-
+joint-fit/RESULT.md	11	limit	holds	At 400 au and 1.2 e/s the joint fit recovers 198 of 288 injected bodies against 43 for V4, ratio 4.60.	43; 198; 4.60	Why forward maxima exceed reversed ones: compare each forward maximum track with the drift of nearby stars (line 38).	-
+known-body-gate/RESULT.md	67	method	holds	Sector 19 injected bodies score 9.35 of a white-noise bound 26.06; V2k30 keeps 0.37 of a body, V4 0.88.	9.35; 26.06; 0.37; 0.88	-	-
+known-body-gate/RESULT.md	151	method	undecided	Known-body gate, V2k30 against V4, stays undecided over CCDs 3 and 4: mean change +0.93 over 19 bodies.	+0.93; 19	-	-
+offset-tails-results.md	12	method	refuted	Scaling gains contrast on held-out ED138 sectors 12 and 104, but the hypothesis is refuted: sector 12 fails on jackknife bias.	-	-	-
+offset-tails-results.md	29	method	refuted	ED138 sector 12 unscaled kurtosis, 2.95, lies outside the predicted 3.0 to 7.0.	2.95; 3.0; 7.0	-	-
+one-sector-set/RESULT.md	12	method	refuted	2003 UP292 misses its own link through its sector 19 motion (north off 2.80 arcsec a day), not sector 45 as predicted.	2.80 arcsec a day	-	-
+one-sector-set/RESULT.md	14	body	holds	Sector 45 peak (323, 169) has no unusual peak among its sector 19 places (best 5.35, exceeded by 0.093 of 117 nulls).	5.35; 0.093; 117	-	-
+orbit-split-contrast/RESULT.md	25	method	refuted	Orbit-split C4 fails or counts against (p 0.016, 0.009) because it compared reversed and injected peaks without flipping orbit order.	0.016; 0.46; 0.009	-	-
+orbit-split-contrast/RESULT.md	36	method	holds	Orbit-split contrast in the corrected unit: reversed peaks have sd 1.06 to 1.11; the C1 failure came from the unit.	1.06, 1.07 and 1.11	-	-
+orbit-split-contrast/RESULT.md	451	method	undecided	Orbit-split contrast decides no single peak: a time split leaves the camera 3 CCD 2 peak at (213, 1966) open.	-	-	-
+paired_fields.md	52	limit	undecided	Paired-track controls cannot recover the historical ED138 verdict or support excluding TNO-2 (2010 WD81).	-	-	-
+pilot-verdict.md	29	method	holds	ED138 pilot: sectors 12 and 39 both fail calibration, so the pipeline needs rework and no significance claim is allowed.	-	-	-
+plant-before-subtraction-results.md	5	method	holds	Sector 59: star subtraction takes 1.2 to 1.3 percent of a planted source at median; scaled versus dropped errors stays undecided.	1.2 to 1.3 percent	-	-
 po175-height-width-results.md	6	method	holds	On sector 86 planted stars, the height-width score passes 134 source-free maps against 224 for the map rule at equal recovery; real-body width unconfirmed.	134; 224; 314	-	-
-po175-height-width-results.md	38	method	refuted	W-5 fails: the false-pass share of the map rule is 0.043, below the predicted 0.045 to 0.080.	0.043; 0.045; 0.080	-	-
-po175-height-width-results.md	68	limit	undecided	Source width is open: planted stars 0.1 px wider would raise joint-score chance passes from 134 to 256, worse than the map rule.	134; 256; 224	-	-
+po175-height-width-results.md	7	limit	undecided	Source width is open: planted stars 0.1 px wider would raise joint-score chance passes from 134 to 256, worse than the map rule.	134; 256; 224	-	-
+po175-height-width-results.md	38	method	refuted	Sector 86 height-width run: the map rule false-pass share 0.043 falls below the predicted 0.045 to 0.080 (W-5 fails).	0.043; 0.045; 0.080	-	-
 po175-joint-width-results.md	9	body	undecided	The eight real bodies read 0.03 px wider than planted stars of the same height; the verdict is undecided.	0.03; -0.06; 0.11	-	-
-po175-joint-width-results.md	79	method	undecided	PO175: 1,487 of 1,967 sector 59 places reserved for a later joint-score test stay unread.	1,487; 1,967	The 1,487 unread sector 59 places.	-
-po175-map-null-results.md	38	method	holds	N-1 holds: the PO175 map rule passes 0.035 of null maps, within the predicted 0.015 to 0.07.	0.035; 0.015; 0.07	-	-
-po175-orbit-results.md	45	method	refuted	2018 PO175 astrometry repair, R-2 fails: 2012 errors fall by 0.003 and 0.002, above the allowed fall of 0.002.	0.003; 0.002	-	-
+po175-joint-width-results.md	79	method	holds	Sector 59: 1,487 of 1,967 places for a later joint-score test stay unread.	1,487; 1,967	The 1,487 unread sector 59 places.	-
+po175-map-null-results.md	8	method	holds	The PO175 map rule passes source-free maps 4.0 percent in sector 59, 3.6 in sector 73; a later record finds no body at the sector 59 peak.	4.0; 3.6	-	-
+po175-orbit-results.md	14	body	holds	Pan-STARRS1 places of 2018 PO175 (2010 to 2014) fit the ZTF orbit (chi-square 8.8 on 10) and shrink e, i, node errors.	8.8 on 10	-	-
+po175-orbit-results.md	14	method	holds	Five Pan-STARRS1 places of 2018 PO175 agree with the ZTF orbit and shrink errors of e, i, node by 5.1, 4.7, 3.4, of a by 1.31.	5.1; 4.7; 3.4	-	-
+po175-orbit-results.md	45	method	refuted	2018 PO175 repair, R-2 fails: 2012 errors fall by 0.003 and 0.002, against an allowed fall of 0.002.	0.003; 0.002	-	-
 po175-orbit-results.md	46	method	refuted	2018 PO175 orbit repair, R-3 fails: error ratios of e (5.13) and a (1.309) lie outside their predicted bands.	5.13; 1.309	-	-
-po175-orbit-results.md	47	method	refuted	2018 PO175 repair, R-4 fails: the season mean of orbit less JPL differs by more than 0.01 from its epoch value.	-0.022; 0.012; 0.013	-	-
+po175-orbit-results.md	47	method	refuted	2018 PO175 repair, R-4 fails: season mean of orbit less JPL departs over 0.01 from its epoch value in 2010 and 2011.	-0.022; 0.012; 0.013	-	-
 po175-orbit-results.md	49	method	refuted	2018 PO175 repair, R-6 fails: within-night residual correlations -0.29 and -0.30 lie outside -0.2 to 0.5.	-0.29; -0.30; 32	-	-
 po175-orbit-results.md	60	method	refuted	2018 PO175, O-4 fails: every season has a Gaia offset above 0.10, east -0.25 to -0.15 and north 0.15 to 0.21.	-0.25; 0.21	-	-
 po175-orbit-results.md	61	method	refuted	2018 PO175, O-5 fails: r differs from the old value by 0.21 mag and i check stars read 0.055, above 0.2 and 0.05.	0.21; 0.055	-	-
 po175-orbit-results.md	64	method	holds	2018 PO175: the ZTF-only orbit predicts the Pan-STARRS1 places, chi-square 8.8 on 10, p 0.55.	8.8; 0.55	-	-
 po175-orbit-results.md	65	method	holds	2018 PO175 joint orbit, O-9 holds after repair (factor 1.309); it failed in the first run at 1.295.	0.56; 1.309; 1.7	-	-
-po175-orbit-results.md	128	method	undecided	2018 PO175: all four stack magnitudes read brighter than the star-calibrated scale; aperture does not explain the gap, cause unknown.	23.15; 0.15	Cause of the magnitude gap against the old scale is not established (lines 128-132).	-
+po175-orbit-results.md	128	method	undecided	2018 PO175: all four stack magnitudes read brighter than the star-calibrated scale; the aperture alone does not explain the gap, cause unknown.	23.15; 0.15	Cause of the magnitude gap against the old scale is not established (lines 128-132).	-
 po175-orbit-results.md	199	method	undecided	ZTF-only 1-sigma major axis 1.36 arcsec against MPC covariance 2.49; cause not established.	1.36; 2.49; 2.04	Cause of the covariance mismatch (1.36 against 2.49) and the weighting candidate are open (lines 199-200).	-
+po175-peak-controls-results.md	6	body	refuted	No body as bright as the sector 59 peak stands there: ZTF recovers 60 of 60 planted r 21.7 bodies; fainter ones stay possible.	60 of 60; 21.7	-	-
 po175-peak-controls-results.md	15	method	undecided	Sector 59 peak near 2018 PO175: chance maximum is rejected at 5 percent (2 of 602 source-free maps reach 4.48) yet still remains.	2 of 602; 4.48	No cause giving half the height, with noise for the rest, has been planted (line 121).	-
 po175-peak-controls-results.md	30	method	refuted	PO175 ZTF control: a one-distance stack recovers 12 of 30 r 21.7 bodies at the far end (Z-4 fails); five distances recover 30 of 30.	12 of 30; 30 of 30	-	-
 po175-peak-controls-results.md	65	method	refuted	Prediction K-6 fails: static, row and column structure is not all rejected, and the row stays undecided.	-	-	-
 po175-peak-controls-results.md	66	method	refuted	K-7 fails in its second part: width along x, 2.5 px, equals the largest of 150 sites.	140; 2.5	-	-
 po175-peak-controls-results.md	69	method	refuted	K-10 fails: 6.0 chance maxima per unrelated body, against 10 or more predicted.	6.0	-	-
-po175-peak-controls-results.md	89	method	refuted	H-1 fails on the width: blur-width areas 0.19 and 0.29 leave the 0.35 to 0.65 band, separating chance maxima from planted sources.	0.19; 0.29	-	-
+po175-peak-controls-results.md	89	method	refuted	H-1 fails on blur width: areas 0.19 and 0.29 leave the 0.35 to 0.65 band; chance maxima are broader than planted sources.	0.19; 0.29; 0.35	-	-
 po175-peak-controls-results.md	102	method	refuted	H-3, height the one rare quantity, fails: the blur fits a Gaussian better than any of the 52 chance maxima.	52	-	-
 po175-peak-controls-results.md	115	method	undecided	What makes the largest null maximum, z 5.57 at (624, 24) of CCD 59-1-4, is unknown.	5.57; 624, 24	The cause of that z 5.57 maximum is unexamined (line 115).	-
 po175-ps1-stack-results.md	12	method	holds	Control P-1 holds: 2007 XV50 gives S = 41.66 against 5.12, 0.71 arcsec from its track at 2010.0.	41.66; 5.12; 0.71	-	-
-po175-ps1-stack-results.md	15	body	refuted	2018 PO175 PS1 color: P-4 fails as registered (g - r 1.08), though the weakened 1.0 +- 0.3 barely exceeds the 0.9 edge.	1.08; 1.0 +- 0.3; 0.9	-	-
-po175-ps1-stack-results.md	31	limit	undecided	PS1 stack S is not in units of its standard deviation: over null offsets its mean is -0.12 and spread 1.32.	-0.12; 1.32	-	-
+po175-ps1-stack-results.md	24	body	holds	Pan-STARRS1 2010 to 2015 holds 2018 PO175 at the ZTF orbit's place: S 24.01 against null 5.81; corrected 26.09 against 6.63.	24.01 against 5.81; 26.09 against 6.63	-	-
+po175-ps1-stack-results.md	29	method	refuted	2018 PO175 Pan-STARRS1 color prediction P-4 fails: g - r is redder than predicted, 1.08 as registered and 1.14 +- 0.25 corrected.	1.08; 1.14 +- 0.25	-	-
+po175-ps1-stack-results.md	31	limit	holds	PS1 stack S is not in units of its standard deviation: over null offsets its mean is -0.12 and spread 1.32.	-0.12; 1.32	-	-
 po175-ps1-stack-results.md	45	method	refuted	A star or a few exposures as the source of the PS1 signal is refuted: S = 17.5 without the 10 strongest exposures.	17.5; 10.9	-	-
-po175-ps1-stack-results.md	52	method	undecided	The hypothesis that near-limit single detections keep bright g has no support left; color 1.0 +- 0.3 separates neither 1.0 nor 0.67.	1.0 +- 0.3; 0.67	-	-
-po175-ps1-stack-results.md	52	method	undecided	Later half of the PS1 stack reads S = 14.35 where a constant flux predicts 16.0 to 17.1.	14.35; 16.0; 17.1	Cause of the later-half gap is unexplained (lines 52-53).	-
-po175-sector-joint-results.md	75	body	refuted	2018 PO175 on the JPL track in sector 19 fails its z window of 4 to 8, with z of 3.80 while J3 stays above all controls.	3.80; 5.34	-	-
-po175-sector86-null-results.md	25	method	holds	S-2 holds: the sector 86 map rule passes 0.061 of null maps, within the predicted 0.03 to 0.08.	0.061; 0.03; 0.08	-	-
-po175-sector86-null-results.md	28	method	holds	S-5 holds: 0.070 of off-edge maps reach z of 3.487 or more, 37 of 527.	0.070; 37; 527	-	-
-po175-sector86-null-results.md	53	limit	holds	Target pixels enter the background modes of 22 of the 527 filter boxes; without them the rate is 30 of 505.	22; 30 of 505; 5.9	-	-
-post-gap-carrier-results.md	35	method	refuted	After the sector 59 gap a smooth surface share of 1.63 lies above the 0.6 to 1.4 band: PG-3 reads mixed.	1.63	The band variation along a column is unread (line 236).	-
-post-gap-fresh-fields-results.md	13	method	holds	On an unread field the share of bins after the gap is 0.986, inside the predicted 0.8 to 1.2 band.	0.986	The inverse-variance weighting reading stays open (line 40); the background level of field 1 is unread (line 38).	-
-prior-search-methods.md	54	method	undecided	Exploratory: three of the four highest forward peaks of camera 3 CCD 2 lie within 100 pixels of an edge.	three of the four; 100	An edge veto with a width fixed beforehand is untested (line 55).	-
+po175-ps1-stack-results.md	52	method	undecided	2018 PO175 color 1.0 +- 0.3 separates neither ZTF stack 1.0 nor published 0.67; it no longer supports the near-limit bright-g hypothesis.	1.0 +- 0.3; 0.67	-	-
+po175-ps1-stack-results.md	52	method	holds	The later half of the 2018 PO175 Pan-STARRS1 stack reads S = 14.35 where constant flux predicts 16.0 to 17.1; unexplained.	14.35; 16.0; 17.1	Cause of the later-half gap is unexplained (lines 52-53).	-
+po175-sector-joint-results.md	12	method	holds	Sector 19 raises the 2018 PO175 joint margin from 3.51 to 4.48, but a noise value gives 4.17, so growth is no evidence.	3.51; 4.48; 4.17	-	-
+po175-sector-joint-results.md	75	method	refuted	2018 PO175 prediction A-6 fails: sector 19 on the JPL track gives z 3.80, below 4 to 8, though J3 beats all controls.	3.80; 5.34	-	-
+po175-sector86-null-results.md	25	limit	holds	S-2 holds: the sector 86 map rule passes 0.061 of null maps, within the predicted 0.03 to 0.08.	0.061; 0.03; 0.08	-	-
+po175-sector86-null-results.md	28	limit	holds	Sector 86: 37 of 527 source-free maps (0.070) have their maximum off the edge with z of 3.487 or more.	0.070; 37; 527	-	-
+po175-sector86-null-results.md	53	limit	holds	Sector 86 null: target pixels enter background modes of 22 of 527 filter boxes; without them the pass rate is 30 of 505.	22; 30 of 505; 5.9	-	-
+post-gap-carrier-results.md	35	method	refuted	2010 WD81 sector 59 after the gap: the annulus surface fits carry 1.63 of the excess, above the 0.6 to 1.4 band; PG-3 reads mixed.	1.63	The band variation along a column is unread (line 236).	-
+post-gap-carrier-results.md	96	instrument	undecided	Exploratory: a band of twelve columns brightens after the sector 59 gap; column 78 reads 71.5 at bin 0, against -6 elsewhere.	71.5; -6	The band variation along a column is unread (line 236).	-
+post-gap-fresh-fields-results.md	13	method	holds	Unread sector 59 field: the ten bins after the gap carry 0.986 of the offset median bias, inside the predicted 0.8 to 1.2.	0.986	The inverse-variance weighting reading stays open (line 40); the background level of field 1 is unread (line 38).	-
+prior-search-methods.md	52	method	undecided	The published 60 percent segment veto adds nothing; edge rejection is untested: three of sector 19 camera 3 CCD 2's four highest peaks lie within 100 pixels of edges.	60 percent; three of the four; 100	An edge veto with a width fixed beforehand is untested (line 55).	-
 propagator-models/RESULT.md	9	method	holds	A heliocentric two-body orbit from sector 19 to sector 73 misses a body at 36.3 au by 2.2 to 2.5 pixels; barycentric motion misses by 0.002 pixel.	2.2 to 2.5; 0.002	-	-
-propagator-models/RESULT.md	15	limit	holds	Orbits falling inward at the escape limit are missed by up to 2.78 pixels (CCD 4) and 2.31 (CCD 3).	2.78; 2.31; 0.5	-	-
+propagator-models/RESULT.md	15	limit	holds	Heliocentric-trial searches miss orbits falling inward at the escape limit by about 0.5 pixel, up to 2.78 (CCD 4) and 2.31 (CCD 3) near the eastward edge.	2.78; 2.31; 0.5	-	-
+propagator-throughput/RESULT.md	5	compute	holds	As an isolated kernel the orbit solver is far from optimized: one thread gains about 8 times and a card much more.	8	-	-
 propagator-throughput/RESULT.md	28	compute	holds	statsmodels 0.15.0 runs gc.collect() in every call, taking 99 percent of the time in a profile; the retained Holm function takes milliseconds.	99 percent	-	-
-propagator-throughput/RESULT.md	51	compute	holds	The card holds 95.5 to 96.6 percent of the members, so a processor of any speed adds at most 3.5 to 4.7 percent.	95.5 to 96.6; 3.5 to 4.7	-	-
+propagator-throughput/RESULT.md	51	compute	holds	On the second machine the card holds 95.5 to 96.6 percent of members, so a processor of any speed adds at most 3.5 to 4.7 percent.	95.5 to 96.6; 3.5 to 4.7	-	-
 propagator-throughput/RESULT.md	82	compute	undecided	T2, Numba on 6 threads against NumPy on one: 4.6 times in the first reading, 6.1 in the second, 5 predicted.	4.6; 6.1	-	-
 propagator-throughput/RESULT.md	100	compute	holds	Half precision fails because 267 pixels at 11 bits leave quarter-pixel steps.	267; 11	Splitting each value over two halves was not tried (lines 100-101).	-
 propagator-throughput/RESULT.md	112	compute	refuted	Under load, L3 fails: page faults at 2,000 members fall to 55 percent (15,593 against 28,101), not to a tenth.	15,593; 28,101	-	-
 propagator-throughput/RESULT.md	113	compute	refuted	L4 fails: 99th percentile lateness stays at 3.6 to 3.8 ms, leaving no room for 1.5 times.	3.8; 3.6	A heavier foreground task was not tested (lines 116-117).	-
 propagator-throughput/RESULT.md	114	compute	holds	L5 holds: batch job keeps 8 percent of its rate in the idle-weight scope, 19 percent at nice 19.	8; 19	-	-
-propagator-throughput/RESULT.md	150	compute	undecided	Card leads the vector form by about 2.9 times in double precision.	2.9; 35	Combined CPU and card run gain of up to about 35 percent was not run (line 150).	-
+propagator-throughput/RESULT.md	150	compute	holds	In double precision the card leads the 16-thread vector form by about 2.9 times; a combined run could gain up to 35 percent, not run.	2.9; 35	Combined CPU and card run gain of up to about 35 percent was not run (line 150).	-
 registration-support.md	4	method	holds	The ED138 retrospective registration gate fails before any revised score: all five catalog ceilings fall below the 30 check stars required.	30	-	-
-remote-field-photometry.md	663	method	undecided	Remote-template fields: offset-amplitude variance is 9 to 28 times the stated variance inside and 20 to 101 at edges.	9 to 28; 20 to 101	Whether shorter windows or star density deepen the edge drop in sectors 12 and 66 (line 662).	-
-remote-field-selection.md	10	limit	holds	Sector 93 yields three eligible fields, so the design's four-field requirement cannot be met there.	3; 16	-	-
+remote-field-photometry.md	479	method	holds	Remote templates: no measured sector passes both gates in four fields, so the method stays withheld in sectors 12, 39, 66 and 104.	2 of 4; 3 of 4	-	-
+remote-field-photometry.md	663	method	holds	Remote-template fields: variance of offset amplitudes over median stated variance reads 9 to 28 inside, 20 to 101 at edges; not a calibration.	9 to 28; 20 to 101	A repair of the stated variance needs a successor design with its own prediction (lines 667-668).	-
+remote-field-selection.md	10	limit	holds	Sector 93 yields three eligible fields, so the design's four-field requirement cannot be met there.	three; 16	-	-
 remote-field-selection.md	259	limit	superseded	At field selection the remote-to-local PSF cross-response was unmeasured; the later photometry measured it in 16 fields.	-	-	remote-field-photometry.md
-remote-template-calibration.md	83	method	holds	Of four earlier fields per sector, zero met the G 10 to 14 ceiling in sectors 12, 39 and 93, one in 66, three in 104.	0; 1; 3	-	-
+remote-template-calibration.md	83	method	holds	Of four earlier fields per sector, zero met the check-star ceiling in sectors 12, 39 and 93, one in 66, three in 104.	zero; one; three	-	-
 remote-template-calibration.md	122	method	holds	Agreement of two crop PSF kernels bounds nothing: identical one-pixel crop kernels agree exactly while a field kernel returns -1/120.	-1/120	-	-
 remote-template-calibration.md	157	limit	holds	Target recovery stays withheld: the five target fields fall below the ceiling of 30 check stars.	30	-	-
-reversed-peak-causes/RESULT.md	12	method	holds	With a null by distance shell, reversed bar R of sector 45 rises 0.29 and that of CCD 3 falls 0.78, as predicted.	0.29; 0.78	A mask about bright stars is not tested (line 59).	-
-reversible-box.md	31	compute	refuted	Reversible box oracle: the first fixture fails its positive prediction; phase four sums to five and no phase passes.	5	-	-
+reversed-peak-causes/RESULT.md	12	method	holds	Far-trial noise scale and bright stars raise reversed peaks; a null by distance shell raises sector 45 bar R by 0.29 and lowers sector 19 CCD 3's by 0.78.	0.29; 0.78	A mask about bright stars is not tested (line 59).	-
+reversible-box.md	31	compute	refuted	Reversible box oracle: the first fixture fails its positive prediction; phase four sums to five and no phase passes.	five	-	-
 reversible-box.md	83	compute	holds	Classical baseline: under the correlated model the cached box scan takes 13.94 ms against 134.60 ms, on a different bank.	13.94; 134.60	-	-
 reversible-box.md	111	compute	holds	Second prediction passes: all eight basis inputs match the residual score and return clean work bits.	-	-	-
-reversible-box.md	121	compute	holds	Two rounds without uncomputation leave weight 31/32 on dirty workspace; chance of the intended phase 147/512.	31/32; 147/512	-	-
-reversible-box.md	162	compute	holds	Analytic noise of 0.001 per logical operation lowers the box oracle address success from 0.9453125 to 0.530992; per-gate counting lowers it further.	0.530992; 0.9453125; 0.374159; 0.134521	-	-
-reversible-box.md	190	limit	holds	Box oracle with four hits: output is uniform after any number of rounds, so only classical checking of returned phases finds them.	-	-	-
-reversible-box.md	199	compute	holds	Two rounds take 4454 two-qubit gates; the fault-free weight is 0.0145 after one round and 0.00021 after two at the lowest CZ error.	4454; 0.0145; 0.00021	-	-
+reversible-box.md	121	compute	holds	Box oracle: two rounds without uncomputation leave weight 31/32 on dirty workspace and lower the intended phase chance to 147/512.	31/32; 147/512	-	-
+reversible-box.md	163	compute	holds	Analytic global noise of 0.001 per logical operation lowers box-oracle address success from 0.9453125 to 0.530992; other counting units give 0.374159 and 0.134521.	0.530992; 0.9453125; 0.374159; 0.134521	-	-
+reversible-box.md	190	limit	holds	Box oracle with four of eight phases hit: output is uniform after any number of rounds; only classical checking of returned phases finds them.	-	-	-
+reversible-box.md	202	compute	holds	Box circuit is no hardware candidate: two rounds take 4454 two-qubit gates; fault-free weight is 0.0145 after one round, 0.00021 after two.	4454; 0.0145; 0.00021	-	-
 reversible-box.md	212	compute	undecided	An unseeded exploratory compile suggests a 15-qubit box circuit passes the noise test; the record table still excludes it.	15	Exploratory 15-qubit compile passes the noise test, unseeded and outside the record (lines 210-213).	-
-rice-laughlin-2020/RESULT.md	3	body	holds	Neither forced read separates the eleven published Rice and Laughlin places from their controls.	0.480	-	-
-rice-laughlin-2020/RESULT.md	40	body	undecided	Candidate 8 carries level 2/5 and reach 0.75 and is undecided; its injected median is 5.67.	0.75; 2/5; 5.67	-	-
+rice-laughlin-2020/RESULT.md	3	body	holds	Sector 19 forced reads: neither separates Rice and Laughlin's eleven published places from their controls (set statistic 0.480 for bound tracks).	0.480	-	-
+rice-laughlin-2020/RESULT.md	40	body	undecided	Rice and Laughlin candidate 8, sector 19 forced read: undecided, level 2/5, reach 0.75, injected median score 5.67.	0.75; 2/5; 5.67	-	-
 roadmap-r01-r05-results.md	14	method	refuted	Roadmap R-02: retention gain over one sheet at 12 au is 0.076, short of the 0.08 criterion.	0.076	-	-
-search-limits-inventory.md	9	body	holds	Of 18,198 catalogued bodies in the CCD 3 and CCD 4 boxes, 11,791 lie on science pixels (inferred) and 27 inside the trial grid.	18,198; 11,791; 27	-	-
+roadmap-r01-r05-results.md	16	method	refuted	Roadmap R-05 trailed kernel fails on synthetic tracks: agreement 2.9e-3 against 2e-3, gain 0.135 against 0.25.	2.9e-3; 0.135	-	-
+search-limits-inventory.md	9	body	holds	Of 18,198 catalogued bodies in sector 19 CCD 3 and 4 boxes, 11,791 lie on science pixels (inferred), 27 inside the trial grid, 4 recovered.	18,198; 11,791; 27; 4	-	-
 search-limits-inventory.md	10	limit	holds	The straight-track 3-hour model hides 9,545 catalogued bodies, 81 percent of the on-science sample, all also below the 30 au floor.	9,545; 81 percent	-	-
 search-limits-inventory.md	13	limit	holds	With 2018 PO175, listed by JPL after the census, 28 bodies lie inside the grid and 5 are recovered; census not rerun.	28; 5; 39.4 au	-	-
-search-limits-inventory.md	130	limit	holds	Three in-grid bodies at V 22 or brighter are unrecovered, with predicted scores of 7.0 or more.	7.9; 10.8; 9.7	-	-
+search-limits-inventory.md	130	body	holds	Three in-grid bodies at V 22 or brighter are unrecovered, with predicted scores of 7.0 or more.	7.9; 10.8; 9.7	-	-
 sector-45/RESULT.md	8	body	holds	Sector 45 search finds all three sector 19 bodies again without being told where, and the linker joins each to itself.	84922; 19521; 470443; 710	-	-
-sector-45/RESULT.md	17	method	holds	At least 170 of 192 planted bodies are recovered in sector 45; 190 are found.	170; 192; 190	-	-
-sector-45/RESULT.md	19	method	holds	At most 21 of 125,000 reversed-peak pairs link; 8 link.	8; 21; 125,000	-	-
+sector-45/RESULT.md	17	limit	holds	Sector 45 search recovers 190 of 192 planted bodies, against a prediction of at least 170.	170; 192; 190	-	-
+sector-45/RESULT.md	19	method	holds	Sector 45 linking: 8 of 125,000 reversed-peak pairs link, within the predicted limit of 21.	8; 21; 125,000	-	-
 sector-45/RESULT.md	21	method	refuted	SS-8 fails: high reversed peaks are not shown to lie nearer bright stars than grid places (17.5 against 20.5 px, p 0.25).	17.5; 20.5; p 0.25	-	-
 sector-45/RESULT.md	30	body	holds	Fainter body 757460 does not link; its peaks miss with chi-square 7.6 against the bar of 4.	7.6; 4; 726	-	-
-sector-45/RESULT.md	40	method	holds	Longer lists of false peaks gather somewhat near bright stars on this crowded field.	16.1; 14.9; p 1e-5; p 1e-9	-	-
-sector-45/RESULT.md	48	body	undecided	Forward peak at column 323, row 169 stays above R without a catalogued body.	7.434; 77.8; B 0.28	The (323, 169) sector 45 peak has had no stack along its orbit (line 74).	-
-sector-45/RESULT.md	54	limit	undecided	The (323, 169) lead: its sector 19 places hold no peak above 5.35, which 0.37 to 0.94 of planted bodies would pass.	0.6; 0.96; 0.37; 0.94; 5.35	-	-
-sector-45/RESULT.md	60	body	undecided	Linked pair (827, 446) and (714, 978): two ZTF stacks show no source, and one such pair is what chance makes.	6.374; 0.54; 62; 64; 59; 64	-	-
+sector-45/RESULT.md	40	method	holds	Sector 45, read after the fact: longer lists of false peaks gather somewhat near bright stars (16.1 reversed, 14.9 px forward).	16.1; 14.9; p 1e-5; p 1e-9	-	-
+sector-45/RESULT.md	48	body	undecided	Sector 45 forward peak at column 323, row 169 stands above R without a catalogued body; a lead, not a detection.	7.434; 77.8; B 0.28	The (323, 169) sector 45 peak has had no stack along its orbit (line 74).	-
+sector-45/RESULT.md	54	limit	undecided	The (323, 169) lead: all sector 19 places its orbits allow hold no peak above 5.35, which 0.37 to 0.94 of planted bodies would pass.	0.6; 0.96; 0.37; 0.94; 5.35	-	-
+sector-45/RESULT.md	60	body	holds	Linked pair (827, 446) and (714, 978): two ZTF stacks show no source, and one such pair is what chance makes.	6.374; 0.54; 62; 64; 59; 64	-	-
 sector-45/RESULT.md	71	limit	holds	Eight catalogued bodies nearer than 29 au do not pass R in the search starting at 30 au, five predicted above it.	0.2 to 0.8	-	-
-sector-linking/RESULT-lambert.md	15	method	refuted	At the orbit limits a second Lambert code differs from the linker solver, mostly over 27 days; an integration sides with the linker.	2.6 times; 2.0e-8	-	-
+sector-linking/RESULT-lambert.md	9	method	holds	The linker Lambert solver holds: integration confirms it on every tested orbit; adam-core differs more than predicted on some limit orbits.	34 of 210; 2.2e-9	-	-
 sector-linking/RESULT.md	33	method	holds	SL-1 holds after repair: 0.970, 1.000 and 1.000 of same-body pairs link at the published scatter; the first run refuted it at 0.909.	0.970; 0.909	-	-
-sector-linking/RESULT.md	34	method	refuted	SL-2 is refuted: sector 20 links 0.627 of same-body pairs, and sectors 59 and 73 read 0.86.	0.627; 0.86	-	-
+sector-linking/RESULT.md	34	method	refuted	SL-2 refuted at 0.56 arcsec a day: sector 20 links 0.627 of same-body pairs, sectors 59 and 73 read 0.86.	0.627; 0.86	-	-
+sector-linking/RESULT.md	35	limit	holds	SL-3 holds: 16 and 25 of 62,500 false pairs link in sectors 59 and 73, within 1 in 1,000.	16 and 25 of 62,500	-	-
 sector-linking/RESULT.md	36	method	refuted	SL-4 refuted: 0 false pairs link with sector 20 against 16 with sector 59.	0; 16	-	-
-sector-linking/RESULT.md	53	method	undecided	A plain grid links none of the sampled false pairs the solver rejects, but 0 of about 400 allows 0.7 percent missed.	0.7	-	-
-sector-linking/RESULT.md	59	method	undecided	False lists moved to where bodies move link 15 and 33 of 44,308 pairs, up to twice the table rate.	15; 33; 44,308; 3.4e-4; 7.4e-4	-	-
-sector-linking/RESULT.md	69	method	holds	Over 27 days radial speed is barely measured: with orbit limits lifted half the fits run to the largest speed.	0.673; 0.1	-	-
-sector-linking/RESULT.md	78	limit	undecided	The 38 bodies cannot be seen on a sector 20 detector.	42; 38; 5 to 18 degrees	-	-
-shell1-stamps/README.md	16	method	holds	No shell 1 peak of the V4 pass is a point source (widths 3 times the 0.69 px bound or more), so the floor edge hides no candidate.	0.69; 0.487; 0.560	-	-
-short-arc/README.md	6	method	holds	Row 5, the confirmatory pass, recovers 117 of 149 eligible body-core pairs (0.785) and leaves 13 of 316 tracks unmatched (0.041).	117 of 149; 0.785; 0.041	-	-
+sector-linking/RESULT.md	53	method	holds	A plain grid links none of the sampled false pairs the solver rejects, but 0 of about 400 allows 0.7 percent missed.	0.7	-	-
+sector-linking/RESULT.md	59	method	holds	False lists moved to where bodies move link 15 and 33 of 44,308 pairs, the second nearly twice the table rate.	15; 33; 44,308; 3.4e-4; 7.4e-4	-	-
+sector-linking/RESULT.md	69	method	holds	Over 27 days radial speed is barely measured: with orbit limits lifted, half the fits run to 1.05 of escape speed.	1.05	-	-
+sector-linking/RESULT.md	78	limit	holds	The 38 control bodies fall on no sector 20 detector (pointing-model computation, not retained by a command).	38; 5 to 18 degrees	-	-
+shell1-stamps/README.md	16	method	holds	No CCD 3 shell 1 peak of the V4 pass is a point source (widths 3 times the 0.69 px bound or more); floor edge hides none there.	0.69; 0.487; 0.560	-	-
+short-arc/README.md	6	method	holds	Sector 19 short-arc asteroid search, confirmatory row 5: recovers 117 of 149 eligible body-core pairs (0.785), leaves 13 of 316 tracks unmatched (0.041).	117 of 149; 0.785; 0.041	-	-
 short-arc/README.md	96	method	holds	The flank test passes 26 of 113 known faint bodies and 3 of 339 displaced paths, so a failure says little.	26 of 113; 3 of 339	Three row 4 rest tracks away from seam rows have no JPL identity (line 94).	-
-sky-anchors/RESULT.md	16	instrument	holds	Gaia DR3 stars on sector 19 CCD 4, row 177: corrected radial residual median 0.0543, 95th percentile 0.1689 pixel.	0.0543 / 0.1689	-	-
+sky-anchors/RESULT.md	16	instrument	holds	Gaia DR3 stars, sector 19 camera 1 CCD 4, time bin 177: plate-corrected radial residual median 0.0543, 95th percentile 0.1689 pixel.	0.0543 / 0.1689	-	-
+sky-anchors/RESULT.md	145	body	holds	Twelve new 2026 ZTF images recover the CCD 4 target at its predicted place: score 3.977, rank first of 292 positions.	3.977; 292	-	-
+sky-transfer/RESULT.md	23	method	holds	Sector 20 cutout, planted -0.70 e/s change: lower rank of max Z flags 0/45 draws; upper rank of max(-Z) flags 38/39.	0/45; 38/39	-	-
 sky-transfer/RESULT.md	272	compute	holds	Seven single calls of the recount take 7.12 to 18.5 ms on CPython 3.14.7, a Linux x86-64 CPU.	18.5; 7.12	-	-
-solar-system-quantum-bounds.md	21	method	holds	Quantum speedup bounds: 204 of 270 cells are bounded, the largest at 1.68e-4, under the registered cost model only.	204; 270; 1.6786	-	-
-solar-system-quantum-bounds.md	23	method	holds	66 cells are unbounded: 30 photonic without a deterministic entangler, 36 QSVT below the survival floor.	66; 30; 36	-	-
+solar-system-quantum-bounds.md	21	method	holds	Under the stated cost model no cell beats classical: 204 of 270 cells are bounded, the largest speedup 1.68e-4.	204; 270; 1.6786	-	-
+solar-system-quantum-bounds.md	23	method	holds	66 speedup cells are unbounded: 30 photonic lack a deterministic entangler, 36 QSVT have coherent survival below the floor.	66; 30; 36	-	-
 solar-system-quantum-bounds.md	57	method	holds	The verdict rests on assumptions: noiseless hardware crosses unit speedup in 14 cells; further QRAM, shot and parallelism assumptions cross 2.	14; 2	-	-
-solar-system-quantum-bounds.md	65	body	refuted	With five radial sheets, rigid demodulation stays under 0.10 px only from 15.2 au (26.7 with one), refuting the 15 au hypothesis.	15.2; 26.7; 15	-	-
-solar-system-quantum-bounds.md	67	method	holds	DyadicTrackTree matches shift_sum on the 30 au bank with 9.20 times fewer additions, at 7.4 times the peak memory.	9.20; 7.4; 30	-	-
-solar-system-quantum-bounds.md	69	method	holds	A multi-segment partial-sum cost formula, never timed, returns 0.96 to 1.00 on the 15 au bank: no gain.	0.96; 1.00	-	-
+solar-system-quantum-bounds.md	64	method	refuted	Demodulation residual stays under 0.10 px only from 26.7 au rigid, or 15.2 au with five radial sheets, refuting the 15 au hypothesis.	15.2; 26.7; 15	-	-
+solar-system-quantum-bounds.md	67	compute	holds	DyadicTrackTree matches shift_sum on the 30 au bank with 9.20 times fewer additions, at 7.4 times the peak memory.	9.20; 7.4; 30	-	-
+solar-system-quantum-bounds.md	69	compute	holds	A multi-segment partial-sum cost formula, never timed, returns 0.96 to 1.00 on the 15 au bank: no gain.	0.96; 1.00	-	-
 solar-system-quantum-bounds.md	72	method	holds	6-parameter heliocentric fit recovers noiseless tracks with relative inverse-distance error at most 2.1e-8.	2.1	-	-
-solar-system-quantum-bounds.md	246	method	refuted	P-Q2 falsified: k* stays inside 1 to 8, but required shots fall below classical trials on five devices (shots/M 0.025 to 0.168).	6; 8; 5; 5; 2; 1; 0.025; 0.039; 0.049; 0.168	-	-
+solar-system-quantum-bounds.md	246	method	refuted	P-Q2 falsified: k* stays within 1 to 8, but shots fall below classical trials on five devices (shots/M 0.025 to 0.168).	0.025; 0.168	-	-
 solar-system-quantum-bounds.md	247	method	holds	P-Q3 holds: a QRAM-free search needs two-qubit error 3.81e-12 and depth 2.62e11; coherent memory needs 8.09e13 bits/s.	3.81; 2.62; 8.09	-	-
 solar-system-quantum-bounds.md	248	method	refuted	P-C1 falsified, all three clauses: at 15 au the demodulation residual supremum is 0.372 px against 0.10.	0.372; 0.385; 0.10; 1.340; 1.430	-	-
-solar-system-quantum-bounds.md	249	method	refuted	P-C2 falsified: the dyadic tree compresses 9.20 times at 30 au and 9.48 at 15 au, predicted 12 and 20.	9.20; 9.48; 12; 20	-	-
-solar-system-quantum-bounds.md	260	method	holds	The demodulation estimate is no strict bound: the worst sampled ratio to it is 1.0048 at 5 au and 1.0002 at 9 au.	0.9978; 1.0048	-	-
-solar-system-quantum-bounds.md	296	method	undecided	Dyadic tree wall-clock ordering is not settled; the memory ratio 7.4 is stable.	3.4; 6.1; 4.5; 6.9; 1.82; 0.85	-	-
-stamp-width/RESULT.md	30	method	refuted	The trial track costs no width: the recovered over injected median ratio is 0.997, short of the 1.0 to 1.3 band.	0.997	-	-
-strap-distance-results.md	12	method	refuted	The ED138 strap-distance rule fails on blind windows: sector 12 lies 5.24 and 2.01 columns from a listed strap column, sector 66 23.63.	5.24; 2.01; 23.63	-	-
+solar-system-quantum-bounds.md	249	compute	refuted	P-C2 falsified: the dyadic tree compresses 9.20 times at 30 au and 9.48 at 15 au, predicted 12 and 20.	9.20; 9.48; 12; 20	-	-
+solar-system-quantum-bounds.md	260	method	holds	The demodulation estimate is no strict bound: the worst sampled ratio to it is 1.0048 at 5 au and 1.0002 at 9 au.	1.0048; 1.0002	-	-
+solar-system-quantum-bounds.md	296	compute	undecided	Dyadic tree against shift_sum: wall-clock ordering depends on host load and is unsettled; the memory ratio 7.4 is stable.	3.4 to 6.1; 4.5 to 6.9; 7.4	-	-
+stamp-width/RESULT.md	30	method	refuted	Sector 19 camera 3 CCD 2: the trial track costs no width; recovered over injected median ratio 0.997, short of 1.0 to 1.3.	0.997	-	-
+stamp-width/RESULT.md	50	method	holds	Sector 19 camera 3 CCD 2: stamp width separates bright injections from nulls but fails at threshold; wider-null probability 0.67 at snr 6-7.	0.67	-	-
+strap-distance-results.md	12	method	refuted	ED138 strap-distance rule fails: sector 66 bias lies 23.63 columns from a strap, and unbiased sector 104 lies 0.08 from one.	23.63; 0.08	-	-
 strap-or-scatter-results.md	20	method	refuted	Below another strap group the offset median is +2.50 and the scan reads mixed, so SS-6 fails.	+2.50	The cause of the excess in field 2 is open (line 124).	-
+strap-or-scatter-results.md	36	instrument	holds	Sector 59: straps give a signed column profile (-55 beside, +323 on), and offset scatter after the gap is 3 to 85 times formal error.	-55; +323; 3 to 85	-	-
 support-refit.md	64	method	refuted	ED138 refit: sector 12 fails its reversal, so its large forward score supports no inference.	16.0700; 9.6976	-	-
 support-refit.md	65	method	holds	ED138 refit: sectors 39 and 66 pass the cut, partial forward/reversed 4.4196/-0.8462 and 5.2941/1.3647.	4.4196 / -0.8462; 5.2941 / 1.3647	-	-
-support-refit.md	77	method	refuted	ED138 refit: sector 93 contradicts the forecast; both forward contrasts fail after symmetric controls.	-0.5801; 1.6077; 1.3115; -1.3100	-	-
+support-refit.md	77	method	refuted	ED138 refit: sector 93 contradicts the forecast, both forward contrasts failing after symmetric controls; the five-sector gate fails.	-0.5801; 1.6077; 1.3115; -1.3100	-	-
 support-refit.md	81	body	superseded	ED138 refit gave neither a detection nor an exclusion of TNO-2; the later blind stack ranks it first in sector 19.	-	-	blind-s19-results.md
 support-refit.md	91	method	holds	Conditional injection on sector 93 recovers the template coefficient within 0.4 percent of 1, with the star fit held fixed.	1.000006; 1.000008; 0.996352; 0.997000; 0.000496	-	-
-surface-link/RESULT.md	15	method	refuted	SL-3 fails: at equal chance the surface linker gains 0.0575 +- 0.0224 of faint planted pairs, above the predicted under 0.05.	+0.0575 +- 0.0224	A better bar proposed by review is untested (line 66).	-
-survey-response/RESULT.md	34	body	undecided	Survey-response single-night peak 6.899: exploratory rank 5/289 misses the 0.01 criterion and needs fresh validation.	6.899; 5/289	-	-
-survey-response/RESULT.md	55	limit	refuted	Completions of missing controls give a rank between 13/289 and 289/289; the most favorable misses the 1% cut.	13/289 (4.50%); 289/289	-	-
+surface-link/RESULT.md	15	method	refuted	Sector 19-to-45 linker SL-3 fails: at equal chance the surface linker gains 0.0575 +- 0.0224 of faint planted pairs, predicted under 0.05.	+0.0575 +- 0.0224	A better bar proposed by review is untested (line 66).	-
+surface-link/RESULT.md	51	method	holds	A joint linking bar gains 0.061 of faint planted pairs, gives up 0.024 of bright ones, and lets in no more chance pairs on another set.	0.061; 0.024	-	-
+survey-response/RESULT.md	34	body	undecided	Survey response: exploratory single-night ZTF peak 6.899 ranks 5/289, misses the 0.01 criterion and needs fresh validation.	6.899; 5/289	-	-
+survey-response/RESULT.md	55	limit	holds	Every completion of missing controls ranks the single-night peak between 13/289 and 289/289; even the best misses the 1% cut.	13/289 (4.50%); 289/289	-	-
 survey-response/RESULT.md	125	limit	undecided	The registered archive rank is unresolved; its best possible resolution is 1/51.	1/51; 6/221; 50	-	-
+survey-response/median-covariance/README.md	3	method	holds	The 200-second covariance score recovers more planted sources than before in the opened nine-sector comparison.	200	-	-
 survey-response/median-covariance/README.md	9	method	refuted	Covariance score, short arc: no recovery gain over both controls at the frozen cutoff in this sector (6 of 12 against 7).	6 of 12; 7 of 12; 10.4	The full-arc prediction is untested (line 10).	-
-survey-response/trajectory-support/RESULT.md	3	method	holds	On the second grid, 242 and 244 of 256 scheduled paths meet the position and velocity limits for the two assignments.	242; 244; 256	-	-
-survey-response/trajectory-support/RESULT.md	18	method	holds	Trajectory support: the fit guard rejects seven valid corrections and accepts five that spoil a passing seed; schedules share pixels.	7; 5	-	-
-survey-response/trajectory-support/RESULT.md	112	limit	holds	The independent whole-detector empty searches count is zero, so the limit below 1 percent needs 299 fields.	0; 1%; 299	-	-
-survey-transfer/RESULT.md	75	instrument	refuted	Survey-transfer: a global color offset fails the transfer check; SDSS flips direction with the training set and ZTF favors zero.	-	-	-
-survey-transfer/RESULT.md	91	method	undecided	Neither interpolation surface measures a subpixel color displacement reliably; the SDSS direction change belongs to mixed interpolation only.	-6.80; -10.17; -11.33	Native image pixels are not refit (line 92).	-
+survey-response/trajectory-support/RESULT.md	3	limit	holds	Sector 19 planted bright sources, second grid: 242 and 244 of 256 scheduled paths meet position and velocity limits for the two assignments.	242; 244; 256	-	-
+survey-response/trajectory-support/RESULT.md	18	method	holds	Trajectory support: the fit guard rejects seven valid corrections and accepts five that spoil a passing seed; schedules share pixels.	seven; five	-	-
+survey-response/trajectory-support/RESULT.md	112	limit	holds	Independent empty whole-detector searches number zero; a 95% upper limit below 1% would need at least 299 zero-alarm fields.	zero; 1%; 299	-	-
+survey-transfer/RESULT.md	34	body	holds	Exploratory: SDSS frames show flux at the CCD 4 target's predicted place, r 5.357 and g 3.996, above every displaced control.	5.357; 3.996	-	-
+survey-transfer/RESULT.md	75	instrument	refuted	A global green color offset fails the transfer check: SDSS flips direction when PS1 enters training, and ZTF favors zero.	-	-	-
+survey-transfer/RESULT.md	88	method	undecided	Neither interpolation surface measures a subpixel color displacement reliably; the SDSS direction change belongs to mixed interpolation only.	-6.80; -10.17; -11.33	Native image pixels are not refit (line 92).	-
 tno2-forced-recovery.md	24	method	holds	F4 holds: sector 86 places 2010 WD81 beyond the science column, so no science-square fetch.	2102; 2126; 2092	-	-
 tno2-forced-recovery.md	38	method	refuted	TNO-2 (2010 WD81) F1 fails: complete-support bins are 0, 19 and 12 in sectors 19, 59 and 73, against at least 50.	0; 19; 12	-	-
 tno2-forced-recovery.md	39	method	refuted	TNO-2 F2 fails: no complete forward score; partial-support forward scores 1.42, 1.16 and 2.42 lie below 3.	1.42; 1.16; 2.42	-	-
 tno2-forced-recovery.md	40	method	holds	TNO-2 F3 holds on partial support only: reversed scores stay below 3 in absolute value.	0.62; -0.28; -1.05	-	-
 tno2-forced-recovery.md	43	body	superseded	The first forced recovery gave neither detection nor exclusion of 2010 WD81; the later blind stack ranks it first in sector 19.	-	-	blind-s19-results.md
-tno2-forced-recovery.md	69	method	refuted	G1 as registered fails for sector 39 by 8 bins; post hoc the pixel mask accounts for all 8.	8; 16 of 16; 118; -0.74	-	-
+tno2-forced-recovery.md	68	method	refuted	G1 as registered fails for ED138 sector 39 by 8 bins; post hoc the pixel mask accounts for all 8.	8; 16 of 16	-	-
 tno2-forced-recovery.md	79	limit	undecided	Complete-support projection loses objects beyond roughly 55 au (inference).	55	-	-
 tno2-forced-recovery.md	98	method	holds	TNO-2 expected scores are 1.67, 0.80 and 1.12 in sectors 19, 59 and 73; measured partial forward scores 1.42, 1.16, 2.42.	1.67; 0.80; 1.12; 1.42; 1.16; 2.42	-	-
 tno2-forced-recovery.md	119	method	refuted	D1 and D2 fail on known-good controls, so D2 carries no information on sectors 93 and 104.	-	-	-
-tno2-forced-recovery.md	128	method	undecided	Published TNO-2 S/N exceeds this estimator expected score 6.2, 13 and 8.5 times in sectors 19, 59 and 73.	6.2; 13; 8.5; 3.5; 7.5; 4.8; 1.15; 2.8	-	-
-tno2-forced-recovery.md	131	method	undecided	Estimator recovers 1.74 to 1.80 times the V-derived amplitude; the normalization factor near 1.75 is unexplained.	1.74; 1.80; 0.81; 0.88; 1.02	Median ePSF kernel sum against 15,000 x 10^(-0.4(T_min-10)) per field not computed (lines 131-133).	-
-track-scale/RESULT.md	3	method	holds	The three predictions of PREDICTION.md hold on the eight fresh cores; the scale changes the injected margin by 1.008.	-0.927; -0.990; 1.031	-	-
+tno2-forced-recovery.md	128	method	holds	Published TNO-2 S/N exceeds this estimator's expected score 6.2, 13 and 8.5 times in sectors 19, 59 and 73.	6.2; 13; 8.5	Cause of the sensitivity gap is untested; hypothesis is star-subtraction residual structure (lines 128-129).	-
+tno2-forced-recovery.md	131	method	holds	On ED138 the estimator recovers 1.74 to 1.80 times the V-derived amplitude; the normalization factor near 1.75 is unexplained.	1.74; 1.80	Median ePSF kernel sum against 15,000 x 10^(-0.4(T_min-10)) per field not computed (lines 131-133).	-
+track-scale/RESULT.md	6	method	holds	Noise spread falls with trial-track length on eight fresh cores; all three predictions hold, shell thresholds within 1.031.	-0.927; -0.990; 1.031	-	-
+track-scale/RESULT.md	22	method	holds	Rescaling noise by trial-track length changes the injected median margin by 1.008, below the 1.01 set for a gain.	1.008; 1.01	-	-
 ztf-linked-pair/RESULT-narrow.md	3	method	superseded	The narrow first run of the ZTF linked pair is superseded by RESULT.md; its orbit limit kept chi-square under 4.	4	-	ztf-linked-pair/RESULT.md
 ztf-linked-pair/RESULT-narrow.md	16	method	superseded	L-2 fails at r 22.2: 63 of 64 bodies pass, against 22 to 58 predicted; the stack reaches deeper.	63	-	ztf-linked-pair/RESULT.md
 ztf-linked-pair/RESULT-narrow.md	17	body	superseded	The target does not pass the narrow bar: S 5.43, as high as 0.18 of the null.	5.43; 0.18	-	ztf-linked-pair/RESULT.md
-ztf-linked-pair/RESULT-narrow.md	22	body	superseded	At r 22.6, 29 of 64 bodies pass the bar.	29 of 64	-	ztf-linked-pair/RESULT.md
-ztf-linked-pair/RESULT-narrow.md	26	body	superseded	Pair is refuted as a body like 2003 UP292 only on the searched orbits.	-	-	ztf-linked-pair/RESULT.md
+ztf-linked-pair/RESULT-narrow.md	22	limit	superseded	Narrow linked-pair run: 29 of 64 planted bodies of r 22.6 pass the bar.	29 of 64	-	ztf-linked-pair/RESULT.md
+ztf-linked-pair/RESULT-narrow.md	24	body	superseded	Narrow run: the linked pair is refuted as a body like 2003 UP292 on the searched orbits only.	-	-	ztf-linked-pair/RESULT.md
 ztf-linked-pair/RESULT-narrow.md	31	method	superseded	L-3 was no strong test: the earlier search peak of 6.374 sat under the bar, so the target could hardly pass.	6.374	-	ztf-linked-pair/RESULT.md
 ztf-linked-pair/RESULT.md	17	body	holds	The 2007 XV50 orbit passes on the orbits joining its peaks, with S 27.81 at 45.97 au against a largest null of 7.14.	27.81; 45.97; 7.14	-	-
-ztf-second-stage-results.md	12	method	holds	A fitted tail is not refuted at p = 0.01: 3 of 573 null cells exceed the exponential bar of 8.266.	3 of 573; 8.266; 8.184	-	-
-ztf-second-stage-results.md	14	method	refuted	The 24-cell bar check fails on both CCDs: the bars range over 12.7 and 11.4 percent of their median, against 10.	12.7; 11.4; 10	Only one place's cells were computed; the second place's cells were not (line 31).	-
-ztf-second-stage-results.md	235	body	undecided	The cause of the two null cells above the bar is not known.	-	A noise model for crowded nights and injections on the target sky (line 236); 2007 XV50 color is unmeasured.	-
+ztf-linked-pair/RESULT.md	21	body	holds	The linked pair is unlikely one steady body of r 21.8 or brighter: ZTF shows none, while 62 of 64 planted pass.	62 of 64	-	-
+ztf-second-stage-results.md	12	method	holds	Fitted tail not refuted at p = 0.01: 3 of 573 null cells exceed exponential bar 8.266, 7 exceed Gumbel bar 8.184, 5.7 expected.	3 of 573; 8.266; 8.184	Only one place's cells were computed; a second place was not (line 31).	-
+ztf-second-stage-results.md	14	method	refuted	The 24-cell bar check fails on CCDs 3 and 4: block bars range over 12.7 and 11.4 percent of median, against 10.	12.7; 11.4; 10	-	-
+ztf-second-stage-results.md	230	body	holds	ZTF second stage gains no candidate: lowering the TESS threshold to 6.0 admitted 119 places, 99 in reach.	6.0; 119; 99	-	-
+ztf-second-stage-results.md	235	method	undecided	The cause of the two null cells above the bar in the ZTF second stage is not known.	-	A noise model for nights with many images, and injections on the target sky (line 236).	-

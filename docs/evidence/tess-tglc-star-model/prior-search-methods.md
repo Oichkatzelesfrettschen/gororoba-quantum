@@ -152,12 +152,12 @@ sections 2.2, 4.3 and 8.1. A section outside those ranges may hold a stronger st
 
 ## Two recent theorems beside this search
 
-- **[P]** The Kakeya maximal conjecture in three dimensions: averages over unit tubes of radius delta map L^3 to L^3 of the sphere with norm at most C delta^(-epsilon) for every epsilon > 0
-  ([openai/math](https://github.com/openai/math), result 074, a manuscript read by its abstract).
-- **[I]** A shift-and-stack score is such an average over a cube of two sky axes and time. The theorem limits how strong a field of residual light can make tubes in many directions at once. It states no value of C, so it gives no threshold here; the reversed
-  search stays the measure of false tracks. It would change a read if a constant became known.
-- **[P]** 3SUM has a deterministic algorithm in O(n^1.9992) ([arXiv:2610.06783](https://arxiv.org/abs/2610.06783)). **[I]** Asking whether three sightings lie on one line is a problem of that kind. At the 250 peaks a CCD lists here the gain over n^2 is
-  under half a percent before constants, so the linker keeps its tree.
+- **[P]** The Kakeya maximal conjecture in three dimensions: for every epsilon > 0 the largest average of a function over tubes of radius delta in a direction, taken over all positions, is bounded from L^3 to L^3 of the sphere by C(epsilon) delta^(-epsilon)
+  ([openai/math](https://github.com/openai/math), result 074, a manuscript read by its abstract; not refereed).
+- **[I]** A shift-and-stack score is an average over a tube in two sky axes and time. The theorem bounds a mean over directions of a positive function on straight tubes. A search needs the largest value of signed noise on bent tracks. It gives no threshold
+  here, and a value for C would give none; the reversed search stays the measure of false tracks.
+- **[P]** 3SUM has a deterministic algorithm in O(n^1.9992) ([arXiv:2610.06783](https://arxiv.org/abs/2610.06783)). **[I]** To ask whether three sightings lie on one line is at least as hard as 3SUM, so a faster 3SUM does not carry over. The linker here
+  matches pairs of sectors within errors, which is another problem.
 
 ## Linking a one-sector arc
 

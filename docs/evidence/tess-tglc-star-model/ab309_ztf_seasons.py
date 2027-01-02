@@ -4,7 +4,8 @@
   ab309_ztf_seasons.py fetch WORK           difference-image cutouts and PSF files of plan.tsv
   ab309_ztf_seasons.py score WORK [--open]  control boxes and, with --open, the home box of each season
   ab309_ztf_seasons.py orbit WORK           the orbit through each season's place, and without the last two
-  ab309_ztf_seasons.py halves WORK          each season's place from its even and its odd images
+  ab309_ztf_seasons.py halves WORK          each season's place from its even and odd images and from its quarters
+  ab309_ztf_seasons.py apart WORK           each season without a night, by filter, and with its nights moved apart
   ab309_ztf_seasons.py report [--check]     the text of the retained tables
 
 The orbit is the one through the 21 published places, the 21 Subaru places and two places of the ZTF orbit, all dated
@@ -55,6 +56,8 @@ EXTENT, FINE = 48, 1.0
 REACH = 2.0  # arcsec, the least half side of a box; three errors of the orbit where they are more
 CLIP = 8.0  # errors of one pixel
 SEEING = 2.1  # arcsec
+# docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json, values[13]
+APART_SEED, MIXES = 18416, 200
 LAST_TWO = ("2024-25", "2025-26")
 Row = dict[str, str]
 
@@ -320,7 +323,8 @@ def season_sets(work: Path) -> dict[str, tuple[Any, ...]]:
         if float(h["S"]) <= max(float(r["S"]) for r in controls if r["season"] == h["season"]):
             continue
         some = [r for r in plan if r["season"] == h["season"]]
-        weight = np.array([10 ** (0.8 * (float(r["maglimit"]) - BRIGHT[r["filtercode"]])) for r in some])
+        maps = parallel.ordered_map(frame_map, [(work / "frames", r) for r in some], min_items=2)
+        weight = np.array([0.0 if m is None else m[1][EXTENT, EXTENT] for m in maps])
         at = np.array([float(np.average([float(r["mjd_mid"]) for r in some], weights=weight))])
         place = hsc.places(work, first[None], at, PALOMAR, True)[0]
         # a star of 2.1 arcsec is placed to its width over 2.35 S; a tenth stands for the plates
@@ -376,6 +380,65 @@ def halves_stage(work: Path) -> None:
             line[f"{way}_gap_in_errors"] = f"{(float(line[f'even_{way}']) - float(line[f'odd_{way}'])) / error:+.2f}"
         lines.append(line)
     warps.write_rows(OUT / "halves.tsv", lines)
+    parts = [(work / "frames", n, some) for n, some in zip(names, rows, strict=True)]
+    warps.write_rows(OUT / "quarters.tsv", parallel.ordered_map(quarters, parts, min_items=2))
+
+
+def quarters(task: tuple[Path, str, list[Row]]) -> Row:
+    """A season's place from each quarter of its weight in order of time, and their scatter over the stated errors."""
+    store, season, rows = task
+    read = [(float(r["mjd_mid"]), m) for r in rows if (m := frame_map((store, r))) is not None]
+    read.sort(key=lambda r: r[0])
+    share = np.cumsum([m[1][EXTENT, EXTENT] for _, m in read])
+    part = np.minimum((4 * share / share[-1] - 1e-9).astype(int), 3)
+    line, got = {"season": season}, []
+    for q in range(4):
+        top, weight = sums([m for (_, m), p in zip(read, part, strict=True) if p == q])
+        score = np.divide(top, np.sqrt(weight), out=np.full(top.shape, np.nan), where=weight > 0.3 * weight.max())
+        near = score[EXTENT - 3 : EXTENT + 4, EXTENT - 3 : EXTENT + 4]
+        j, i = (int(k) + EXTENT - 3 for k in np.unravel_index(np.nanargmax(near), near.shape))
+        east, north = summit(score, j, i)
+        got.append((east, north, SEEING / 2.3548 / score[j, i]))
+        line |= {f"S_{q + 1}": f"{score[j, i]:.2f}", f"east_{q + 1}": f"{east:.2f}", f"north_{q + 1}": f"{north:.2f}"}
+    places = np.array(got)
+    pull = 1 / places[:, 2:] ** 2
+    off = places[:, :2] - (pull * places[:, :2]).sum(0) / pull.sum()
+    east_sum, north_sum = (pull * off**2).sum(0)
+    return line | {"chi2_east": f"{east_sum:.1f}", "chi2_north": f"{north_sum:.1f}"}
+
+
+def home_score(top: np.ndarray, weight: np.ndarray, half: tuple[int, int]) -> float:
+    near = (slice(EXTENT - half[1], EXTENT + half[1] + 1), slice(EXTENT - half[0], EXTENT + half[0] + 1))
+    return float(np.divide(top, np.sqrt(weight), out=np.zeros_like(top), where=weight > 0.5 * weight.max())[near].max())
+
+
+def apart(task: tuple[Path, Row, list[Row], int]) -> Row:
+    """One season without each of its nights, in each filter, and with each night moved by an offset of its own."""
+    store, s, rows, seed = task
+    half = (math.ceil(max(REACH, 3 * float(s["error_east"]))), math.ceil(max(REACH, 3 * float(s["error_north"]))))
+    read = [(r, m) for r in rows if (m := frame_map((store, r))) is not None]
+    nights = sorted({int(float(r["mjd_mid"])) for r, _ in read})
+    by_night = [sums([m for r, m in read if int(float(r["mjd_mid"])) == n]) for n in nights]
+    top, weight = (sum(m[k] for m in by_night) for k in (0, 1))
+    without = [home_score(top - a, weight - w, half) for a, w in by_night]
+    rng = np.random.default_rng([APART_SEED, seed])
+    mixed = []
+    for _ in range(MIXES):
+        # an offset of 8 to 40 arcsec on each axis leaves the body outside the home box
+        move = rng.integers(8, 41, (len(nights), 2)) * rng.choice([-1, 1], (len(nights), 2))
+        rolled = [[np.roll(m, tuple(v), (0, 1)) for m in pair] for pair, v in zip(by_night, move, strict=True)]
+        mixed.append(home_score(sum(r[0] for r in rolled), sum(r[1] for r in rolled), half))
+    row = {"season": s["season"], "nights": str(len(nights)), "S_by_night": f"{home_score(top, weight, half):.2f}"}
+    row["least_without_one_night"] = f"{min(without):.2f}"
+    for name in ("zg", "zr"):
+        row[f"S_{name}"] = f"{home_score(*sums([m for r, m in read if r['filtercode'] == name]), half):.2f}"
+    return row | {"mixed": str(MIXES), "largest_mixed": f"{max(mixed):.2f}"}
+
+
+def apart_stage(work: Path) -> None:
+    plan, seasons = warps.read_rows(OUT / "plan.tsv"), warps.read_rows(OUT / "seasons.tsv")
+    tasks = [(work / "frames", s, [r for r in plan if r["season"] == s["season"]], k) for k, s in enumerate(seasons)]
+    warps.write_rows(OUT / "apart.tsv", parallel.ordered_map(apart, tasks, min_items=2))
 
 
 def report_text() -> str:
@@ -404,13 +467,27 @@ def report_text() -> str:
         ]
         size = math.hypot(*gaps) / math.sqrt(len(gaps))
         lines.append(f"even against odd images: {len(gaps)} gaps, root mean square {size:.2f} errors")
+    if (OUT / "quarters.tsv").exists():
+        parts = warps.read_rows(OUT / "quarters.tsv")
+        # a quarter below S 5 may hold a peak of the noise and not the body
+        clear = [r for r in parts if min(float(r[f"S_{q}"]) for q in range(1, 5)) >= 5]
+        for name, some in (("all seasons", parts), ("seasons with every quarter at S 5 or more", clear)):
+            total = sum(float(r[f"chi2_{way}"]) for r in some for way in ("east", "north"))
+            lines.append(
+                f"quarters of a season, {name}: chi-square {total:.1f} for {6 * len(some)}, "
+                f"errors short by {math.sqrt(total / (6 * len(some))):.2f}"
+            )
+    if (OUT / "apart.tsv").exists():
+        for r in warps.read_rows(OUT / "apart.tsv"):
+            line = "apart, {season}: {S_by_night} by {nights} nights, least without one {least_without_one_night}, "
+            lines.append((line + "g {S_zg}, r {S_zr}; largest of {mixed} mixed {largest_mixed}").format(**r))
     return "\n".join(lines) + ("" if home else "\nhome boxes withheld") + "\n"
 
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     sub = parser.add_subparsers(dest="stage", required=True)
-    for name in ("plan", "fetch", "score", "orbit", "halves"):
+    for name in ("plan", "fetch", "score", "orbit", "halves", "apart"):
         sub.add_parser(name).add_argument("work", type=Path)
     sub.choices["score"].add_argument("--open", action="store_true")
     sub.add_parser("report").add_argument("--check", action="store_true")
@@ -425,7 +502,9 @@ def main(argv: list[str]) -> int:
         (OUT / "report.txt").write_text(text)
         print(text, end="")
     else:
-        {"plan": plan_stage, "fetch": fetch_stage, "orbit": orbit_stage, "halves": halves_stage}[args.stage](args.work)
+        {"plan": plan_stage, "fetch": fetch_stage, "orbit": orbit_stage, "halves": halves_stage, "apart": apart_stage}[
+            args.stage
+        ](args.work)
     return 0
 
 

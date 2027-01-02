@@ -24,13 +24,16 @@ def rows() -> list[dict[str, str]]:
 
 
 def wrong(row: dict[str, str]) -> list[str]:
-    """What is wrong with a row: a field, a file, or a number that its record does not hold."""
+    """What is wrong with a row: a field, a file, or a number that does not stand within three lines of its line."""
     out = [k for k, allowed in (("kind", KINDS), ("status", STATUSES)) if row[k] not in allowed]
     out += [k for k in ("claim", "numbers", "open") if not row[k]]
     record = HOME / row["record"]
     if not record.is_file():
         return [*out, "record"]
-    text = record.read_text()
+    lines, at = record.read_text().split("\n"), int(row["line"])
+    if not 1 <= at <= len(lines):
+        return [*out, "line"]
+    text = "\n".join(lines[max(0, at - 4) : at + 3])
     out += [n for n in re.findall(r"\d[\d,]*\.?\d*", row["numbers"]) if n.rstrip(".,") not in text]
     if (row["status"] == "superseded") != (row["superseded_by"] != "-"):
         out.append("superseded_by")
@@ -47,6 +50,9 @@ def test_a_wrong_number_and_a_missing_record_are_found() -> None:
     row = rows()[0]
     require(wrong({**row, "numbers": "918273.645"}) == ["918273.645"])
     require(wrong({**row, "record": "absent.md"}) == ["record"])
+    require(wrong({**row, "line": "999999"}) == ["line"])
+    far = next(r for r in rows() if r["record"] == "ab309-ztf-seasons-results.md" and "39.46" in r["numbers"])
+    require(wrong({**far, "line": "1"}) != [])
     require(wrong({**row, "status": "superseded", "superseded_by": "-"}) == ["superseded_by"])
 
 
