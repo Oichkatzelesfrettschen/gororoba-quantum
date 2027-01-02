@@ -18,12 +18,12 @@ from scipy.signal import correlate, correlation_lags
 
 pytest.importorskip("specutils", reason="specutils is not installed; the analyzer's record layer needs it")
 
-import parallel  # noqa: E402
-from spectra import calibration, redshift  # noqa: E402
-from spectra.classify import UNDECIDED, classify, decide  # noqa: E402
-from spectra.continuum import continuum  # noqa: E402
-from spectra.lines import measure_lines  # noqa: E402
-from spectra.record import (  # noqa: E402
+import parallel
+from spectra import calibration, redshift
+from spectra.classify import UNDECIDED, classify, decide
+from spectra.continuum import continuum
+from spectra.lines import measure_lines
+from spectra.record import (
     C_KMS,
     LOG_STEP,
     Record,
@@ -34,7 +34,7 @@ from spectra.record import (  # noqa: E402
     read_sdss,
     relabel,
 )
-from spectra.redshift import Fit, Template, fit_template  # noqa: E402
+from spectra.redshift import Fit, Template, fit_template
 
 EVIDENCE = Path(__file__).resolve().parents[2] / "docs" / "evidence" / "spectra-layers"
 

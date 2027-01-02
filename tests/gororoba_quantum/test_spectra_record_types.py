@@ -15,8 +15,8 @@ from spectra import counts, reflectance
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "docs" / "evidence" / "spectra-record-types"))
 
-import energy_scatter  # noqa: E402
-import record_types  # noqa: E402
+import energy_scatter
+import record_types
 
 # docs/evidence/anu_qrng/draw-2026-12-28T183353Z.json, index 2.
 TEST_SEED = 9082

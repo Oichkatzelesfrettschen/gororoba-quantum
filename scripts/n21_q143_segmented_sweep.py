@@ -75,10 +75,10 @@ from scipy.stats import chi2, norm
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gororoba_quantum"))
 
-import n21_orbit_rca as rca  # noqa: E402
-import n21_q143_beat_model as beat  # noqa: E402
+import n21_orbit_rca as rca
+import n21_q143_beat_model as beat
 
-import parallel  # noqa: E402
+import parallel
 
 SCHEMA = "n21-q143-segmented-sweep-v1"
 RETAINED = "segmented-sweep.json"

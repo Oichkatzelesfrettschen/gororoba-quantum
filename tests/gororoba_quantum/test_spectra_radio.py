@@ -15,8 +15,8 @@ from spectra.radio import CONVENTIONS, HI_REST, RadioLine, RadioSpectrum, freque
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "docs" / "evidence" / "spectra-radio"))
 
-import observed  # noqa: E402
-import planted  # noqa: E402
+import observed
+import planted
 
 # docs/evidence/anu_qrng/draw-2026-12-28T174219Z.json, index 2.
 TEST_SEED = 58277

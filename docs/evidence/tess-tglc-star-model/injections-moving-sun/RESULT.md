@@ -134,3 +134,35 @@ Flipped in x, in y or in both, and transposed, a group keeps its members and its
 - **Edge:** an upright member whose middle lies outside the image is left out, a turned one is not, and a place with more scored members than the peak stays in the null. This touches 83 of the 1,998 tracks of chip 3 and raises their p; none of them passes.
 
 The control, the peaks and the bodies come from `e9a59072c`, which stacks the tracks of a group from shared partial sums; the null tracks were read again at `16ae29501` to record each orientation, with equal ranks.
+
+## The rank on sixteen further images of each chip
+
+**At the cut of 0.0082 the rank passes 0.72 percent of 16,000 null tracks on chip 4 and 0.81 percent of 15,988 on chip 3, so by the rule set beforehand it serves detections.** With the image as the unit the rule's one-sided 97.5 percent upper limits are 1.02 and 1.12 percent. One image of chip 4 passes 2.5 percent, and there a limit that makes some allowance for such a skew is 1.21. Sixteen images are too few for either limit to miss only the nominal 2.5 percent of the time ([below](#the-rank-on-sixteen-further-images-of-each-chip)). The rate to quote is the mean with the larger limit, and on chip 4 a true rate of 1.2 percent or somewhat more is not excluded
+([predictions](PREDICTIONS-more-images.md), [script](more_images.py), [record](best-member/more-images.json)).
+
+| Percent of null tracks that pass, mean and limits over 16 images | Chip 4 | Chip 3 |
+|---|---|---|
+| Eight orientations at 0.0082, all tracks | 0.72 (0.41 to 1.02) | 0.81 (0.51 to 1.12) |
+| The same, tracks over the median extent | 0.47 (0.21 to 0.74) | 0.73 (0.36 to 1.11) |
+| First rank at 0.01, all tracks | 0.98 (0.68 to 1.27) | 1.18 (0.83 to 1.52) |
+| The same, tracks over the median extent | 0.73 (0.39 to 1.06) | 1.12 (0.72 to 1.53) |
+| Upper limits of the eight orientations for skewed shares, all and wide tracks | 1.21, 0.82 | 1.12, 1.20 |
+| Single images, eight orientations | 0.1 to 2.5 | 0.0 to 1.5 |
+
+| Id | Found | Holds |
+|---|---|---|
+| F0, the fetch | both held fields return with their recorded sha256; four fields that TESScut had sent have the sha256 of their S3 versions ([checks](best-member/more-images-checks.json)) | yes |
+| F1, the reading | before the run the score, both ranks and the count of places of all 4,000 recorded null tracks returned exactly, and with the last form of the reader every field does ([checks](best-member/more-images-checks.json)) | yes |
+| F2, F3, F4 | lower limits, means and wide groups as in the table | yes, on both chips |
+| F5, first rank | reported without a limit | |
+| F6, chip 4 | the first rank passes 0.98 percent, so the 1 of 1,000 on the held image was the image | yes |
+
+- **Extension:** over the first eight images chip 4 passed 0.75 percent and chip 3 0.88. Both lie in the band of 0.75 to 1.25, so the next eight were read for both chips, once, and the verdict comes from all sixteen. The limits make no allowance for this second look.
+- **Skewed shares:** the limits of the rule are those of a t distribution, which the sixteen shares of chip 4 do not follow (skewness 1.9, or 2.1 with the correction for a small sample). The limits for skewed shares come from a studentized bootstrap with 100,000 resamples of the images. They were added after the first review and decide nothing: the rule asks for the means and the lower limits. In samples of sixteen with a known mean, drawn from the shares of chip 4 or from a gamma or lognormal distribution of their mean and spread, the bootstrap limit lies under that mean in 3 to 7 percent of cases and the t limit in 7 to 11, where 2.5 is nominal; with the spread of chip 3 it is 0.4 to 5 and 2 to 8 (`more_images.py coverage best-member/more-images.json`).
+- **Images differ:** one image of chip 4 passes 2.5 percent and one 0.1. The rate holds for a track on an image drawn from the chip, not for every image. The shares have a standard deviation of 0.57 points on both chips, 79 percent of the mean on chip 4 and 71 on chip 3. In simulated noise the share of places over a fixed threshold varies by 75 and 54 percent of itself, so the rank does not make images more alike.
+- **Columns of the held field:** the held fields lie at the left edge of chip 4 and the right edge of chip 3. The three further fields of chip 4 whose columns overlap those of the held one pass 1.43 percent on average and the other thirteen 0.55; on chip 3 two overlap, 35 columns short of the edge, and pass 1.35, and the other fourteen 0.74. With so few fields this is a lead and no measurement, and the rate at the place of the held fields can be larger than the mean.
+- **Extent:** the longer side of the box around a group, in pixels. The prediction does not define it, and [best_member_eight_score.py](best_member_eight_score.py) takes the area of that box. By area the wide tracks pass 0.49 percent (0.21 to 0.77) on chip 4 and 0.81 (0.40 to 1.23) on chip 3, so F4 holds either way. These figures come from the full rows of the run, which are not kept; the record keeps the longer side alone.
+- **First rank:** its mean on chip 3 is over 1 percent, and 1 percent lies between its limits on both chips, the upper ones being 1.27 and 1.52. The choice of the eight orientations now rests on the simulation and on a lower mean on both chips of the same tracks.
+- **Scope:** camera 1 of sector 73, three-hour bins, groups of the held family, one peak at a time, with members picked by the true path. The sixteen fields of a chip share its detector and its scattered light, so they are not sixteen independent observations. Other sectors, cameras and bin lengths are not covered.
+
+Replay: `python more_images.py score best-member/more-images.json` gives the table and the shares of single images. The null tracks came from `c9c0e27e3` on one NVIDIA RTX 4070 Ti.

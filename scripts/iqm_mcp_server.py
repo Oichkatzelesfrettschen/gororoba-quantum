@@ -31,12 +31,12 @@ from uuid import UUID
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import anyio  # noqa: E402
-from iqm_platform import API, Client, PlatformError, read_tokens, tokens_path  # noqa: E402
-from mcp.server.mcpserver import MCPServer  # noqa: E402
-from mcp.server.mcpserver.exceptions import ToolError  # noqa: E402
-from mcp.types import ToolAnnotations  # noqa: E402
-from pydantic import Field  # noqa: E402
+import anyio
+from iqm_platform import API, Client, PlatformError, read_tokens, tokens_path
+from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
+from mcp.types import ToolAnnotations
+from pydantic import Field
 
 READ = ToolAnnotations(read_only_hint=True, open_world_hint=True)
 MUTATE = ToolAnnotations(read_only_hint=False, destructive_hint=True, idempotent_hint=True, open_world_hint=True)

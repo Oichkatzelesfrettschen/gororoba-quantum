@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
-import gram_clifford as gram  # noqa: E402
+import gram_clifford as gram
 
 
 def test_channels():

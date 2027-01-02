@@ -28,7 +28,7 @@ OUT = ROOT / "docs/evidence/pathion-kernel-map/packages.json"
 OPERANDS = ((1, 17, 1), (1, 26, 1), (2, 27, 1), (1, 10, 1), (1, 18, 1), (1, 24, 1), (17, 10, -1), (17, 2, -1))
 
 
-def basis_product(package: str):  # noqa: ANN201
+def basis_product(package: str):
     if package == "hypercomplex":
         import hypercomplex
 

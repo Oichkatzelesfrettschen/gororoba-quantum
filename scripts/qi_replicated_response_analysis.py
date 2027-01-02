@@ -153,7 +153,7 @@ def binding_report(series: dict[str, Any]) -> dict[str, Any]:
     manifest = series["manifests"][name]
     rule.verify_job_order(name, manifest, series["job_order"][name])
     rule.verify_distinct_ids([job for _, job in series["job_order"][name]], [series["batch_jobs"][name]])
-    row = rule._replicate(index, manifest, series["shots"], series["proposal"])  # noqa: SLF001
+    row = rule._replicate(index, manifest, series["shots"], series["proposal"])
     read1 = row["readout_read1"]
     error = float(read1.max() if row["readout"] == rule.READOUT_ZERO else (1 - read1).max())
     return {

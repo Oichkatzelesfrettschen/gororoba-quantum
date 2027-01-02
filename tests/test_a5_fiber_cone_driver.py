@@ -7,8 +7,8 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "docs" / "evidence" / "a5-kernel-attachments"))
 
-import fiber_certificates as cert  # noqa: E402
-import fiber_cone_driver as drv  # noqa: E402
+import fiber_certificates as cert
+import fiber_cone_driver as drv
 
 P = 32009
 
