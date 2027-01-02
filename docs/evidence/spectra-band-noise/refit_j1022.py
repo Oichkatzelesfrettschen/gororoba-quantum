@@ -44,7 +44,7 @@ def measure(release: Path) -> dict[str, Any]:
     out: dict[str, Any] = {"modes": len(band.frequencies), "law_of_the_release": law, "planted": []}
     for period, size in PLANTED:
         wave = timing.quadratures(data.days, 1 / period)
-        rows = []
+        rows = []  # Eight phases take 0.07 s on one core, less than a pool needs to start.
         for phase in np.arange(PHASES) * 2 * np.pi / PHASES:
             residual = data.residual + size * wave @ [np.cos(phase), np.sin(phase)]
             fitted = band.fit(band.read(residual[:, None]).waves[:, 0])

@@ -193,7 +193,7 @@ def main() -> None:
     parser.add_argument("epta", type=Path, nargs="?")
     parser.add_argument("--version", choices=("DR2full", "DR2new"))
     parser.add_argument("--out", type=Path)
-    parser.add_argument("--card", action="store_true", help="the matrix products on the graphics card")
+    parser.add_argument("--card", action="store_true", help="the matrix products on the one card, pulsar by pulsar")
     parser.add_argument("--lock", type=Path, help="lock file of a shared card, held for one pulsar at a time")
     parser.add_argument("--pilot", action="store_true", help="the one pulsar outside the test, printed alone")
     parser.add_argument("--score", type=Path, nargs="+")
