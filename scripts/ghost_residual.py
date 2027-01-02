@@ -50,9 +50,9 @@ import parallel  # noqa: E402
 import snapshot_laws  # noqa: E402
 
 SCHEMA = "ghost-residual-v1"
-# docs/evidence/anu_qrng/draw-2026-12-31T021035Z.json, indices 505 and 506.
-SPLIT_SEED = 50573
-NULL_SEED = 28341
+# docs/evidence/anu_qrng/draw-2026-12-31T021035Z.json, indices 900 and 901.
+SPLIT_SEED = 11409
+NULL_SEED = 62825
 NULL_DRAWS = 2000
 RUNS = (
     "results/live/2026-10-11T152922.787095Z",

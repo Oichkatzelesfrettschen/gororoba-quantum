@@ -2518,16 +2518,16 @@
   {
    "path": "scripts/ghost_residual.py",
    "name": "SPLIT_SEED",
-   "value": 50573,
+   "value": 11409,
    "record": "docs/evidence/anu_qrng/draw-2026-12-31T021035Z.json",
-   "index": 505
+   "index": 900
   },
   {
    "path": "scripts/ghost_residual.py",
    "name": "NULL_SEED",
-   "value": 28341,
+   "value": 62825,
    "record": "docs/evidence/anu_qrng/draw-2026-12-31T021035Z.json",
-   "index": 506
+   "index": 901
   },
   {
    "path": "tests/test_spectra_timing.py",
