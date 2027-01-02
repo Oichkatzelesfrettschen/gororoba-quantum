@@ -1525,6 +1525,8 @@ class CaseVerdict:
             return str(error)
         finally:
             qi.records, qi.ledger = retained_records, retained_ledger
+            # Facts of a case's records never outlive the case.
+            qi.retained, context.facts = None, {}
         return None
 
 

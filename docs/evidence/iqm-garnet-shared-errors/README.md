@@ -35,10 +35,13 @@ Circuits whose noiseless outcome is one bit string. G2 per degree of freedom is 
 | QB8, three couplers | 0.0064 ± 0.0008 | 92 | 17.0 | 15.9 |
 | QB8, without gates | 0.0007 ± 0.0002 | 15 | 4.2 | 1.6 |
 
-- **A center in level 2 is not the whole cause.** It makes the center and one leaf wrong together, and gives two leaves no common error. Two leaves of both stars have one.
+- **A center that stays in level 2 is not excluded.** The prediction held that it gives two leaves no common error. That is true of one gate. Through a train it is a hidden state that every leaf meets, and it gives the leaves a common error.
+- Read after the verdicts (`after_the_verdicts`): on QB16 21 of the 23 shots with all four wrong have the center prepared in 0, where level 2 mostly reads as a wrong 1. With the center in 1 they are 2 against 2.1. The covariance of the leaves is alike for both, 0.0036 ± 0.0006 and 0.0030 ± 0.0010.
+- With the center in 0 and read right, 0.0023 ± 0.0003 of it stays. If level 2 read as 1 in 0.75 of the shots, as on QB8, about 0.0011 would. The reading of level 2 on QB16 is not measured, so this does not decide.
+- **The cause stays inside a star.** In the same shots the leaves of different stars have a covariance of −0.00003 ± 0.00017 in the trains over three couplers. A disturbance of the whole chip would show there.
 - All three pairs of leaves of QB16 show it (0.0020 to 0.0049), so no single leaf carries it.
-- On QB8 the trains without gates show a small one too, 3.5 errors, which the circuits of 2026-12-25 and 2026-12-27 did not. QB8 carried no prediction here. Those trains hold waits of up to 16 gates, and the earlier ones held none.
-- What the leaves share is open: the gates, the pulses that bring them back to 0, or a disturbance of the whole star while the train runs.
+- On QB8 the trains without gates show a small one too, 3.5 errors, and QB8 carried no prediction here. It sits in the `idle` trains with their many pulses (0.0017 ± 0.0005 and 0.0021 ± 0.0006), not in the `rest` trains that wait as long with few pulses, nor in `zero`. So on QB8 pulses without CZ gates are enough for a part.
+- What the leaves share is open: a center in level 2, the pulses, or a disturbance of the star while the train runs.
 
 ## A share lost whatever the gates
 

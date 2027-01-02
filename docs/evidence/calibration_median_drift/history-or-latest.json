@@ -79,6 +79,76 @@
    }
   }
  },
+ "after_the_verdicts": {
+  "t1": {
+   "change_by_days_between": {
+    "under 1 day": [
+     937,
+     0.2051
+    ],
+    "1 to 7 days": [
+     4094,
+     0.2126
+    ],
+    "7 to 45 days": [
+     12453,
+     0.2081
+    ],
+    "over 45 days": [
+     10752,
+     0.2216
+    ]
+   },
+   "error_by_window": {
+    "last 1": 0.2071,
+    "last 4": 0.1652,
+    "last 8": 0.1618,
+    "all": 0.1642
+   },
+   "control, a walk from the first values": {
+    "snapshots": 17,
+    "history_better": 0,
+    "predictions": 2376,
+    "latest": 0.1985,
+    "history": 0.5467,
+    "ratio": 2.753
+   }
+  },
+  "t2": {
+   "change_by_days_between": {
+    "under 1 day": [
+     980,
+     0.1678
+    ],
+    "1 to 7 days": [
+     4250,
+     0.1615
+    ],
+    "7 to 45 days": [
+     12806,
+     0.1932
+    ],
+    "over 45 days": [
+     11147,
+     0.2145
+    ]
+   },
+   "error_by_window": {
+    "last 1": 0.184,
+    "last 4": 0.1528,
+    "last 8": 0.144,
+    "all": 0.1497
+   },
+   "control, a walk from the first values": {
+    "snapshots": 17,
+    "history_better": 0,
+    "predictions": 2427,
+    "latest": 0.1693,
+    "history": 0.5401,
+    "ratio": 3.191
+   }
+  }
+ },
  "verdicts": {
   "H1": true,
   "H2": true,

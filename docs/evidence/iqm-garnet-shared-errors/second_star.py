@@ -56,10 +56,34 @@ def verdicts(groups: dict[str, Any]) -> dict[str, bool]:
     }
 
 
+def spread(values: list[float]) -> list[float]:
+    return [round(float(np.mean(values)), 5), round(float(np.std(values, ddof=1)) / math.sqrt(len(values)), 5)]
+
+
+def after(cells: dict[tuple[int, str, int], list[first.Array]], patches: list[list[str]]) -> dict[str, Any]:
+    """Found after the verdicts: the joint errors by train and prepared center, and between the two stars."""
+    stars: dict[str, Any] = {}
+    for (star, train, end), rows in sorted(cells.items()):
+        tables = [first.independent(w) for w in rows]
+        stars.setdefault(patches[star][first.CENTER], {})[f"{train}, center in {end}"] = {
+            "two_leaves": leaves_together(rows),
+            "two_leaves_center_read_right": leaves_together([w[w[:, first.CENTER] == 0] for w in rows]),
+            "all_four_wrong": int(sum(n[15] for n, _ in tables)),
+            "all_four_wrong_if_independent": round(float(sum(e[15] for _, e in tables)), 1),
+        }
+    between: dict[str, list[float]] = collections.defaultdict(list)
+    for (star, train, end), rows in sorted(cells.items()):
+        for mine, other in zip(rows, cells[1, train, end], strict=True) if star == 0 else ():
+            pairs = itertools.product(first.LEAVES, repeat=2)
+            between[train].append(float(np.mean([np.cov(mine[:, a], other[:, b])[0, 1] for a, b in pairs])))
+    return {"stars": stars, "leaves_of_different_stars": {t: spread(v) for t, v in sorted(between.items())}}
+
+
 def record() -> dict[str, Any]:
     run = iqm_records.read_run(RUN)
     stars = json.loads((RUN / "prediction.json").read_text(encoding="utf-8"))["stars"]
     tables: dict[tuple[int, str], list[first.Array]] = collections.defaultdict(list)
+    cells: dict[tuple[int, str, int], list[first.Array]] = collections.defaultdict(list)
     for row, measured in zip(run.row["circuits"], run.completed_measurements(), strict=True):
         pulses, couplers, _, end, where, _ = Path(row["file"]).stem.split("-")
         if where in ("first", "second"):  # one star at rest
@@ -68,7 +92,9 @@ def record() -> dict[str, Any]:
         for n in range(len(stars)):
             ideal = np.zeros(4, dtype=int)
             ideal[first.CENTER] = int(end[1])
-            tables[n, group_of(pulses, couplers)].append((shots[:, 4 * n : 4 * n + 4] != ideal).astype(int))
+            group, wrong = group_of(pulses, couplers), (shots[:, 4 * n : 4 * n + 4] != ideal).astype(int)
+            tables[n, group].append(wrong)
+            cells[n, pulses if group == "without gates" else group, int(end[1])].append(wrong)
     out: dict[str, Any] = {"schema": "iqm-garnet-second-star-v1", "run": RUN.name, "stars": {}}
     for n, patch in enumerate(stars):
         parts: dict[str, Any] = {}
@@ -80,6 +106,7 @@ def record() -> dict[str, Any]:
                     groups[group] = {**first.joint(changed, tuple(patch)), "two_leaves": leaves_together(changed)}
             parts[title] = {"groups": groups, "verdicts": verdicts(groups)}
         out["stars"][patch[first.CENTER]] = parts
+    out["after_the_verdicts"] = after(cells, stars)
     return out
 
 

@@ -9,6 +9,7 @@ Usage: "$PYTHON" docs/evidence/calibration_median_drift/history_or_latest.py [--
 from __future__ import annotations
 
 import argparse
+import itertools
 import json
 import sys
 from collections import defaultdict
@@ -25,6 +26,8 @@ import calibration_median_drift as drift  # noqa: E402
 
 RESULT = HERE / "history-or-latest.json"
 LEAST = 4  # earlier values before a snapshot is predicted
+SPANS = {"under 1 day": 1.0, "1 to 7 days": 7.0, "7 to 45 days": 45.0, "over 45 days": float("inf")}
+WINDOWS = (1, 4, 8)
 Series = dict[int, list[tuple[int, float]]]  # qubit -> (snapshot, log value), a repeated value counted once
 
 
@@ -45,6 +48,39 @@ def walk(series: Series) -> Series:
         values = np.array([v for _, v in rows])
         out[qubit] = [(n, float(v)) for (n, _), v in zip(rows, np.cumsum(values - values.mean()), strict=True)]
     return out
+
+
+def walk_from_the_start(series: Series) -> Series:
+    """The same sums about the mean of the first values alone, so that no later value enters."""
+    out: Series = {}
+    for qubit, rows in series.items():
+        values = np.array([v for _, v in rows])
+        sums = np.cumsum(values - values[:LEAST].mean())
+        out[qubit] = [(n, float(v)) for (n, _), v in zip(rows, sums, strict=True)]
+    return out
+
+
+def by_days(series: Series, admitted: list[set[int]], days: list[float]) -> dict[str, list[float]]:
+    """Median size of the change of a log value between any two snapshots, by the days between them."""
+    found: dict[str, list[float]] = defaultdict(list)
+    for qubit, rows in series.items():
+        for (m, old), (n, new) in itertools.combinations(rows, 2):
+            if qubit in admitted[m] and qubit in admitted[n]:
+                found[next(name for name, end in SPANS.items() if days[n] - days[m] < end)].append(abs(new - old))
+    return {name: [len(found[name]), round(float(np.median(found[name])), 4)] for name in SPANS if found[name]}
+
+
+def by_window(series: Series, admitted: list[set[int]]) -> dict[str, float]:
+    """Median error of the median of the last values, by how many of them enter, where each window is full."""
+    errors: dict[str, list[float]] = defaultdict(list)
+    for qubit, rows in series.items():
+        for at in range(max(WINDOWS), len(rows)):
+            if qubit in admitted[rows[at][0]]:
+                earlier = [v for _, v in rows[:at]]
+                for size in WINDOWS:
+                    errors[f"last {size}"].append(abs(rows[at][1] - float(np.median(earlier[-size:]))))
+                errors["all"].append(abs(rows[at][1] - float(np.median(earlier))))
+    return {name: round(float(np.median(rows)), 4) for name, rows in errors.items()}
 
 
 def compare(series: Series, admitted: list[set[int]]) -> dict[str, Any]:
@@ -87,6 +123,17 @@ def record() -> dict[str, Any]:
             }
             for key in ("t1", "t2")
         }
+    kingston = sorted(of["ibm_kingston"], key=lambda s: datetime.fromisoformat(s["calibration"]))
+    admitted = [drift.policy_admits(s, thresholds)[0] for s in kingston]
+    days = [datetime.fromisoformat(s["calibration"]).timestamp() / 86400 for s in kingston]
+    out["after_the_verdicts"] = {
+        key: {
+            "change_by_days_between": by_days(series_of(kingston, key), admitted, days),
+            "error_by_window": by_window(series_of(kingston, key), admitted),
+            "control, a walk from the first values": compare(walk_from_the_start(series_of(kingston, key)), admitted),
+        }
+        for key in ("t1", "t2")
+    }
     t1, t2 = (out["backends"]["ibm_kingston"][key] for key in ("t1", "t2"))
     out["verdicts"] = {
         "H1": t1["values"]["history_better"] >= 0.8 * t1["values"]["snapshots"],

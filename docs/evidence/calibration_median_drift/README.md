@@ -73,7 +73,7 @@ statistics, since a properties update repeats the earlier value. Pairs less
 than an hour apart (Kingston 18:47 to 19:15 and 19:47 to 20:25) changed none
 of the four.
 
-## Later snapshots: the change does not grow with time
+## Later snapshots: the typical change grows little with time
 
 [PREDICTION-later-snapshots.md](PREDICTION-later-snapshots.md) was committed before [`later_snapshots.py`](later_snapshots.py) compared the
 41 pairs to 2026-12-31 that hold a snapshot not read above. All three predictions hold ([`later-snapshots.json`](later-snapshots.json)).
@@ -85,7 +85,17 @@ of the four.
 | assignment error | 32 | 0.273 | 0.155-0.667 | 30 of 32 |
 | CZ error | 22 | 0.101 | 0.114-0.250 | 20 of 22 |
 
-On ibm_kingston the T1 of the typical qubit changes by 0.21 over 7 hours and by 0.22 over 20 days. A change that added up would grow.
+None of the three predictions tests time. Read afterwards, over any two snapshots of ibm_kingston with the qubit admitted in both
+([`history-or-latest.json`](history-or-latest.json), `after_the_verdicts`), the median change of a log value is:
+
+| Days between | T1 | T2 |
+| --- | ---: | ---: |
+| under 1 | 0.205 | 0.168 |
+| 1 to 7 | 0.213 | 0.162 |
+| 7 to 45 | 0.208 | 0.193 |
+| over 45 | 0.222 | 0.215 |
+
+Most of the change is there within a day. T1 gains 8 percent over weeks and T2 28 percent, so a slow part lies under the scatter.
 
 ## The history of a qubit predicts its next T1 better than its latest value
 
@@ -98,8 +108,12 @@ ran. Error is the median size of the log ratio of a new value to the predicted o
 | T2 | 0.178 | 0.145 | 0.82 | 14 of 17 |
 | T1, control: a walk made from the same values | 0.165 | 0.281 | 1.70 | 0 of 17 |
 
-- **The published T1 of a qubit is a draw about a level of its own.** A pure redraw gives a ratio between 0.84, with four earlier
-  values, and 0.71, with many. A walk gives one above 1. A small slow part beside the draw is not excluded.
+- **The published T1 of a qubit is mostly a draw about a level of its own.** A pure redraw gives a ratio between 0.84, with four earlier
+  values, and 0.71, with many. A walk gives one above 1.
+- **The level moves slowly.** The median of the last eight values does a little better than that of all: 0.162 against 0.164 for T1,
+  0.144 against 0.150 for T2, where eight earlier values exist. Read after the verdicts.
+- The control sums the values about their mean, which uses later values. Summed about the mean of the first four, the walk
+  gives 2.75 for T1 and 3.19 for T2, and the history still loses at every snapshot.
 - **A choice of qubits for T1 gains from the median of the retained snapshots.** The latest calibration still decides what only it
   knows: a faulty qubit, a gate taken out, a readout set anew.
 - It gives a reason for a result on record: a later calibration fits an old run better than that of its own time on 10 of 14 runs
