@@ -36,6 +36,14 @@ The brief asked for the falsification of five or six claims: a body at the place
 
 While the last but five was checked, the author found that 20 of the 35 Pan-STARRS exposures of 2014 and 2015 had been planned before: the record had called all 35 unread.
 
+## The hosted round, on 2f456a6e6
+
+| Finding | Change |
+|---|---|
+| SZ-4 is judged by errors that the written rule does not name | stands: by the orbit's own errors 2024-25 misses by 3.55, and SZ-4 fails. The first part of SZ-3 was judged the same way: it holds by axis and not along the ellipse. Four readers and the author had passed both |
+| A filter without images reads as a score of zero | stands: an unread box gives no number, the table counts the images of each filter, and a test holds both |
+| The number check of the table ignores signs | stands: signs are compared and a flipped one fails the test. No row had a wrong sign |
+
 ## Findings that did not stand
 
 | Finding | Reader | Evidence |

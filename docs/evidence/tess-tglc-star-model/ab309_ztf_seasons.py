@@ -357,6 +357,11 @@ def orbit_stage(work: Path) -> None:
             lines[-1] |= {"east": f"{miss[0]:+.3f}", "north": f"{miss[1]:+.3f}", "place_error": f"{sets[n][3]:.3f}"}
             lines[-1] |= {"orbit_error_east": f"{np.hypot.reduce(arm[:, 0]):.3f}"}
             lines[-1] |= {"orbit_error_north": f"{np.hypot.reduce(arm[:, 1]):.3f}", "miss_in_errors": f"{size:.2f}"}
+            # by the orbit's own error alone: the larger axis, and along the whole ellipse
+            own = np.abs(miss) / np.hypot.reduce(arm)
+            lines[-1] |= {"own_errors_by_axis": f"{own.max():.2f}" if n not in used else "-"}
+            along = math.sqrt(miss @ np.linalg.solve(arm.T @ arm, miss))
+            lines[-1] |= {"own_errors_ellipse": f"{along:.2f}" if n not in used else "-"}
     warps.write_rows(OUT / "orbits.tsv", lines)
 
 
@@ -409,8 +414,16 @@ def quarters(task: tuple[Path, str, list[Row]]) -> Row:
 
 
 def home_score(top: np.ndarray, weight: np.ndarray, half: tuple[int, int]) -> float:
+    """The largest S of the home box; no number when nine tenths of it have no weight, as for a control box."""
     near = (slice(EXTENT - half[1], EXTENT + half[1] + 1), slice(EXTENT - half[0], EXTENT + half[0] + 1))
-    return float(np.divide(top, np.sqrt(weight), out=np.zeros_like(top), where=weight > 0.5 * weight.max())[near].max())
+    held = weight > 0.5 * weight.max()
+    if held[near].mean() < 0.9:
+        return math.nan
+    return float(np.divide(top, np.sqrt(weight), out=np.full(top.shape, -np.inf), where=held)[near].max())
+
+
+def said(score: float) -> str:
+    return "-" if math.isnan(score) else f"{score:.2f}"
 
 
 def apart(task: tuple[Path, Row, list[Row], int]) -> Row:
@@ -429,11 +442,13 @@ def apart(task: tuple[Path, Row, list[Row], int]) -> Row:
         move = rng.integers(8, 41, (len(nights), 2)) * rng.choice([-1, 1], (len(nights), 2))
         rolled = [[np.roll(m, tuple(v), (0, 1)) for m in pair] for pair, v in zip(by_night, move, strict=True)]
         mixed.append(home_score(np.sum([r[0] for r in rolled], 0), np.sum([r[1] for r in rolled], 0), half))
-    row = {"season": s["season"], "nights": str(len(nights)), "S_by_night": f"{home_score(top, weight, half):.2f}"}
-    row["least_without_one_night"] = f"{min(without):.2f}"
+    row = {"season": s["season"], "nights": str(len(nights)), "S_by_night": said(home_score(top, weight, half))}
+    row["least_without_one_night"] = said(min(without)) if not any(map(math.isnan, without)) else "-"
     for name in ("zg", "zr"):
-        row[f"S_{name}"] = f"{home_score(*sums([m for r, m in read if r['filtercode'] == name]), half):.2f}"
-    return row | {"mixed": str(MIXES), "largest_mixed": f"{max(mixed):.2f}"}
+        some = [m for r, m in read if r["filtercode"] == name]
+        row |= {f"images_{name}": str(len(some)), f"S_{name}": said(home_score(*sums(some), half))}
+    held = [x for x in mixed if not math.isnan(x)]
+    return row | {"mixed": str(len(held)), "largest_mixed": said(max(held, default=math.nan))}
 
 
 def apart_stage(work: Path) -> None:
@@ -461,6 +476,11 @@ def report_text() -> str:
         for r in warps.read_rows(OUT / "orbits.tsv"):
             lines.append(
                 "orbit, {fit}: {season} off by {east} east, {north} north, {miss_in_errors} errors".format(**r)
+                + (
+                    "; of the orbit alone {own_errors_by_axis} by axis, {own_errors_ellipse} by ellipse".format(**r)
+                    if r["fitted"] == "0"
+                    else ""
+                )
             )
     if (OUT / "halves.tsv").exists():
         gaps = [

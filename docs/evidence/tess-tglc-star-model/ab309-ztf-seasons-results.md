@@ -2,7 +2,7 @@
 
 Record: [predictions](PREDICTIONS-ab309-ztf-seasons.md), committed before any image was fetched. Code: [ab309_ztf_seasons.py](ab309_ztf_seasons.py), [ab309_resonance.py](ab309_resonance.py). Tables: [ab309-ztf-seasons](ab309-ztf-seasons/).
 
-An orbit fitted to data of 2010 to 2019 alone names a place for each season from 2019-20 to 2025-26. Public ZTF images show a body at that place in all seven. The largest of 832 control boxes reads 4.75.
+An orbit fitted to data of 2010 to 2019 alone names a place for each season from 2019-20 to 2025-26. Public ZTF images show a body at that place in all seven. The largest of 832 control boxes reads 4.75. Two of the four predictions hold and two fail: the places fit the orbits less closely than the written rules ask.
 
 | Season | Images used | Home S | Largest control | Assumed brightness gives | Flux over assumed | Off the orbit, arcsec east, north | Catalogued orbit off, arcsec |
 |---|---|---|---|---|---|---|---|
@@ -21,8 +21,13 @@ An orbit fitted to data of 2010 to 2019 alone names a place for each season from
 |---|---|
 | SZ-1, at least 6 of 7 seasons above every control | holds, 7 of 7 |
 | SZ-2, flux 0.6 to 1.5 of the assumed | holds, 0.77 to 1.05 |
-| SZ-3, each place within three errors of the orbit; one orbit within 0.5 arcsec of each season | the first part holds (largest 2.49 errors); the second fails: 2021-22 lies 0.54 arcsec from the orbit through all seasons |
-| SZ-4, an orbit without the last two seasons predicts them within three errors | holds: 0.33 arcsec and 1.92 errors, 0.40 arcsec and 2.11 errors |
+| SZ-3, each place within three errors of the orbit; one orbit within 0.5 arcsec of each season | **fails**: 2021-22 lies 0.54 arcsec from the orbit through all seasons. The first part holds by axis (largest 1.07 errors) and not along the error ellipse, where 2019-20 reads 3.51 |
+| SZ-4, an orbit without the last two seasons predicts them within three of its own errors | **fails**: 2024-25 lies 0.33 arcsec off, 3.55 of the orbit's errors in north. 2025-26 lies 0.40 arcsec off, 2.79 errors |
+
+## Why SZ-4 fails, and what the failure leaves
+
+The rule counts the error of the orbit alone. With five seasons fitted that error is 0.09 to 0.15 arcsec, and the place of a season has one of its own of 0.12 to 0.15. With both, the two misses are 1.92 and 2.11 errors, and the largest miss of the orbit before 2020 is 2.49. Those numbers do not restore the prediction: the rule
+was written without the error of the place. The misses stay under half an arcsecond where the catalogued orbit misses by 454 and 543.
 
 ## The errors of the places are too small
 
@@ -89,6 +94,7 @@ fact on the Subaru places: three of the four groups are constant (chi-square 0.3
 - A reader of the first draft found that the middle of a season counted images that were never used, and that a swing was judged by gaps in the angle. Both are corrected: the orbit's numbers move in the last digit, and a swing is now an angle followed through its turns.
 - The predictions name 2011 and 2019 for the two places of the earlier ZTF orbit. The first is of November 2012. They keep their bytes.
 - A peak at the edge of its box stopped the program at the controls; the edge is now padded.
+- The first drafts called SZ-4 and the first part of SZ-3 held, by errors that add the place's own to the orbit's. The hosted review found that the written rule names the orbit's own alone. The table now has both.
 - GitHub's log has the push of the predictions at 23:20:40 UTC. The first image arrived at 23:20:45.
 - An image with usable pixels in less than a tenth of its area is left out since the controls were first read. The largest control of each season stayed the same.
 - The archive answers a question for a whole season in about 2 minutes and one for a small window in 44 s, so the list takes 8 wide questions in place of 128.

@@ -103,6 +103,9 @@ def test_a_body_stands_in_each_part_of_a_season_and_not_in_mixed_nights(tmp_path
     season = {"season": "one", "error_east": "1", "error_north": "1"}
     read = later.apart((tmp_path, season, rows, 0))
     require(read["nights"] == "28" and read["S_zr"] == read["S_by_night"], read)
+    require(read["images_zg"] == "0" and read["S_zg"] == "-" and read["images_zr"] == "28", read)
+    nothing = np.zeros((2 * later.EXTENT + 1, 2 * later.EXTENT + 1))
+    require(np.isnan(later.home_score(nothing, nothing, (2, 2))))
     require(
         float(read["least_without_one_night"]) > 0.9 * float(read["S_by_night"]) > float(read["largest_mixed"]), read
     )

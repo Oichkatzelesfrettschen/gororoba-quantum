@@ -9,7 +9,8 @@ from pathlib import Path
 HOME = Path(__file__).resolve().parents[1] / "docs/evidence/tess-tglc-star-model"
 KINDS = {"body", "limit", "method", "instrument", "compute"}
 STATUSES = {"holds", "refuted", "undecided", "superseded"}
-NUMBER = r"\d[\d,]*\.?\d*"
+# a sign counts where no digit, letter or other sign stands before it, so a range and "+-" carry none
+NUMBER = r"(?:(?<![\w.+)-])-)?\d[\d,]*\.?\d*"
 # a rerun of another record, whose findings stand there
 NO_ROW = {"in-grid-forced-scores-rerun-record.md"}
 
@@ -34,7 +35,7 @@ def wrong(row: dict[str, str]) -> list[str]:
     lines, at = record.read_text().split("\n"), int(row["line"])
     if not 1 <= at <= len(lines):
         return [*out, "line"]
-    text = "\n".join(lines[max(0, at - 4) : at + 3])
+    text = "\n".join(lines[max(0, at - 4) : at + 3]).replace("\N{MINUS SIGN}", "-")
     there = {n.rstrip(".,") for n in re.findall(NUMBER, text)}
     out += [n for n in re.findall(NUMBER, row["numbers"]) if n.rstrip(".,") not in there]
     if (row["status"] == "superseded") != (row["superseded_by"] != "-"):
@@ -55,6 +56,11 @@ def test_a_wrong_number_and_a_missing_record_are_found() -> None:
     require(wrong({**row, "line": "999999"}) == ["line"])
     far = next(r for r in rows() if r["record"] == "ab309-ztf-seasons-results.md" and "39.46" in r["numbers"])
     require(wrong({**far, "line": "1"}) != [])
+    signed = next(r for r in rows() if "-0.8462" in r["numbers"])
+    require(
+        wrong(signed) == []
+        and wrong({**signed, "numbers": signed["numbers"].replace("-0.8462", "+0.8462")}) == ["0.8462"]
+    )
     require(wrong({**row, "status": "superseded", "superseded_by": "-"}) == ["superseded_by"])
 
 
