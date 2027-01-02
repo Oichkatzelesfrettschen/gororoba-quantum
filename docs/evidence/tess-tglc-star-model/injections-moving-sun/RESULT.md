@@ -200,7 +200,7 @@ The run took 2.3 hours on one NVIDIA RTX 4090 Laptop GPU beside other work.
 
 ### False alarms at a measured peak
 
-**At the members of a measured peak the rank lets 0.84 percent of the noise pass on chip 4 and 0.76 on chip 3, near the 0.8 and 0.9 expected and under the nominal 1.** The member groups of the measured peaks were moved at random over the sixteen further fields of each chip, which hold no planted body ([predictions](PREDICTIONS-chain-null.md), [script](chain_null.py), [record](best-member/chain/null.json)).
+**At the members of a measured peak the rank lets 0.84 percent of the noise pass on chip 4 and 0.76 on chip 3, near the 0.8 and 0.9 expected; the limits include the nominal 1.** The member groups of the measured peaks were moved at random over the sixteen further fields of each chip, which hold no planted body ([predictions](PREDICTIONS-chain-null.md), [script](chain_null.py), [record](best-member/chain/null.json)).
 
 | Groups | Chip 4: reads, percent | Chip 3: reads, percent |
 |---|---|---|
@@ -211,7 +211,7 @@ The run took 2.3 hours on one NVIDIA RTX 4090 Laptop GPU beside other work.
 
 - **N0 to N3 hold on both chips.** N1 and N3 ask only that the lower limit is not over 1 percent, which a rate well over 1 could still meet. The upper limits say more, with the image as the unit: over all groups 1.05 and 1.04 percent, or 1.13 and 1.07 by the bootstrap that allows for skew. The run shows no excess over 1 percent; it does not show a rate under it. For a single member the skewed limits are 1.37 and 1.35.
 - **Known answer.** Groups of more than ten members, which are like those of a true path, pass at 0.68 and 0.84 percent, where the earlier test found 0.72 and 0.81 for the latter.
-- **Noise does not explain the bodies gained at the measured peak.** At the true path 59 and 60 of the 128 bodies fail, and at this rate noise would pass 0.5 of them. The chain gained 7 and 8. The likely cause is that another track near the body holds part of its light, which finds the body and not its orbit.
+- **Noise does not explain the bodies gained at the measured peak.** Of the bodies that sector 59 finds, 52 and 55 fail at the true path, and at this rate noise would pass 0.4 of them in each arm. The chain gained 7 and 8. In 13 of these 15 the score is lower than at the true path, in one equal and in one higher: they pass because the largest score of a few members is held to less than that of a hundred. Another track near the body holds enough of its light for that; it finds the body and not its orbit.
 - **One peak, one test.** A search ranks every peak of sector 59, and its number of false alarms grows with them. That number is not measured here.
 - **Time:** 11 minutes on the same card.
 

@@ -32,6 +32,19 @@ All four recomputed the table of the page and got its numbers, and none found a 
 | A line over 120 characters | agy | Fixed in `5a45fe76f` |
 | `search_chain.py` computes the members of every body again for each body | DeepSeek | Refuted: the call is an argument of `zip` and runs once an arm |
 | The window of a peak is centered on the rounded place, so a peak could lie 2.5 pixels off | agy | Boundary: the farthest in the record lies 1.9 pixels off |
-| The run time stood under the wrong section; the limits lacked those that allow for skew; `chain_null.py` and the change of the kernel came after the heads that the readers saw | Advisor | Fixed: time and limits. The added code goes to a reader of its own, below |
+| The run time stood under the wrong section; the limits lacked those that allow for skew; `chain_null.py` and the change of the kernel came after the heads that the readers saw | Advisor | Fixed: time and limits. The added code went to a reader of its own, below |
 | `snr59` is read at the true place | Andorra | Boundary: a reported field that no verdict reads |
 | The predictions say that no score had been seen, while earlier scores are on record | DeepSeek | Refuted: they say so of the scores at 1.0 e/s in sector 59 and at a measured peak, and list the earlier ones |
+
+## The code added later
+
+agy, Gemini 4 Neon high, read `5a45fe76f..30b4539f7`: fix first. It held the member search on the card to the one of the host with values that are no numbers, ties and rounding at the circle, and the kernel to the earlier bits for 17 tracks and to every argument at 1; both agree.
+
+| Finding | Disposition |
+|---|---|
+| 59 and 60 failing bodies is a wrong count, and noise would pass 0.4 and not 0.5 | Fixed: 52 and 55 of the bodies that sector 59 finds, recomputed from the record |
+| The gained bodies mostly score lower than at the true path; the smaller group lowers the bar | Fixed: 13 of 15 lower, one equal, one higher. The page gives this as the cause |
+| The lead says "under the nominal 1", which the limits do not show | Fixed |
+| N1 and N3 could hardly fail; N0 compares counts and not the members | Correct; the page states the first. `bodies.json` holds no list of members, so N0 cannot hold more |
+| The groups include the peaks of the near-side bodies; without them chip 4 has 0.86 percent and a skewed limit of 1.24 | Boundary: the predictions name all 320 bodies |
+| 210 draws on chip 3 fall outside the frame and are not counted | Boundary: 15,790 reads stand in the table; the denominator is the reads with a score |
