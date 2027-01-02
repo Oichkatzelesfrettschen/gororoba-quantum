@@ -8,7 +8,8 @@ arithmetic and returns what the pinned function returns; tests/scripts/test_pinn
     "$PYTHON" scripts/pinned_replay.py PROGRAM ARGUMENT...
 
 - series: `arclib.Series` sums and products keep the flint polynomial, where the pinned class turns each result into a
-  Python list and back.
+  Python list and back, and `jet_rank.rank` eliminates the
+  rows added since its last call alone.
 - gram: `cd_gram_fixed_space` packs a sign vector into its mask at once and reduces by leading bit.
 - census: `a5_nullity_transitions.sampled_item` takes the six dimensions of a W8 point from flint integer matrices,
   where the pinned route builds the commutant equations as SymPy expressions. The dimensions depend on no basis.
@@ -30,7 +31,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from flint import fmpz, fmpz_mat
+from flint import fmpz, fmpz_mat, nmod_mat
 
 ROOT = Path(__file__).resolve().parent.parent
 ARCS = "docs/evidence/a5-exceptional-fibers"
@@ -42,6 +43,46 @@ def install(module: Any, name: str, function: Callable[..., Any]) -> None:
     """Put function in the place of module.name. A pool sends a function by its module and name, so it takes both."""
     function.__module__, function.__qualname__, function.__name__ = module.__name__, name, name
     setattr(module, name, function)
+
+
+def growing_rank() -> Callable[[list[list[int]], int, int], int]:
+    """A rank for a caller that appends rows to one list and asks again.
+
+    The reduced echelon blocks of earlier calls stay, so a call eliminates the new rows alone. Rows are known by
+    identity, and a list that does not continue the last one starts afresh. A product sums at most ncols terms below
+    prime^2, which float64 holds exactly under 2^53.
+    """
+    seen: list[list[int]] = []
+    blocks: list[tuple[np.ndarray, np.ndarray]] = []
+    shape = (0, 0)
+
+    def rank(rows: list[list[int]], ncols: int, prime: int) -> int:
+        nonlocal shape
+        if ncols * prime**2 >= 2**53:
+            raise ValueError("the products leave the exact range of float64")
+        if (
+            shape != (ncols, prime)
+            or len(rows) < len(seen)
+            or any(a is not b for a, b in zip(seen, rows, strict=False))
+        ):
+            seen.clear()
+            blocks.clear()
+            shape = (ncols, prime)
+        fresh = rows[len(seen) :]
+        seen.extend(fresh)
+        if fresh:
+            work = np.array(fresh, dtype=np.float64) % prime
+            for pivots, block in blocks:
+                work = (work - work[:, pivots] @ block) % prime
+            entries = work.astype(np.int64).ravel().tolist()
+            reduced, added = nmod_mat(len(fresh), ncols, entries, prime).rref()
+            if added:
+                kept = np.array([int(x) for x in reduced.entries()[: added * ncols]], dtype=np.float64)
+                block = kept.reshape(added, ncols)
+                blocks.append((np.argmax(block != 0, axis=1), block))
+        return sum(len(pivots) for pivots, _ in blocks)
+
+    return rank
 
 
 def use_series() -> None:
@@ -66,6 +107,10 @@ def use_series() -> None:
 
     for name, function in (("__mul__", times), ("__rmul__", times), ("__add__", plus), ("__radd__", plus)):
         setattr(pinned, name, function)
+
+    import jet_rank
+
+    install(jet_rank, "rank", growing_rank())
 
 
 def sign_mask(sign: np.ndarray) -> int:

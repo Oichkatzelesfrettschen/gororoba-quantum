@@ -88,6 +88,26 @@ def test_the_type_of_each_named_w8_point_matches_the_sympy_route(monkeypatch: py
         raise AssertionError(compared)
 
 
+def test_the_rank_agrees_with_the_pinned_loop(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(sys, "path", [str(ARCS / "arc-jets"), *sys.path])
+    pinned = fresh(ARCS / "arc-jets/jet_rank.py", "pinned_jet_rank")
+    pinned_replay.use_series()
+    draw = random.Random(11)
+    prime = 32009
+    rows = [[draw.randrange(prime) for _ in range(9)] for _ in range(6)]
+    rows += [[(3 * x - y) % prime for x, y in zip(rows[0], rows[1], strict=True)], [0] * 9]
+    rows += [[draw.randrange(prime) for _ in range(9)] for _ in range(5)]
+    rank = sys.modules["jet_rank"].rank
+    # Growing prefixes, a prefix asked again, a shorter one, other rows, and another prime.
+    for part in (rows[:1], rows[:6], rows[:8], rows[:8], rows, rows[:3], rows[7:]):
+        if rank(part, 9, prime) != pinned.rank(part, 9, prime):
+            raise AssertionError(len(part))
+    if rank([[1, 1], [1, 4]], 2, 3) != 1 or rank([[1, 1], [1, 4]], 2, 5) != 2:
+        raise AssertionError("prime")
+    with pytest.raises(ValueError, match="exact range"):
+        rank([[1, 1]], 2, 2**31 - 1)
+
+
 def test_the_pair_census_agrees_with_the_pinned_chunk(monkeypatch: pytest.MonkeyPatch) -> None:
     import a5_pencil_types_and_loci as pencil
 
