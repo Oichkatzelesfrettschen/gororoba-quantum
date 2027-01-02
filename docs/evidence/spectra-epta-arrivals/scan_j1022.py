@@ -19,6 +19,7 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent / "spectra-arrival-times"), str(HERE.parents[2] / "gororoba_quantum")]
 import period_sets as ps  # noqa: E402
 
+import parallel  # noqa: E402
 from spectra import epta, timing  # noqa: E402
 
 # docs/evidence/anu_qrng/draw-2026-12-31T234233Z.json, index 7.
@@ -138,6 +139,22 @@ def score(record: dict[str, Any]) -> list[str]:
     return lines
 
 
+def part(item: tuple[str, int, str]) -> tuple[str, dict[str, Any]]:
+    """One entry of the record: (name, seed index, folder of the release it reads)."""
+    name, index, folder = item
+    warnings.simplefilter("ignore")
+    import pint.logging
+
+    pint.logging.setup("ERROR")
+    if name == "NANOGrav":
+        return name, in_nanograv(Path(folder))
+    data = epta.arrivals(Path(folder), PULSAR, name.partition(",")[0])
+    if name.endswith("years"):
+        data = during(data, *NANOGRAV_DAYS)
+        return name, {"arrivals": len(data.days), "windows": windows(timing.Marginal(data))}
+    return name, measure(data, np.random.default_rng([SCAN_SEED, index]))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("release", type=Path, nargs="?")
@@ -150,18 +167,11 @@ def main() -> None:
         return
     if a.release is None or a.out is None:
         parser.error("RELEASE and --out, or --score")
-    warnings.simplefilter("ignore")
-    import pint.logging
-
-    pint.logging.setup("ERROR")
-    record: dict[str, Any] = {
-        version: measure(epta.arrivals(a.release, PULSAR, version), np.random.default_rng([SCAN_SEED, i]))
-        for i, version in enumerate(("DR2new", "DR2full"))
-    }
-    shared = during(epta.arrivals(a.release, PULSAR, "DR2new"), *NANOGRAV_DAYS)
-    record["DR2new, NANOGrav years"] = {"arrivals": len(shared.days), "windows": windows(timing.Marginal(shared))}
+    release = str(a.release)
+    items = [("DR2new", 0, release), ("DR2full", 1, release), ("DR2new, NANOGrav years", 0, release)]
     if a.nanograv:
-        record["NANOGrav"] = in_nanograv(a.nanograv)
+        items.append(("NANOGrav", 0, str(a.nanograv)))
+    record = dict(parallel.ordered_map(part, items, min_items=2))
     a.out.write_text(json.dumps(record, indent=1, allow_nan=False) + "\n")
 
 
