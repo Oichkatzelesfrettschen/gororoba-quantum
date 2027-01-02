@@ -24,3 +24,7 @@ The scan of the [period sets](../spectra-arrival-times/PREDICTIONS-period-sets.m
 | G4 | The published residuals of `DR2new` get no name | a name |
 
 G1 and G2 exclude a signal that keeps its amplitude over the years. They do not exclude one that fades, nor say what the power is. Solar wind, the leading `hypothesis:`, needs its own test.
+
+## After the run
+
+The first run scored G1 to G4 without the red noise of `DR2new`, which the reader passed over ([why](README.md#result)). The record is of a second run with that noise, the same seed and the same predictions. Every verdict is the same; 2.9 became 3.1 and 4.0 became 4.1.

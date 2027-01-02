@@ -1,6 +1,6 @@
 # The EPTA release read by PINT
 
-**[epta.py](../../../gororoba_quantum/spectra/epta.py) returns the published timing of the second EPTA release (Zenodo [8300645](https://zenodo.org/records/8300645), CC-BY-4.0).** On `DR2new` the arrivals of all 25 pulsars are the published number, the scatter of the residuals lies within 10 percent of the published one in 24, mostly within half a percent, and the parameters move by 0.03 published errors in the median. With the noise files of the release the chi-square is near 1 for each degree of freedom in 23. The release reaches 24 years where the NANOGrav files reach 16, so it can test what those leave open.
+**[epta.py](../../../gororoba_quantum/spectra/epta.py) returns the published timing of the second EPTA release (Zenodo [8300645](https://zenodo.org/records/8300645), CC-BY-4.0).** On `DR2new` the arrivals of all 25 pulsars are the published number, the scatter of the residuals lies within 10 percent of the published one in 24, mostly within half a percent, and the parameters move by 0.03 published errors in the median. With the noise files of the release the chi-square for each degree of freedom is between 0.8 and 1.2 in all 25. The release reaches 24 years where the NANOGrav files reach 16, so it can test what those leave open.
 
 ## What PINT lacks
 
@@ -15,7 +15,7 @@ The release is written for TEMPO2. PINT converts its models from TCB to TDB, whi
 | `-addsat -1` | seconds added | single arrivals off by a second |
 | a line of flags alone | no arrival | an error |
 
-The signs are measured: with `-padd` in the opposite sense 20 of 24 pulsars have receivers hundreds of microseconds off. An unknown command stops the reader.
+The signs are measured: with `-padd` in the opposite sense 20 of 24 pulsars have receivers hundreds of microseconds off. A line that is neither an arrival nor one of these commands stops the reader, and so does a name in a noise file that it does not read.
 
 ## Result
 
@@ -29,35 +29,39 @@ Limits and the order of events are in [PREDICTIONS.md](PREDICTIONS.md); the firs
 | E4 | parameters move at most 1 error in the median | 1.73 | **no** |
 | F1, `DR2new` | 25 load, arrivals within 1 percent | 25, all equal | yes |
 | F2 | scatter of the timing fit alone near `TRES` in 8 of 10, and J1022+1001 | 24 of 25; J1022+1001 at 1.001 | yes |
-| F3 | chi-square 0.8 to 1.2 in 9 of 10 | 23 of 25 | yes |
+| F3 | chi-square 0.8 to 1.2 in 9 of 10 | 25 of 25 | yes |
 | F4 | parameters move at most 1 error in the median | 0.03 | yes |
 
 E2 and E4 rested on a wrong reading. The published `TRES` and parameters belong to a fit of the timing parameters alone, with the errors of the files; the noise files were fitted in a later step. The numbers of E1 to E4 are of the present reader, which rejoins the split arrivals of J1738+0333; before that change E3 gave 23, E2 5 and E4 2.02, with the same verdicts.
 
-- **Left over.** In `DR2full` seven pulsars differ from the published number of arrivals by 1 to 21. J1909-3744 and J1713+0747 differ most and miss its scatter by 28 and 11 percent; the cause is not known. Use `DR2new` where the span allows.
-- **J1600-3053** has 1.06 microseconds against 0.87 published in `DR2new`, the one pulsar outside F2. Its noise file holds strong dispersion and scattering noise. `hypothesis:` its published fit includes part of that.
+**A reviewer found noise that the first reader left out.** `DR2new` names its red noise `rn` and its scattering noise `cn_4.0_gp`, `DR2full` says `red_noise`, and J1713+0747 has a dip that decays after day 57510. All were passed over without a word, in 8 pulsars. F3 was 23 of 25 then. With them read it is 25 of 25, and the two pulsars that had missed the limit move from 1.204 and 1.202 to 1.012 and 1.005. The sense of the dip is measured: 0.997 for each degree of freedom, 1.029 without it and 1.113 with the opposite sign.
+
+- **Left over.** In `DR2full` six pulsars differ from the published number of arrivals by 1 to 21. J1909-3744 and J1713+0747 differ most and miss its scatter by 28 and 11 percent; the cause is not known. Of the 7 surplus arrivals of J1024-0719, 6 lie after the `FINISH` of its parameter file. Use `DR2new` where the span allows.
+- **J1600-3053** has 1.06 microseconds against 0.87 published in `DR2new`, the one pulsar outside F2. `hypothesis:` its published fit includes part of its strong dispersion and scattering noise.
 - **Noise.** The files give a factor and an added error for each receiver group, and power laws for red, dispersion and scattering noise at 9 to 151 frequencies, set for each pulsar. NANOGrav files stop at 30.
 
 ## J1022+1001: the two open periods are no steady signals
 
-**Neither the 196 days nor the 30.9 days that NANOGrav shows in this pulsar is in ten years of other telescopes.** [Predictions](PREDICTIONS-j1022.md), fixed in `e1c2fddce` before any scan; [script](scan_j1022.py), [record](j1022.json).
+**Neither the 196 days nor the 30.9 days that NANOGrav shows in this pulsar is in the arrivals of other telescopes, over ten years or in the same years.** [Predictions](PREDICTIONS-j1022.md), fixed in `e1c2fddce` before any scan; [script](scan_j1022.py), [record](j1022.json).
 
-| Near | NANOGrav, 5.6 years | `DR2new`, 10.1 years | A steady signal of that size would give | `DR2full`, 24.5 years |
+| Near | NANOGrav, 5.6 years | `DR2new`, 10.1 years: found, and what a steady signal of that size would give | `DR2new` in the years of NANOGrav | `DR2full`, 24.5 years |
 |---|---|---|---|---|
-| 196.2 days | 1.99 microseconds, statistic 16.6 | 0.25 microseconds, 2.9 | 453 | 4.3, where 66 is expected |
-| 30.9 days | 2.37 microseconds, 21.7 | 0.11 microseconds, 4.0 | 1,912 | 9.5, where 2,019 is expected |
+| 196.2 days | 1.99 microseconds, statistic 16.6 | 3.1, not 451 | 5.4, not 250 | 4.3, not 66 |
+| 30.9 days | 2.37 microseconds, 21.7 | 4.1, not 1,906 | 4.6, not 997 | 9.5, not 2,019 |
 
-The least statistic that 1 percent of the noise reaches is 21.4 and 21.2.
+The least statistic that 1 percent of the noise reaches is 21.0 and 21.2. The column for the years of NANOGrav was added after the predictions, on the advice of a reader.
 
 | Id | Found | Holds |
 |---|---|---|
-| G1, 196 days under the least statistic in `DR2new` | 2.9 | yes |
-| G2, 30.9 days the same | 4.0 | yes |
+| G1, 196 days under the least statistic in `DR2new` | 3.1 | yes |
+| G2, 30.9 days the same | 4.1 | yes |
 | G3, 4.26 microseconds at 300 days named rightly in 95 percent | 200 of 200 phases in both versions; NANOGrav missed it twice | yes |
-| G4, no name for the published residuals of `DR2new` | none; the highest peak, 20.7 at 34.5 days, is reached by 1.2 percent of the noise | yes, closely |
+| G4, no name for the published residuals of `DR2new` | none; the highest peak, 20.7 at 34.5 days, is reached by 1.1 percent of the noise | yes, closely |
 
-- **What this excludes.** A sinusoid that keeps its amplitude. Power that fades or that one receiver or band adds stays possible; `hypothesis:` solar wind, since the pulsar lies 0.06 degrees from the ecliptic. The two records overlap in time, so the power belongs to the NANOGrav arrivals or to what their model leaves in them.
-- **One noise model each.** The thresholds come from the noise files of the release, whose dispersion noise in this pulsar reaches 100 frequencies. That noise can take part of a true signal, and the expected statistics include this loss.
+- **What this excludes.** A sinusoid that keeps its amplitude, and one that is there only in the years of NANOGrav. The power then belongs to the NANOGrav arrivals or to what their model leaves in them. `hypothesis:` solar wind, since the pulsar lies 0.06 degrees from the ecliptic: the NANOGrav file sets its density to zero and fits the dispersion of each epoch, and the EPTA file fits 9.7 per cubic centimeter.
+- **The noise could hide a signal, and does not here.** The release fitted its noise to these same residuals, and red noise can swell to take a slow sinusoid. A reader planted the 196-day signal and fitted the noise again: the statistic fell from 451 to 44, still twice the threshold, and the slope of the red noise went from 2.9 to 0. The published slope is 2.9. At 30.9 days, beyond the noise's frequencies, it stayed at 1,253. These three numbers are the reader's and are not in the record.
+
+- **G3 could hardly fail:** the planted signal has an expected statistic of 1,700 and 290 against a threshold of 21.
 
 ## Replay
 

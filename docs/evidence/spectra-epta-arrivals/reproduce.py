@@ -99,6 +99,8 @@ def main() -> None:
     if a.score:
         print("\n".join(score(json.loads(a.score.read_text())["pulsars"])))
         return
+    if a.release is None or a.out is None:
+        parser.error("RELEASE and --out, or --score")
     names = sorted(p.name for p in (a.release / a.version).iterdir() if p.is_dir())
     rows = []
     for row in parallel.ordered_map(pulsar, [(str(a.release), n, a.version) for n in names], min_items=2):

@@ -4,7 +4,7 @@ The release (Zenodo 8300645) is written for TEMPO2. PINT converts its models fro
 conventions of its arrival files: a comment mark joined to the file name, TIME lines that shift the arrivals after them,
 END, and the flags -padd (turns) and -addsat (seconds). Each moves arrivals by microseconds to a minute. The reader
 applies them and gives PINT plain lines. The noise of the release lies in separate files: a factor and an added error
-for each receiver group, and power laws for red noise and for the dispersion.
+for each receiver group, power laws for red, dispersion and scattering noise, and one dip.
 """
 
 from __future__ import annotations
@@ -22,7 +22,9 @@ import numpy as np
 from .timing import DAY, YEAR, Arrivals, from_pint, ordered, quadratures
 
 REFERENCE_MHZ = 1400.0
-KINDS = {"red_noise": ("red", 0.0), "dm_gp": ("dm", 2.0), "chrom_gp": ("chrom", 4.0)}
+# A power law by its name in the noise files: its kind in the dictionaries of counts, the power of the wavelength.
+KINDS = {"red_noise": ("red", 0.0), "rn": ("red", 0.0), "dm_gp": ("dm", 2.0), "cn_4.0_gp": ("chrom", 4.0)}
+DIP = re.compile(r"(expd-([0-9.]+)_\d+_\d+)_log10_Amp")
 
 
 def flags(words: list[str]) -> dict[str, str]:
@@ -47,8 +49,8 @@ def arrival_lines(text: str, spin: Decimal) -> list[str]:
         if words[0] == "TIME":
             shift += Decimal(words[1])
             continue
-        if words[0].isupper() and words[0].isalpha():
-            raise ValueError(f"unknown command {words[0]}")
+        if len(words) < 5 or not re.fullmatch(r"[0-9.]+", words[1]):
+            raise ValueError(f"neither an arrival nor a known command: {line[:60]}")
         held = flags(words[5:])
         with localcontext(prec=40):
             seconds = shift + Decimal(held.get("addsat", "0")) + Decimal(held.get("padd", "0")) / spin
@@ -87,27 +89,38 @@ def power_law(span_days: float, count: int, amplitude: float, slope: float) -> t
 
 def with_noise(data: Arrivals, groups: np.ndarray, radio_mhz: np.ndarray, source: Path) -> Arrivals:
     """DATA with the noise that the release fitted. SOURCE is the file of the pulsar; the counts of frequencies lie in
-    files beside it."""
-    values = json.loads(source.read_text())
+    files beside it. A name in the file that is not read here is an error, since DR2full and DR2new name alike things
+    differently."""
     name = source.name.removesuffix("_noise.json")
-    sigma = np.array(data.sigma)
-    for group in np.unique(groups):
-        here = groups == group
-        factor, added = (values[f"{name}_{group}_{key}"] for key in ("efac", "log10_tnequad"))
-        sigma[here] = np.hypot(factor * sigma[here], 10**added)
+    values = {k.removeprefix(f"{name}_"): float(v) for k, v in json.loads(source.read_text()).items()}
+    sigma, residual = np.array(data.sigma), np.array(data.residual)
+    here = set(np.unique(groups))
+    for group in {k.removesuffix("_efac") for k in values if k.endswith("_efac")}:
+        factor, added = values.pop(f"{group}_efac"), values.pop(f"{group}_log10_tnequad")
+        sigma[groups == group] = np.hypot(factor * sigma[groups == group], 10**added)
+        here.discard(group)
+    if here:
+        raise ValueError(f"no white noise for {sorted(here)}")
     bases, variances = [data.basis], [data.variance]
     for key, (kind, power) in KINDS.items():
-        if f"{name}_{key}_log10_A" not in values:
+        if f"{key}_log10_A" not in values:
             continue
         count = json.loads((source.parent / f"{kind}_dict.json").read_text())[name]
-        f, variance = power_law(
-            float(np.ptp(data.days)), count, values[f"{name}_{key}_log10_A"], values[f"{name}_{key}_gamma"]
-        )
+        law = values.pop(f"{key}_log10_A"), values.pop(f"{key}_gamma")
+        f, variance = power_law(float(np.ptp(data.days)), count, *law)
         waves = np.hstack([quadratures(data.days, x) for x in f])
         bases.append(waves * ((REFERENCE_MHZ / radio_mhz) ** power)[:, None])
         variances.append(np.repeat(variance, 2))
+    for dip in [m for m in map(DIP.fullmatch, list(values)) if m]:
+        # A sudden early arrival that decays over tau days, as after the event of J1713+0747 in 2016.
+        size, tau, start = (values.pop(f"{dip[1]}_{k}") for k in ("log10_Amp", "log10_tau", "t0"))
+        after = data.days - start
+        decay = np.where(after >= 0, np.exp(-np.maximum(after, 0) / 10**tau), 0.0)
+        residual += 10**size * decay * (REFERENCE_MHZ / radio_mhz) ** float(dip[2])
+    if values:
+        raise ValueError(f"noise of {name} that is not read: {sorted(values)}")
     basis, variance = ordered(np.hstack(bases), np.concatenate(variances))
-    return replace(data, sigma=sigma, basis=basis, variance=variance)
+    return replace(data, residual=residual, sigma=sigma, basis=basis, variance=variance)
 
 
 def without_empty(data: Arrivals) -> Arrivals:

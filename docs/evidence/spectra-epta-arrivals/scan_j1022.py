@@ -25,9 +25,37 @@ from spectra import epta, timing  # noqa: E402
 SCAN_SEED = 42828
 PULSAR = "J1022+1001"
 NANOGRAV_SPAN = 2027.4  # days; its resolution sets the windows
+NANOGRAV_DAYS = (57028.3, 59055.8)
 SEEN = {"196 d": (196.2, 1.991), "31 d": (30.875, 2.373)}  # period (d), amplitude (microseconds) in NANOGrav
 PLANTED_PERIOD, PLANTED_US = 300.0, 4.257
 NULLS, TRIALS, BLOCK = 2000, 200, 250
+
+
+def windows(marginal: timing.Marginal) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    days, residual = marginal.data.days, marginal.data.residual[:, None]
+    for name, (period, size) in SEEN.items():
+        fine = np.linspace(1 / period - 1 / NANOGRAV_SPAN, 1 / period + 1 / NANOGRAV_SPAN, 201)
+        near, amplitudes = (x[:, 0] for x in timing.Scan(marginal, fine, floor=ps.FLOOR)(residual))
+        i = int(np.nanargmax(near))
+        wave = timing.quadratures(days, 1 / period)
+        out[name] = {
+            "statistic": float(near[i]),
+            "period_days": float(1 / fine[i]),
+            "amplitude_us": 1e6 * float(amplitudes[i]),
+            "steady_signal_would_give": float(np.trace(marginal.inner(wave, wave)) / 2 * (1e-6 * size) ** 2),
+        }
+    return out
+
+
+def during(data: timing.Arrivals, first: float, last: float) -> timing.Arrivals:
+    """The arrivals of these days with the model columns that they still determine."""
+    keep = (data.days >= first) & (data.days <= last)
+    design, sigma = data.design[keep], data.sigma[keep]
+    held = ps.independent(design, sigma)
+    names = tuple(data.names[i] for i in held)
+    basis = data.basis[keep]
+    return timing.Arrivals(data.days[keep], data.residual[keep], sigma, design[:, held], names, basis, data.variance)
 
 
 def measure(data: timing.Arrivals, rng: np.random.Generator) -> dict[str, Any]:
@@ -51,19 +79,8 @@ def measure(data: timing.Arrivals, rng: np.random.Generator) -> dict[str, Any]:
             "p": float((1 + (peaks >= statistic[best]).sum()) / (1 + NULLS)),
             "named": bool(timing.named(statistic[:, None], drop, least=least)[0]),
         },
-        "windows": {},
     }
-    for name, (period, size) in SEEN.items():
-        fine = np.linspace(1 / period - 1 / NANOGRAV_SPAN, 1 / period + 1 / NANOGRAV_SPAN, 201)
-        near, amplitudes = (x[:, 0] for x in timing.Scan(marginal, fine, floor=ps.FLOOR)(data.residual[:, None]))
-        i = int(np.nanargmax(near))
-        wave = timing.quadratures(data.days, 1 / period)
-        out["windows"][name] = {
-            "statistic": float(near[i]),
-            "period_days": float(1 / fine[i]),
-            "amplitude_us": 1e6 * float(amplitudes[i]),
-            "steady_signal_would_give": float(np.trace(marginal.inner(wave, wave)) / 2 * (1e-6 * size) ** 2),
-        }
+    out["windows"] = windows(marginal)
     phase = rng.uniform(0, 2 * np.pi, TRIALS)
     waves = timing.quadratures(data.days, 1 / PLANTED_PERIOD) @ np.stack([np.cos(phase), np.sin(phase)])
     planted = data.residual[:, None] + 1e-6 * PLANTED_US * waves
@@ -88,6 +105,11 @@ def score(record: dict[str, Any]) -> list[str]:
                 f"least {version['least']:.1f}"
             )
         lines.append(f"  highest peak {version['published']}; planted {version['planted']}")
+    for name, w in record["DR2new, NANOGrav years"]["windows"].items():
+        lines.append(
+            f"in the years of NANOGrav, {name}: {w['statistic']:.1f}; a steady signal would give "
+            f"{w['steady_signal_would_give']:.0f}"
+        )
     at = new["windows"]
     for name, holds in (
         ("G1", at["196 d"]["statistic"] < new["least"]),
@@ -114,10 +136,12 @@ def main() -> None:
     import pint.logging
 
     pint.logging.setup("ERROR")
-    record = {
+    record: dict[str, Any] = {
         version: measure(epta.arrivals(a.release, PULSAR, version), np.random.default_rng([SCAN_SEED, i]))
         for i, version in enumerate(("DR2new", "DR2full"))
     }
+    shared = during(epta.arrivals(a.release, PULSAR, "DR2new"), *NANOGRAV_DAYS)
+    record["DR2new, NANOGrav years"] = {"arrivals": len(shared.days), "windows": windows(timing.Marginal(shared))}
     a.out.write_text(json.dumps(record, indent=1, allow_nan=False) + "\n")
 
 

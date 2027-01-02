@@ -40,7 +40,7 @@ def test_time_padd_and_addsat_shift_and_end_stops() -> None:
 
 
 def test_an_unknown_command_is_refused() -> None:
-    with pytest.raises(ValueError, match="unknown command SKIP"):
+    with pytest.raises(ValueError, match="neither an arrival nor a known command: SKIP"):
         epta.arrival_lines(f"SKIP\nx {TAIL}\n", SPIN)
 
 
@@ -84,3 +84,42 @@ def test_arrivals_about_half_a_turn_are_rejoined() -> None:
     require(np.ptp(folded) > 0.9 * turn)
     got = epta.rejoin(folded, np.ones(4), turn)
     require(np.diff(got) == pytest.approx(np.full(3, 1e-4)))
+
+
+@pytest.mark.parametrize("line", ["T2EFAC -sys A 1.2", "time 1", "JUMP", "x not-a-frequency 55000 1 g -group A"])
+def test_a_command_that_is_not_applied_is_refused(line: str) -> None:
+    with pytest.raises(ValueError, match="neither an arrival"):
+        epta.arrival_lines(f"{line}\n", SPIN)
+
+
+def noisy(tmp_path: Path, extra: dict[str, float]) -> timing.Arrivals:
+    n = 40
+    t = np.linspace(0, 1000, n)
+    data = timing.Arrivals(
+        t, np.zeros(n), np.full(n, 1e-6), np.ones((n, 1)), ("Offset",), np.zeros((n, 0)), np.zeros(0)
+    )
+    (tmp_path / "P_noise.json").write_text(json.dumps({"P_A_efac": 1.0, "P_A_log10_tnequad": -9.0, **extra}))
+    for kind in ("red", "chrom"):
+        (tmp_path / f"{kind}_dict.json").write_text(json.dumps({"P": 2}))
+    return epta.with_noise(data, np.full(n, "A"), np.full(n, 700.0), tmp_path / "P_noise.json")
+
+
+def test_both_names_of_red_noise_give_the_same_noise(tmp_path: Path) -> None:
+    long, short = (noisy(tmp_path, {f"P_{key}_log10_A": -13.0, f"P_{key}_gamma": 2.0}) for key in ("red_noise", "rn"))
+    require(long.basis.shape == (40, 4) and np.array_equal(long.basis, short.basis))
+    require(np.array_equal(long.variance, short.variance))
+
+
+def test_scattering_grows_with_the_fourth_power_and_a_dip_starts_at_its_day(tmp_path: Path) -> None:
+    law = {"P_cn_4.0_gp_log10_A": -13.0, "P_cn_4.0_gp_gamma": 2.0}
+    require(15 < np.abs(noisy(tmp_path, law).basis).max() <= 16)
+    dip = {f"P_expd-1.0_490_530_{k}": v for k, v in {"log10_Amp": -6.0, "log10_tau": 1.0, "t0": 500.0}.items()}
+    got = noisy(tmp_path, dip)
+    require(np.all(got.residual[got.days < 500] == 0))
+    first = got.days >= 500
+    require(got.residual[first][0] == pytest.approx(2e-6 * np.exp(-(got.days[first][0] - 500) / 10)))
+
+
+def test_noise_that_is_not_read_is_an_error(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="not read"):
+        noisy(tmp_path, {"P_band_noise_log10_A": -13.0})
