@@ -33,6 +33,7 @@ STEP = 0.02
 GAIN = 0.01
 ROUNDS = 40
 TRIES = 8
+LIKELIHOOD_SLACK = 1e-4
 GOLDEN = (math.sqrt(5) - 1) / 2
 SHARED = {("c",), ("r",), ("kappa",), ("m",)}
 Free = list[tuple[Any, tuple[int, ...]]]
@@ -178,6 +179,14 @@ def run(path: Path) -> None:
     path.write_text(json.dumps(out) + "\n", encoding="utf-8")
 
 
+def compare(found: dict[str, float], kept: dict[str, float], what: str) -> None:
+    """Distances within 1e-9; the log-likelihood, a sum near 1e4 to 1e5, within LIKELIHOOD_SLACK."""
+    require(found.keys() == kept.keys(), f"{what}: keys differ")
+    for key, value in found.items():
+        slack = LIKELIHOOD_SLACK if key == "log_likelihood" else 1e-9
+        require(abs(value - kept[key]) <= slack, f"{what} {key}: {value} differs from the retained {kept[key]}")
+
+
 def check(path: Path) -> None:
     retained = json.loads(path.read_text(encoding="utf-8"))
     models, fits = ghost_residual.load_models(), combinations()
@@ -185,12 +194,12 @@ def check(path: Path) -> None:
     for name, (rungs, params) in fits.items():
         model, kept = models[name], retained[name]
         require(kept["rungs"] == rungs and len(kept["ends"]) == STARTS, f"{name}: rungs or starts differ")
-        ghost_residual.same(score(model, params), kept["search"], f"{name} search")
+        compare(score(model, params), kept["search"], f"{name} search")
         for start, end in enumerate(kept["ends"]):
             found = [ghost_residual.decode(p) for p in end["params"]]
             ghost_residual.require_parameters(model, found, rungs, f"{name} end {start}")
             scores = {key: value for key, value in end.items() if key != "params"}
-            ghost_residual.same(score(model, found), scores, f"{name} end {start}")
+            compare(score(model, found), scores, f"{name} end {start}")
         tops = [end["log_likelihood"] for end in kept["ends"]]
         require(max(tops) >= kept["search"]["log_likelihood"], f"{name}: every end lies below the search")
         held = [end["held"] for end in kept["ends"]]
@@ -217,6 +226,14 @@ def self_test() -> None:
     for start in (0.5, 4.0, 7.9):
         found, _ = climb(Coin(), [{("kappa",): start}], ["1b"])
         require(abs(found[0][("kappa",)] - 5.6) < 0.01, f"from {start} the climb ends at {found[0]}")
+    kept = {"log_likelihood": -44924.6, "held": 0.0238}
+    compare({"log_likelihood": -44924.6 + 1e-6, "held": 0.0238}, kept, "self-test")
+    for changed in ({"log_likelihood": -44924.5}, {"held": 0.0238 + 1e-8}):
+        try:
+            compare({**kept, **changed}, kept, "self-test")
+        except SystemExit:
+            continue
+        raise SystemExit(f"self-test: {changed} passes")
     print("ghost_maximum self-test: pass")
 
 
