@@ -112,6 +112,7 @@ def with_noise(data: Arrivals, groups: np.ndarray, radio_mhz: np.ndarray, source
         bases.append(waves * ((REFERENCE_MHZ / radio_mhz) ** power)[:, None])
         variances.append(np.repeat(variance, 2))
     for dip in [m for m in map(DIP.fullmatch, list(values)) if m]:
+        # "expd-1.0" joins the kind and the power of the wavelength; the data fix the sense (README of the evidence).
         # A sudden early arrival that decays over tau days, as after the event of J1713+0747 in 2016.
         size, tau, start = (values.pop(f"{dip[1]}_{k}") for k in ("log10_Amp", "log10_tau", "t0"))
         after = data.days - start

@@ -49,7 +49,7 @@ E2 and E4 rested on a wrong reading. The published `TRES` and parameters belong 
 | 196.2 days | 1.99 microseconds, statistic 16.6 | 3.1, not 451 | 5.4, not 250 | 4.3, not 66 |
 | 30.9 days | 2.37 microseconds, 21.7 | 4.1, not 1,906 | 4.6, not 997 | 9.5, not 2,019 |
 
-The least statistic that 1 percent of the noise reaches is 21.0 and 21.2. The column for the years of NANOGrav was added after the predictions, on the advice of a reader.
+The least statistic that 1 percent of the noise reaches is 21.0 and 21.2. The column for the years of NANOGrav was added after the predictions, on the advice of a reader. All numbers are in the record.
 
 | Id | Found | Holds |
 |---|---|---|
@@ -59,7 +59,7 @@ The least statistic that 1 percent of the noise reaches is 21.0 and 21.2. The co
 | G4, no name for the published residuals of `DR2new` | none; the highest peak, 20.7 at 34.5 days, is reached by 1.1 percent of the noise | yes, closely |
 
 - **What this excludes.** A sinusoid that keeps its amplitude, and one that is there only in the years of NANOGrav. The power then belongs to the NANOGrav arrivals or to what their model leaves in them. `hypothesis:` solar wind, since the pulsar lies 0.06 degrees from the ecliptic: the NANOGrav file sets its density to zero and fits the dispersion of each epoch, and the EPTA file fits 9.7 per cubic centimeter.
-- **The noise could hide a signal, and does not here.** The release fitted its noise to these same residuals, and red noise can swell to take a slow sinusoid. A reader planted the 196-day signal and fitted the noise again: the statistic fell from 451 to 44, still twice the threshold, and the slope of the red noise went from 2.9 to 0. The published slope is 2.9. At 30.9 days, beyond the noise's frequencies, it stayed at 1,253. These three numbers are the reader's and are not in the record.
+- **The noise could hide a signal, and does not here.** The release fitted its noise to these same residuals, and red noise can swell to take a slow sinusoid. A reader planted the 196-day signal and fitted the 30 red frequencies, the dispersion and a scale of the errors again: the statistic fell from 451 to 44, still twice the threshold, and the slope of the red noise went from 2.9 to 0. The published slope is 2.9. At 30.9 days, beyond the noise's frequencies, it stayed at 1,253. These three numbers are the reader's and are not in the record.
 
 - **G3 could hardly fail:** the planted signal has an expected statistic of 1,700 and 290 against a threshold of 21.
 
@@ -69,5 +69,7 @@ The least statistic that 1 percent of the noise reaches is 21.0 and 21.2. The co
 "$PYTHON" reproduce.py --score DR2new.json
 "$PYTHON" scan_j1022.py --score j1022.json
 "$PYTHON" reproduce.py RELEASE --version DR2new --out DR2new.json     # RELEASE/DR2new and RELEASE/noisefiles; about a minute on 3 cores
-"$PYTHON" scan_j1022.py RELEASE --out j1022.json                      # half a minute
+"$PYTHON" scan_j1022.py RELEASE --nanograv NANOGRAV --out j1022.json                      # half a minute
 ```
+
+A second run of the scan gave every number again within 2 parts in a million; the inputs were equal to the bit, and rounding in a nearly degenerate fit makes the rest.

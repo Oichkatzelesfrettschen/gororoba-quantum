@@ -2,84 +2,96 @@
  "DR2new": {
   "arrivals": 1804,
   "span_years": 10.083432700262778,
-  "drop": 6.744386715706052,
-  "least": 20.99012522339012,
+  "drop": 6.744386673517824,
+  "least": 20.990125123126084,
   "published": {
-   "statistic": 20.652490025614277,
+   "statistic": 20.652487808783263,
    "period_days": 34.527879316602935,
-   "amplitude_us": 0.2453674012024741,
+   "amplitude_us": 0.2453673898509317,
    "p": 0.010994502748625687,
    "named": false
   },
   "windows": {
    "196 d": {
-    "statistic": 3.056890144566853,
+    "statistic": 3.0568908810221767,
     "period_days": 183.75226586102718,
-    "amplitude_us": 0.2664864375255654,
-    "steady_signal_would_give": 451.3951868687483
+    "amplitude_us": 0.26648645342920696,
+    "steady_signal_would_give": 451.3951821400782
    },
    "31 d": {
-    "statistic": 4.132948727507915,
+    "statistic": 4.132947818476982,
     "period_days": 30.411861874628027,
-    "amplitude_us": 0.11416074029514524,
-    "steady_signal_would_give": 1905.6713492249448
+    "amplitude_us": 0.11416072793922719,
+    "steady_signal_would_give": 1905.671248182813
    }
   },
   "planted": {
    "trials": 200,
    "named": 200,
    "named_right": 200,
-   "median_statistic": 1716.1861277093399
+   "median_statistic": 1716.1861324877864
   }
  },
  "DR2full": {
   "arrivals": 2445,
   "span_years": 24.45941071948238,
-  "drop": 5.770412196851846,
-  "least": 21.191352452437094,
+  "drop": 5.770412084988553,
+  "least": 21.191352651347675,
   "published": {
-   "statistic": 20.615414888348848,
+   "statistic": 20.615414539185824,
    "period_days": 45.89280701348085,
-   "amplitude_us": 0.2471591478214133,
+   "amplitude_us": 0.24715914654868779,
    "p": 0.01649175412293853,
    "named": false
   },
   "windows": {
    "196 d": {
-    "statistic": 4.277958480245381,
+    "statistic": 4.2779581388830525,
     "period_days": 178.88823529411764,
-    "amplitude_us": 0.5379520145521516,
-    "steady_signal_would_give": 66.16835245016941
+    "amplitude_us": 0.5379519934928267,
+    "steady_signal_would_give": 66.16835245403438
    },
    "31 d": {
-    "statistic": 9.546710172612151,
+    "statistic": 9.54670973722638,
     "period_days": 30.988259842870512,
-    "amplitude_us": 0.1543438442839746,
-    "steady_signal_would_give": 2019.3310245567252
+    "amplitude_us": 0.1543438406216198,
+    "steady_signal_would_give": 2019.3310466561968
    }
   },
   "planted": {
    "trials": 200,
    "named": 200,
    "named_right": 200,
-   "median_statistic": 286.5458118958712
+   "median_statistic": 286.54581041560186
   }
  },
  "DR2new, NANOGrav years": {
   "arrivals": 921,
   "windows": {
    "196 d": {
-    "statistic": 5.3904866503506845,
+    "statistic": 5.390483574548904,
     "period_days": 178.88823529411764,
-    "amplitude_us": 0.46662036147371405,
-    "steady_signal_would_give": 250.04603267264892
+    "amplitude_us": 0.4666202831634389,
+    "steady_signal_would_give": 250.04600386870823
    },
    "31 d": {
-    "statistic": 4.642727485480934,
+    "statistic": 4.6427364176011325,
     "period_days": 30.439257983220863,
-    "amplitude_us": 0.1569301164031856,
-    "steady_signal_would_give": 997.3174528847717
+    "amplitude_us": 0.15693029884672788,
+    "steady_signal_would_give": 997.3170027032082
    }
+  }
+ },
+ "NANOGrav": {
+  "196 d": {
+   "period_days": 196.2,
+   "statistic": 16.590592082070785,
+   "amplitude_us": 1.9907469238421298
+  },
+  "31 d": {
+   "period_days": 30.875,
+   "statistic": 21.68201049403453,
+   "amplitude_us": 2.3737983025409264
   }
  }
 }
