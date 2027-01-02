@@ -7,10 +7,11 @@ The terms tested on the subjects are the idle padding and its scale, per-qubit r
 the mid-circuit flip and their combination.
 
 With one member left out, the combination lowers the distance of an unseen member from 0.0320 to 0.0247 on
-2026-10-11T152922 and from 0.0482 to 0.0276 on 2026-10-12T055624, so its gain is no fit to shot noise. Two of its terms
+2026-10-11T152922 and from 0.0482 to 0.0276 on 2026-10-12T055624, so its gain carries over to
+circuits the refit did not read. Two of its terms
 gain nothing for an unseen member of 2026-10-11T152922 when each stands alone: the CZ factors per coupler (0.0309 to
 0.0310) and the mid-circuit flip (0.0320 to 0.0326). The combination is still two to four times the floor: a term is
-missing. On 055624 one fixed phase on one qubit takes more than half of the rest (0.0120), and a test of it
+missing. These are statements about the best points a coordinate search finds inside the parameter boxes. On 055624 one fixed phase on one qubit takes more than half of the rest (0.0120), and a test of it
 on 152922 fails: [coherent-phase.md](coherent-phase.md).
 
 The fit half alone selects the passing rungs, the composition of rung 5 and the shift of each shuffled control. The held-out
@@ -20,7 +21,7 @@ halves share one law, so the split bounds shot noise alone; the members left out
 Method, inputs and controls are in [PREDICTIONS.md](PREDICTIONS.md), committed before any fit and unchanged. Its two seeds
 serve another study of this repository, so every number here comes from a second split of the same shots, with the seeds
 and the forecasts of [PREDICTIONS-second-split.md](PREDICTIONS-second-split.md); "Two splits" below compares them.
-[result.json](result.json) (sha256 23041b8d75b2706066c2ed11c005d1df20b978e3dfcc04e771a81c6bc036de6f) comes from
+[result.json](result.json) (sha256 98b98276ea209558b98f133c45ad5d9039f1ca0901e8024b480ab09b8721dcf1) comes from
 `scripts/ghost_residual.py`.
 
 ## Results
@@ -87,6 +88,10 @@ In the combination, 11 of 16 members of 152922 and 13 of 16 of 055624 improve. T
 055624 the two members without feed-forward, s1 and s3, keep 0.1488 and 0.1265 where the next worst keeps 0.0332. The
 combination of 020454 reaches its floor on members left out (0.0079).
 
+The refits start from the full fit, which read the member, and take the three finest steps. A rerun of rung 0 and the
+combination from the plain start with every step size gives 0.0482 to 0.0277 on 055624 and 0.0234 to 0.0076 on 020454, so
+the start carries no gain there. It was not run for 152922, for the other rungs, and its parameters are not retained.
+
 ## Two splits
 
 Both splits divide the same counts, so their agreement bounds the noise of the division and adds no evidence on the
@@ -101,11 +106,15 @@ device. The first split's record is `result.json` of commit c6bda4e41.
 | CZ factors on members left out, 152922 | 0.0333 to 0.0314 | 0.0309 to 0.0310 | none made: the gain of the first split does not repeat |
 | Best phase of qubit 93, 055624 | -0.408 rad; held TV 0.0099 at -0.4 | -0.365 rad; 0.0120 at -0.4 | -0.46 to -0.36 and at most 0.012: holds, narrowly |
 | Phase of -0.4 rad on 152922 against the best angle | 9.5 below in log-likelihood | 24.8 below | 5 or more below: holds |
+
+PREDICTIONS-second-split.md gives 14:50Z as its time of writing; its commit, fa6286f06, is of 14:46:34Z. The commit time
+orders it before the fits.
+
 ## Parameters
 
 The parameter column counts the fitted parameters that enter a law. A factor on a calibrated rate of 0 is left out
-(e10 of qubit 93 on 020454), as is c or r where no replica uses it. c and r count where a rung holds them at their
-rung 0 values and a replica uses them. Rung 1 holds kappa at 1, which is not counted.
+(e10 of qubit 93 on 020454), as is c or r where no replica uses it. c and r count where a replica uses them, in
+rungs 2 and 3 too: their global stage fits c and r as rung 0 does and arrives at the same values. Rung 1 holds kappa at 1, which is not counted.
 
 Fitted parameters at a bound of their box (`at_bounds` in result.json):
 
@@ -113,8 +122,9 @@ Fitted parameters at a bound of their box (`at_bounds` in result.json):
 - 055624: 0: 1 of 2, 1: 1 of 2, 1b: 1 of 3, 2: 4 of 7, 3: 2 of 6, 4: 1 of 3, 5: 3 of 13.
 - 020454: 0: 1 of 2, 1: 1 of 2, 1b: 1 of 3, 2: 2 of 4, 3: 1 of 5, 4: 2 of 3, 5: 1 of 8.
 
-A coupler factor on the thermal-relaxation floor gives the same channel as factor 0, so its value is an upper bound
-and not a measurement (`cz_upper_bounds` in result.json).
+A coupler factor on the thermal-relaxation floor gives the same channel as factor 0. The counts cannot tell apart any
+factor from 0 to the point where depolarizing starts, which lies at or above the value listed, so the value is no
+measurement and no bound (`cz_on_relaxation_floor` in result.json).
 
 - 152922: rung 3: (0, 1) 0.250, (1, 2) 0.366, (105, 106) 0.316, (152, 153) 0.326, (2, 3) 0.250, (79, 93) 0.432, (92, 93) 0.262; rung 5: (105, 106) 0.316, (2, 3) 0.250, (92, 93) 0.262.
 - 055624: rung 3: (73, 79) 0.250, (79, 93) 0.432; rung 5: (73, 79) 0.262, (92, 93) 0.279.
@@ -128,7 +138,9 @@ they carry the rung 0 values of c and r. In rung 5 they carry rung 5's global c,
 ## Controls
 
 Rungs 2 and 3 move the fitted effective rates (factor times calibrated error) cyclically among the elements of a group
-with the group's rate sum kept; an element of calibrated rate 0 stays out of the cycle. The moved-idle and moved-flip
+with the group's rate sum kept; an element of calibrated rate 0 stays out of the cycle. A moved rate can ask for a
+factor outside the box that bounds the fit. With those factors cut to the box, the best shift still stays above its rung on
+the fit half in all nine cases (the cut matters most on rung 2 of 152922, 0.0500 to 0.0410, against 0.0257 for the rung; not in result.json). The moved-idle and moved-flip
 placebos of rungs 1, 1b and 4, and so of rung 5, separate less (`control.limit` in result.json):
 
 - Rungs 1 and 1b: the moved idle changes the qubit that idles and the time it idles at once, since it lands in one
@@ -193,6 +205,8 @@ rung 5.
 ```
 
 `--check` recomputes every retained field but the platform at the retained parameters, with floats within 1e-9 (gate
-core-786); it repeats no refit. `tests/test_ghost_residual.py` runs the whole procedure on counts drawn from a stand-in law
+core-786). It refits c and r for the two refit entries of the transfer table and repeats no other fit, so it tests the
+scores of the retained parameters and not that they are the best ones. A factor on a calibrated rate of 0 enters no law, and
+a change to it inside its box passes. `tests/test_ghost_residual.py` runs the whole procedure on counts drawn from a stand-in law
 with known rates: the combination reaches its floor there, on shots held out and on members left out, and twelve
 corruptions of that record are rejected.

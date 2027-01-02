@@ -71,6 +71,20 @@ def test_an_error_is_known_by_its_content() -> None:
     require(ghost_residual.channel_key(again) == ghost_residual.channel_key(errors[0]), "equal errors have two keys")
 
 
+def test_a_custom_gate_is_refused() -> None:
+    from qiskit import QuantumCircuit
+    from qiskit.circuit import Gate
+    from qiskit_aer.noise import QuantumError
+
+    gate = Gate("foo", 1, [])
+    gate.definition = QuantumCircuit(1)
+    gate.definition.x(0)
+    circuit = QuantumCircuit(1)
+    circuit.append(gate, [0])
+    with pytest.raises(SystemExit, match="custom"):
+        ghost_residual.channel_key(QuantumError([(circuit, 1.0)]))
+
+
 def worker_of(_: Any) -> int:
     time.sleep(0.05)
     return os.getpid()

@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import copy
 import functools
+import hashlib
 import io
 import json
 import math
@@ -63,7 +64,7 @@ PROBABILITY_FLOOR = 1e-12
 KRAUS_SLACK = 1e-6
 # Entries a worker keeps; a run of 16 replicas uses under 1,000 at once, and workers live as long as the run.
 CHANNEL_LIMIT = 4096
-CHANNELS: dict[tuple[Any, ...], np.ndarray] = {}
+CHANNELS: dict[bytes, np.ndarray] = {}
 STEPS = (1.0, 0.5, 0.25, 0.125, 0.0625, 0.03125)
 # Bounds and the linear step unit of each parameter kind; factor kinds (unit None) step in natural log.
 KINDS: dict[str, tuple[float, float, float | None]] = {
@@ -217,15 +218,24 @@ def law(item: Item) -> list[float]:
     return [float(v) for v in dynamic_density.probabilities(circuit, noise)]
 
 
-def channel_key(error: Any) -> tuple[Any, ...]:
-    """The content of a quantum error: each term's probability, gates, qubits and parameters, bit for bit."""
-    return tuple(
+def complete_name(operation: Any) -> str:
+    """The operation's name, refused where name and parameters leave its action open (a custom gate's definition)."""
+    from qiskit.circuit import Gate, Instruction
+
+    custom = type(operation) in (Gate, Instruction) and not any(isinstance(p, np.ndarray) for p in operation.params)
+    require(not custom, f"gate {operation.name} is custom, and a cache key would not hold its definition")
+    return str(operation.name)
+
+
+def channel_key(error: Any) -> bytes:
+    """A digest of a quantum error's content: each term's probability, gates, qubits and parameters, bit for bit."""
+    content = tuple(
         (
             float(probability),
             circuit.num_qubits,
             tuple(
                 (
-                    instruction.operation.name,
+                    complete_name(instruction.operation),
                     tuple(circuit.find_bit(q).index for q in instruction.qubits),
                     tuple(p.tobytes() if isinstance(p, np.ndarray) else p for p in instruction.operation.params),
                 )
@@ -234,6 +244,8 @@ def channel_key(error: Any) -> tuple[Any, ...]:
         )
         for circuit, probability in zip(error.circuits, error.probabilities, strict=True)
     )
+    # repr writes a float with every bit, and a digest keeps an entry small: the content itself takes about 10 kB.
+    return hashlib.sha256(repr(content).encode()).digest()
 
 
 def cached_channels(dynamic_density: Any) -> None:
@@ -262,7 +274,7 @@ def cached_channels(dynamic_density: Any) -> None:
     evolution.cached = True
 
 
-@functools.lru_cache(maxsize=8)
+@functools.lru_cache(maxsize=16)
 def gate_noise(snapshot: str) -> Any:
     """The noise model of a snapshot given as JSON; readout errors are replaced for each law. One takes 3.8 MB."""
     return calibration_snapshot.noise_model(json.loads(snapshot))[1]
@@ -757,8 +769,8 @@ def cz_channel(pair: str, factor: float, qargs: tuple[int, int]) -> np.ndarray:
     return np.asarray(SuperOp(noise._local_quantum_errors["cz"][qargs].to_quantumchannel()).data)
 
 
-def cz_upper_bounds(model: Model, found: dict[Name, set[float]]) -> list[list[Any]]:
-    """Coupler factors on the relaxation floor: factor 0 gives the same channel, so the value only bounds it."""
+def cz_on_relaxation_floor(model: Model, found: dict[Name, set[float]]) -> list[list[Any]]:
+    """Coupler factors with the channel of factor 0: the counts cannot tell any factor from 0 up to this value apart."""
     out = []
     for name, values in sorted(found.items(), key=lambda item: str(item[0])):
         if name[0] != "cz":
@@ -788,7 +800,7 @@ def entry(model: Model, params: list[Params], rungs: list[str]) -> dict[str, Any
         "rungs": rungs,
         "parameters": len(found),
         "at_bounds": at_bounds(found),
-        "cz_upper_bounds": cz_upper_bounds(model, found),
+        "cz_on_relaxation_floor": cz_on_relaxation_floor(model, found),
         "fit": float(np.mean(fit_distances(model, params))),
         "held": float(np.mean(held)),
         "held_per_replica": [round(v, 12) for v in held],
@@ -1160,7 +1172,7 @@ def report(path: Path) -> None:
                 f"  {rung:>2} {'+'.join(row['rungs']):8} k={row['parameters']:3} held {row['held']:.5f} "
                 f"floor {row['floor']:.5f} p95 {row['p95']:.5f} ratio {row['held'] / row['floor']:.2f} "
                 f"control {control} unidentified {row['unidentified_groups']} at bounds {len(row['at_bounds'])} "
-                f"cz upper bounds {len(row['cz_upper_bounds'])}{left_out}"
+                f"cz on relaxation floor {len(row['cz_on_relaxation_floor'])}{left_out}"
             )
         for label, row in record.get("transfer", {}).items():
             print(f"  transfer {label}: {row['held']:.5f}")

@@ -140,8 +140,13 @@ def run(path: Path) -> None:
     items = [(name, phi) for short, grid in RUNS.items() for name in fitted if short in name for phi in grid]
     # One angle at a time, since the number of steps to a maximum differs tenfold between angles and each fit fills the
     # pool with the laws of its 16 replicas.
-    # Each finished angle is kept beside the record, bound to the fits it starts from, so a run that is stopped resumes.
-    source = hashlib.sha256(SOURCE.read_bytes()).hexdigest()
+    # Each finished angle is kept beside the record, so a run that is stopped resumes. Its key binds the fits it starts
+    # from and every module that computes a law or a fit, so an edit to one of them discards the kept angles.
+    import dynamic_density  # noqa: F401  (a law loads it, and its bytes belong to the key)
+
+    files = {Path(f).resolve() for m in list(sys.modules.values()) if (f := getattr(m, "__file__", None))}
+    read = [SOURCE, *sorted(f for f in files if f.is_relative_to(ROOT))]
+    source = hashlib.sha256(b"".join(hashlib.sha256(f.read_bytes()).digest() for f in read)).hexdigest()
     kept = path.with_suffix(".rows.jsonl")
     lines = [json.loads(line) for line in kept.read_text(encoding="utf-8").splitlines()] if kept.exists() else []
     done = {(line["run"], line["row"]["phi"]): line["row"] for line in lines if line["source"] == source}

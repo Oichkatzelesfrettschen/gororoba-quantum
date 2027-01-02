@@ -34,7 +34,8 @@ order, so the other 14 members bound the size of phi and these two give its sign
 
 ## Predictions
 
-The first five rows were written before the run on the first split, outside this repository. The last two stand in
+The first five rows were written before the run on the first split, outside this repository, so its history cannot show
+their date. The last two stand in
 [PREDICTIONS-second-split.md](PREDICTIONS-second-split.md).
 
 | Prediction | Outcome |
@@ -43,13 +44,14 @@ The first five rows were written before the run on the first split, outside this
 | phi = 0.35 stays at 0.022 or above | first split: holds (0.0420) |
 | 020454 does not improve by more than 0.001 | first split: holds (0.0066 to 0.0076) |
 | On 152922, with the retained parameters fixed, the four members that measure qubit 93 gain more than 10 in log-likelihood, with the maximum in -0.6 to -0.2 | first split: fails (best at -0.2 with a gain of 4.2, and -0.4 loses 5.3) |
-| A phase in proportion to the delay (a static detuning of qubit 93) explains the same error | first split: fails, held TV 0.0253 against 0.0230 for the combination without the flip; this run is not retained |
+| A phase in proportion to the delay (a static detuning of qubit 93) explains the same error | fails in a trial run on the first split that left no record and no script, so it counts as a lead |
 | Second split: the maximum lies in -0.46 to -0.36, and the held TV at -0.4 is at most 0.012 | holds by a narrow margin on both counts: -0.365 and 0.01199 |
 | Second split: on 152922, -0.4 stays below the best angle by 5 or more | holds: by 24.8, with the best angle at -0.1 and a gain of 0.1 |
 
-The scan of 152922 (`scan` in phase.json) changes by 113 over -0.6 to 0, so those circuits see the phase. They were fitted
-without it, which favors small angles. A constant phase near -0.4 rad on this qubit over both days is disfavored in both
-splits. What remains is a phase of that schedule or that hour. Frame phases of this size have a known source on these
+The scan of 152922 (`scan` in phase.json) changes by 113 over -0.6 to 0, so it can reject large negative angles; it
+gives no evidence of a phase there. The fits were made without one, which favors small angles. A constant phase near
+-0.4 rad on this qubit over both days is disfavored in both splits. A phase of that schedule or that hour is a hypothesis
+without a test. Frame phases of this size have a known source on these
 devices: fitted detunings of 5 to 60 kHz on ibm_fez ([atlas_detuning_map](../atlas_detuning_map/README.md)) and an idle
 rotation of 1.13 rad in 4.4 us on ibm_kingston ([ghost-frequency](../ghost-frequency/README.md)).
 
