@@ -11196,12 +11196,12 @@
       ]
     },
     {
-      "id": "ibm-published-t1-is-a-draw-about-a-level-of-the-qubit",
+      "id": "ibm-t1-history-of-a-qubit-predicts-better-than-its-latest-value",
       "domain": "hardware",
       "evidence_class": "exploratory reanalysis",
       "status": "exploratory",
-      "statement": "In 58 calibration snapshots retained with the IBM jobs of 2026-10-11 to 2026-12-31, the median of the earlier T1 values of a qubit of ibm_kingston predicts its next published T1 better than the latest value does, at 17 of 17 snapshots: the median size of the log error is 0.164 against 0.209, a ratio of 0.78. Independent draws about a fixed level give 0.71 to 0.84 and a walk gives more than 1. For T2 the ratio is 0.82, at 14 of 17. The median change of T1 is 0.205 under one day and 0.222 over 45 days, that of T2 0.168 and 0.215, and only T2 drifts beyond a fixed level: 108 of 149 qubits change more past 45 days than within 7, against 83 for T1.",
-      "boundary": "The comparison of the two predictors was predicted in writing before its computation, on snapshots retained for other reasons; the change by days was read after, and the qubits of one snapshot are not independent. With every qubit scored, admitted or not, T1 gives 17 of 17 and 0.79, T2 12 of 17 and 0.86. They follow the days on which jobs ran. The scatter of the fit behind a published value is part of the draw. That T1 fluctuates about a stable mean is known (Carroll et al. 2022); the size in the published values is new here. T1 and T2 only: a faulty qubit or a new readout setting shows in the latest calibration alone.",
+      "statement": "In 58 calibration snapshots retained with the IBM jobs of 2026-10-11 to 2026-12-31, the median of the earlier T1 values of a qubit of ibm_kingston predicts its next published T1 better than the latest value does, at 17 of 17 snapshots: the median size of the log error is 0.164 against 0.209, a ratio of 0.78. Independent draws about a fixed level give 0.71 to 0.84 and a walk gives more than 1. For T2 the ratio is 0.82, at 14 of 17. The median change of T1 is 0.205 under one day and 0.222 over 45 days, that of T2 0.168 and 0.215, and 108 of 149 qubits change their T2 more past 45 days than within 7, where a fixed level gives half. For T1 a drift is not decided: 83 to 92 of 149 by the spans compared.",
+      "boundary": "The comparison of the two predictors was predicted in writing before its computation, but after the changes between the same 58 snapshots had been read. They were retained for other reasons; the change by days was read after, and the qubits of one snapshot are not independent. With every qubit scored, admitted or not, T1 gives 17 of 17 and 0.79, T2 12 of 17 and 0.86. They follow the days on which jobs ran. The scatter of the fit behind a published value is part of the draw. Scatter that returns to a slowly moving mean gives the same result as draws about a level. That T1 fluctuates about a stable mean is known (Carroll et al. 2022); the size in the published values is new here. T1 and T2 only: a faulty qubit or a new readout setting shows in the latest calibration alone.",
       "documents": [
         "docs/evidence/calibration_median_drift/README.md",
         "docs/evidence/calibration_median_drift/PREDICTION-later-snapshots.md",
@@ -11210,7 +11210,7 @@
       "evidence": [
         {
           "path": "docs/evidence/calibration_median_drift/history-or-latest.json",
-          "sha256": "4ddee0a110fab5d0395be588b80bb7ea79ef54b2bec5c1a0c6c155fd100114a9"
+          "sha256": "6bda4d7a079f9390361e733130b193dd6711d57bb208838ba436bcf3c5bf3caa"
         },
         {
           "path": "docs/evidence/calibration_median_drift/later-snapshots.json",

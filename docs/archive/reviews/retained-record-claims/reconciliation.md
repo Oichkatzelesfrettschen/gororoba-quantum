@@ -35,7 +35,7 @@ before its disposition.
 
 | # | Reader | Finding | Disposition |
 |---|---|---|---|
-| 11 | DeepSeek, andorra, Mistral | The table of changes by days shows no slow part of T1: a fixed level gives it too | Fixed: counted by qubit, 83 of 149 change more past 45 days than within 7 for T1 and 108 of 149 for T2. Text and entry claim a drift for T2 alone |
+| 11 | DeepSeek, andorra, Mistral | The table of changes by days shows no slow part of T1: a fixed level gives it too | Fixed: counted by qubit, 83 of 149 change more past 45 days than within 7 for T1 and 108 of 149 for T2. Two more pairs of spans give 90 and 92 for T1, so the text calls its drift not decided and states all three |
 | 12 | DeepSeek | The photon entry omits 37 emulator runs, and its boundary omits 26 jobs without counts or spread | Fixed: 136 acquisitions, every group of jobs named. The two emulator jobs with enough events are no control, and the boundary says so |
 | 13 | DeepSeek | The line entry omits 55 runs of the earlier corpus | Fixed: 189 acquisitions, from the inventory of the scanning script |
 | 14 | DeepSeek, Mistral | Two changes of a length that cancel pass `played_timing.py --check` | Fixed: the record holds a sha256 over every name and length of a folder |
@@ -46,6 +46,23 @@ before its disposition.
 | 19 | Mistral | The comparison of the stars quotes one kind of train of five | Fixed: the largest of the others, 0.00017 (0.00009), stands in the text |
 | 20 | Mistral | The tomography entry is established while its model check fails | Boundary: a preregistered inference has no other status in the schema. It reports the decisions of the rule, and the failure stands in the statement |
 | 21 | Mistral | The verdict on the walk control reads the control that uses later values | Boundary: the verdict stays as predicted. The control without later values stands beside it and is also above 1 |
-| 22 | andorra | The band of H2 was tuned after the fact | Refuted: 3746d2764 commits the band, and the script ran after it |
+| 22 | andorra | The band of H2 was tuned after the fact | Boundary: 3746d2764 commits the band before the script ran, but after the changes between the same snapshots had been read. The entry says so |
 | 23 | andorra | Snapshots of one day can share a calibration | Refuted: a repeated value counts once in `series_of` |
 | 24 | andorra | The check of a changed folder was not run | Run by DeepSeek: a change of one dt gives "differs" |
+| 25 | agy, DeepSeek | The predictions D1 to D3 have wide bands and no term in time | Boundary: they stay as committed. The README says that none of them tests time |
+| 26 | Mistral | Scatter that returns to a moving mean gives the same gain of the history | Fixed: named in the boundary of the entry |
+| 27 | DeepSeek | Leaf covariance on QB16 does not depend on the prepared center, while the shots with all four wrong do | Fixed: both numbers stand in the README |
+
+## The Advisor
+
+The Advisor read d045a5b79 and confirmed rows 2a, 5, 17, 18, 20 and 21. Its findings:
+
+| # | Finding | Disposition |
+|---|---|---|
+| A1 | Gates that the entries cite had not run | Fixed: all 17 run on the final head |
+| A2 | "Only T2 drifts" rests on one of three cuts that were computed | Fixed: the record computes the three, and T1 reads "not decided" |
+| A3 | Tests that the change can reach ran as a selection by hand | Fixed: `ci/pr_checks.sh tests` on the changed paths |
+| A4 | Row 22 was graded too kindly | Fixed: row 22 and the boundary of the entry |
+| A5 | No reader compared the new entries with those on record | Checked: no entry repeats one. The pair claim on the tomography states 0.832 inside a comparison of two runs; the new entry states the verdicts of one |
+| A6 | The time before the change was read from `--write` | Fixed: `--check` timed on both commits |
+| A7 | The id of the T1 entry asserted more than its statement | Fixed: renamed before the merge |

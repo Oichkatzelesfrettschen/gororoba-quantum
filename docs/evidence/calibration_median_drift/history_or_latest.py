@@ -28,6 +28,7 @@ RESULT = HERE / "history-or-latest.json"
 LEAST = 4  # earlier values before a snapshot is predicted
 SPANS = {"under 1 day": 1.0, "1 to 7 days": 7.0, "7 to 45 days": 45.0, "over 45 days": float("inf")}
 WINDOWS = (1, 4, 8)
+CUTS = ((7, 45), (7, 30), (3, 45))  # days; all that were tried
 Series = dict[int, list[tuple[int, float]]]  # qubit -> (snapshot, log value), a repeated value counted once
 
 
@@ -70,20 +71,22 @@ def by_days(series: Series, admitted: list[set[int]], days: list[float]) -> dict
     return {name: [len(found[name]), round(float(np.median(found[name])), 4)] for name in SPANS if found[name]}
 
 
-def qubits_that_drift(series: Series, admitted: list[set[int]], days: list[float]) -> dict[str, int]:
-    """Qubits whose mean squared change is larger over 45 days than within 7; a fixed level gives half."""
-    counts = {"larger over 45 days": 0, "qubits": 0}
+def qubits_that_drift(
+    series: Series, admitted: list[set[int]], days: list[float], within: float, past: float
+) -> dict[str, int]:
+    """Qubits whose mean squared change is larger past the one span than within the other; a fixed level gives half."""
+    counts = {"larger past": 0, "qubits": 0}
     for qubit, rows in series.items():
         near, far = [], []
         for (m, old), (n, new) in itertools.combinations(rows, 2):
             if qubit in admitted[m] and qubit in admitted[n]:
-                if days[n] - days[m] < 7:
+                if days[n] - days[m] < within:
                     near.append((new - old) ** 2)
-                elif days[n] - days[m] >= 45:
+                elif days[n] - days[m] >= past:
                     far.append((new - old) ** 2)
         if min(len(near), len(far)) >= 3:
             counts["qubits"] += 1
-            counts["larger over 45 days"] += float(np.mean(far)) > float(np.mean(near))
+            counts["larger past"] += float(np.mean(far)) > float(np.mean(near))
     return counts
 
 
@@ -146,7 +149,12 @@ def record() -> dict[str, Any]:
     out["after_the_verdicts"] = {
         key: {
             "change_by_days_between": by_days(series_of(kingston, key), admitted, days),
-            "qubits_that_drift": qubits_that_drift(series_of(kingston, key), admitted, days),
+            "qubits_that_drift": {
+                f"past {past} days against within {within}": qubits_that_drift(
+                    series_of(kingston, key), admitted, days, within, past
+                )
+                for within, past in CUTS
+            },
             "every_qubit_scored": compare(series_of(kingston, key), [set(range(len(s["qubits"]))) for s in kingston]),
             "error_by_window": by_window(series_of(kingston, key), admitted),
             "control, a walk from the first values": compare(walk_from_the_start(series_of(kingston, key)), admitted),

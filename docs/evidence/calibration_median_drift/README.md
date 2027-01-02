@@ -95,8 +95,10 @@ None of the three predictions tests time. Read afterwards, over any two snapshot
 | 7 to 45 | 0.208 | 0.193 |
 | over 45 | 0.222 | 0.215 |
 
-A level that never moves would give equal rows. T2 departs from that: 108 of 149 qubits change more past 45 days than within 7. For
-T1, 83 of 149 do, which a fixed level gives too, so its slow part is not shown.
+A level that never moves would give equal rows, and each qubit an even chance to change more over the longer span. Three pairs of
+spans were tried (past 45 days against within 7, past 30 against 7, past 45 against 3). T2 drifts at each: 108, 106 and 103 of 149
+qubits change more over the longer one. T1 is not decided: 83, 90 and 92 of 149. The qubits share the snapshots, so the counts are
+not independent draws.
 
 ## The history of a qubit predicts its next T1 better than its latest value
 

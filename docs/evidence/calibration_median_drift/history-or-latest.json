@@ -100,8 +100,18 @@
     ]
    },
    "qubits_that_drift": {
-    "larger over 45 days": 83,
-    "qubits": 149
+    "past 45 days against within 7": {
+     "larger past": 83,
+     "qubits": 149
+    },
+    "past 30 days against within 7": {
+     "larger past": 90,
+     "qubits": 149
+    },
+    "past 45 days against within 3": {
+     "larger past": 92,
+     "qubits": 149
+    }
    },
    "every_qubit_scored": {
     "snapshots": 17,
@@ -146,8 +156,18 @@
     ]
    },
    "qubits_that_drift": {
-    "larger over 45 days": 108,
-    "qubits": 149
+    "past 45 days against within 7": {
+     "larger past": 108,
+     "qubits": 149
+    },
+    "past 30 days against within 7": {
+     "larger past": 106,
+     "qubits": 149
+    },
+    "past 45 days against within 3": {
+     "larger past": 103,
+     "qubits": 149
+    }
    },
    "every_qubit_scored": {
     "snapshots": 17,
