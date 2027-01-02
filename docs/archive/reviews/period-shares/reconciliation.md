@@ -35,3 +35,11 @@ Pull request 1694, tier T2. All readers had [brief.md](brief.md); the first had 
 | Periods of a narrow range repeat; noise is shared by both strengths | agy, iceman | boundary: the first is said; the second pairs the strengths and enters no error |
 | Names of two parameters and a docstring | agy, vibe | survives: corrected |
 | The record lacks the commit and the digest of the release | iceman | boundary: the README of the folder names the release, and the predictions the commits |
+
+## The Advisor
+
+Read eecdf6297 and found nothing that blocks.
+
+| Finding | Disposition |
+|---|---|
+| No reader has read the repairs after 04e70e545 | survives: the errors that leave out one pulsar, the run with the drawn seed and the two refusals are put to the hosted round |
