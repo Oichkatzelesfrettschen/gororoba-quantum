@@ -43,14 +43,18 @@ class Near:
             for i in range(0, len(s.d59["pixels"]), block)
         ]
 
-    def __call__(self, peak: tuple[int, int], best: int) -> tuple[list[int], bool]:
+    def far(self, peak: tuple[int, int], best: int) -> Any:
+        """The largest distance (px) over the bins of every member from the track of BEST placed on PEAK."""
         t, pixels = self.torch, self.s.d59["pixels"]
         middle = np.array([0.5 * (self.times[0] + self.times[-1])])
         at = self.s.xs.interpolate_tracks(pixels[best : best + 1], self.times, middle)[0, 0]
         track = t.as_tensor(np.rint(pixels[best] - at[None, :]) + np.asarray(peak, dtype=np.float64), device="cuda")
         far = t.cat([(b.double() - track).square().sum(2).sqrt().amax(1) for b in self.blocks])
-        far = t.where(t.isfinite(far), far, t.inf)
-        near = t.nonzero(far <= self.s.xs.MEMBER_TOLERANCE_PX)[:, 0].tolist()
+        return t.where(t.isfinite(far), far, t.inf)
+
+    def __call__(self, peak: tuple[int, int], best: int) -> tuple[list[int], bool]:
+        far = self.far(peak, best)
+        near = self.torch.nonzero(far <= self.s.xs.MEMBER_TOLERANCE_PX)[:, 0].tolist()
         return (near, False) if near else ([int(far.argmin())], True)
 
 
