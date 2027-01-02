@@ -87,10 +87,12 @@ def power_law(span_days: float, count: int, amplitude: float, slope: float) -> t
     return f * DAY, 10 ** (2 * amplitude) / (12 * np.pi**2) * year**-3 * (f / year) ** -slope / span
 
 
-def with_noise(data: Arrivals, groups: np.ndarray, radio_mhz: np.ndarray, source: Path) -> Arrivals:
+def with_noise(
+    data: Arrivals, groups: np.ndarray, radio_mhz: np.ndarray, source: Path, leave_out: tuple[str, ...] = ()
+) -> Arrivals:
     """DATA with the noise that the release fitted. SOURCE is the file of the pulsar; the counts of frequencies lie in
-    files beside it. A name in the file that is not read here is an error, since DR2full and DR2new name alike things
-    differently."""
+    files beside it. LEAVE_OUT names the kinds, such as "red", that the caller fits itself. A name in the file that is
+    not read here is an error, since DR2full and DR2new name alike things differently."""
     name = source.name.removesuffix("_noise.json")
     values = {k.removeprefix(f"{name}_"): float(v) for k, v in json.loads(source.read_text()).items()}
     sigma, residual = np.array(data.sigma), np.array(data.residual)
@@ -107,6 +109,8 @@ def with_noise(data: Arrivals, groups: np.ndarray, radio_mhz: np.ndarray, source
             continue
         count = json.loads((source.parent / f"{kind}_dict.json").read_text())[name]
         law = values.pop(f"{key}_log10_A"), values.pop(f"{key}_gamma")
+        if kind in leave_out:
+            continue
         f, variance = power_law(float(np.ptp(data.days)), count, *law)
         waves = np.hstack([quadratures(data.days, x) for x in f])
         bases.append(waves * ((REFERENCE_MHZ / radio_mhz) ** power)[:, None])
@@ -130,9 +134,10 @@ def without_empty(data: Arrivals) -> Arrivals:
     return replace(data, design=data.design[:, live], names=tuple(data.names[i] for i in live))
 
 
-def arrivals(release: Path, pulsar: str, version: str = "DR2full") -> Arrivals:
+def arrivals(release: Path, pulsar: str, version: str = "DR2full", leave_out: tuple[str, ...] = ()) -> Arrivals:
     """One pulsar of the unpacked release with its timing model and its fitted noise."""
-    return from_release(*load(release / version / pulsar), release / "noisefiles" / version / f"{pulsar}_noise.json")
+    source = release / "noisefiles" / version / f"{pulsar}_noise.json"
+    return from_release(*load(release / version / pulsar), source, leave_out)
 
 
 def rejoin(residual: np.ndarray, sigma: np.ndarray, turn: float) -> np.ndarray:
@@ -148,7 +153,7 @@ def timed(model: Any, toas: Any) -> Arrivals:
     return replace(data, residual=rejoin(data.residual, data.sigma, 1 / float(model.F0.value)))
 
 
-def from_release(model: Any, toas: Any, source: Path) -> Arrivals:
+def from_release(model: Any, toas: Any, source: Path, leave_out: tuple[str, ...] = ()) -> Arrivals:
     groups = np.array([row["group"] for row in toas.table["flags"]])
     radio = np.asarray(toas.table["freq"], dtype=float)
-    return with_noise(timed(model, toas), groups, radio, source)
+    return with_noise(timed(model, toas), groups, radio, source, leave_out)

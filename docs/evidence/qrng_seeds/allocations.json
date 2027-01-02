@@ -2621,6 +2621,20 @@
    "index": 7
   },
   {
+   "path": "tests/gororoba_quantum/test_spectra_band_noise.py",
+   "name": "TEST_SEED",
+   "value": 59603,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-31T234233Z.json",
+   "index": 8
+  },
+  {
+   "path": "docs/evidence/spectra-band-noise/band_scan.py",
+   "name": "BAND_SEED",
+   "value": 34232,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-31T234233Z.json",
+   "index": 9
+  },
+  {
    "path": "docs/evidence/tess-tglc-star-model/injections-moving-sun/best_member_eight.py",
    "name": "SEED_CHIP4",
    "value": 9976,
