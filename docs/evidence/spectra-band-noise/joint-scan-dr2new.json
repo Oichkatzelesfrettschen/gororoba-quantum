@@ -1,0 +1,1748 @@
+{
+ "epta": [
+  {
+   "pulsar": "J0030+0451",
+   "arrivals": 3347,
+   "span_years": 9.780154535101657,
+   "trials": 200,
+   "published": {
+    "law": [
+     -14.361252389605227,
+     3.75
+    ],
+    "drop": 7.601170992948273,
+    "least": 19.565088907745203,
+    "statistic": 12.010620781328289,
+    "period_days": 57.00321453105126,
+    "p": 0.4005994005994006,
+    "named": false,
+    "null_over_least": 8,
+    "null_named": 6,
+    "nulls": 1000
+   },
+   "rows": [
+    {
+     "strength": 60.0,
+     "kind": "random",
+     "named": 199,
+     "right": 198,
+     "over_least": 199,
+     "median_statistic": 54.37973062453561
+    },
+    {
+     "strength": 60.0,
+     "kind": "long",
+     "named": 50,
+     "right": 50,
+     "over_least": 51,
+     "median_statistic": 17.179888337180792
+    },
+    {
+     "strength": 40.0,
+     "kind": "random",
+     "named": 189,
+     "right": 189,
+     "over_least": 191,
+     "median_statistic": 40.196943714288935
+    },
+    {
+     "strength": 40.0,
+     "kind": "long",
+     "named": 12,
+     "right": 12,
+     "over_least": 12,
+     "median_statistic": 15.334254788127375
+    },
+    {
+     "strength": 25.0,
+     "kind": "random",
+     "named": 147,
+     "right": 147,
+     "over_least": 153,
+     "median_statistic": 25.85742001949908
+    },
+    {
+     "strength": 25.0,
+     "kind": "long",
+     "named": 0,
+     "right": 0,
+     "over_least": 0,
+     "median_statistic": 13.295133201213025
+    }
+   ]
+  },
+  {
+   "pulsar": "J0613-0200",
+   "arrivals": 1750,
+   "span_years": 10.072607752426462,
+   "trials": 200,
+   "published": {
+    "law": [
+     -14.057336319143415,
+     0.0
+    ],
+    "drop": 7.907152369991436,
+    "least": 20.25748732678148,
+    "statistic": 13.760188104126522,
+    "period_days": 58.397142564662914,
+    "p": 0.2087912087912088,
+    "named": false,
+    "null_over_least": 14,
+    "null_named": 11,
+    "nulls": 1000
+   },
+   "rows": [
+    {
+     "strength": 60.0,
+     "kind": "random",
+     "named": 196,
+     "right": 196,
+     "over_least": 196,
+     "median_statistic": 47.41948695541265
+    },
+    {
+     "strength": 60.0,
+     "kind": "long",
+     "named": 22,
+     "right": 22,
+     "over_least": 32,
+     "median_statistic": 14.142403542468987
+    },
+    {
+     "strength": 40.0,
+     "kind": "random",
+     "named": 189,
+     "right": 189,
+     "over_least": 193,
+     "median_statistic": 34.418667960457086
+    },
+    {
+     "strength": 40.0,
+     "kind": "long",
+     "named": 13,
+     "right": 13,
+     "over_least": 15,
+     "median_statistic": 14.108692883418737
+    },
+    {
+     "strength": 25.0,
+     "kind": "random",
+     "named": 117,
+     "right": 117,
+     "over_least": 127,
+     "median_statistic": 23.851137748401754
+    },
+    {
+     "strength": 25.0,
+     "kind": "long",
+     "named": 5,
+     "right": 5,
+     "over_least": 8,
+     "median_statistic": 14.050456684779537
+    }
+   ]
+  },
+  {
+   "pulsar": "J0751+1807",
+   "arrivals": 2469,
+   "span_years": 10.083319097522418,
+   "trials": 200,
+   "published": {
+    "law": [
+     -13.762436530466891,
+     0.0
+    ],
+    "drop": 6.236596643228138,
+    "least": 20.94051710607992,
+    "statistic": 15.025680615611396,
+    "period_days": 35.299670610575674,
+    "p": 0.16183816183816183,
+    "named": false,
+    "null_over_least": 11,
+    "null_named": 11,
+    "nulls": 1000
+   },
+   "rows": [
+    {
+     "strength": 60.0,
+     "kind": "random",
+     "named": 196,
+     "right": 196,
+     "over_least": 197,
+     "median_statistic": 48.63598800971226
+    },
+    {
+     "strength": 60.0,
+     "kind": "long",
+     "named": 63,
+     "right": 63,
+     "over_least": 91,
+     "median_statistic": 20.13519877534872
+    },
+    {
+     "strength": 40.0,
+     "kind": "random",
+     "named": 187,
+     "right": 187,
+     "over_least": 190,
+     "median_statistic": 35.22149993842616
+    },
+    {
+     "strength": 40.0,
+     "kind": "long",
+     "named": 9,
+     "right": 9,
+     "over_least": 33,
+     "median_statistic": 17.427832783364565
+    },
+    {
+     "strength": 25.0,
+     "kind": "random",
+     "named": 117,
+     "right": 116,
+     "over_least": 125,
+     "median_statistic": 22.919434464322293
+    },
+    {
+     "strength": 25.0,
+     "kind": "long",
+     "named": 0,
+     "right": 0,
+     "over_least": 1,
+     "median_statistic": 17.2244564655104
+    }
+   ]
+  },
+  {
+   "pulsar": "J0900-3144",
+   "arrivals": 5525,
+   "span_years": 9.856710238987784,
+   "trials": 200,
+   "published": {
+    "law": [
+     -12.717279001556713,
+     1.25
+    ],
+    "drop": 6.770913784299392,
+    "least": 21.34948365751961,
+    "statistic": 15.556842691201155,
+    "period_days": 156.52884412131684,
+    "p": 0.13286713286713286,
+    "named": false,
+    "null_over_least": 12,
+    "null_named": 12,
+    "nulls": 1000
+   },
+   "rows": [
+    {
+     "strength": 60.0,
+     "kind": "random",
+     "named": 199,
+     "right": 199,
+     "over_least": 199,
+     "median_statistic": 45.4146768225973
+    },
+    {
+     "strength": 60.0,
+     "kind": "long",
+     "named": 174,
+     "right": 174,
+     "over_least": 174,
+     "median_statistic": 25.499756064139717
+    },
+    {
+     "strength": 40.0,
+     "kind": "random",
+     "named": 180,
+     "right": 180,
+     "over_least": 181,
+     "median_statistic": 33.452398766362876
+    },
+    {
+     "strength": 40.0,
+     "kind": "long",
+     "named": 98,
+     "right": 98,
+     "over_least": 98,
+     "median_statistic": 21.12819313669081
+    },
+    {
+     "strength": 25.0,
+     "kind": "random",
+     "named": 87,
+     "right": 86,
+     "over_least": 89,
+     "median_statistic": 20.109788031981594
+    },
+    {
+     "strength": 25.0,
+     "kind": "long",
+     "named": 46,
+     "right": 46,
+     "over_least": 46,
+     "median_statistic": 17.043473173051552
+    }
+   ]
+  },
+  {
+   "pulsar": "J1012+5307",
+   "arrivals": 4188,
+   "span_years": 10.075728979999424,
+   "trials": 200,
+   "published": {
+    "law": [
+     -13.01825084682021,
+     1.25
+    ],
+    "drop": 7.289620661149503,
+    "least": 21.368551927443665,
+    "statistic": 10.994694735840767,
+    "period_days": 220.80960059668732,
+    "p": 0.7282717282717283,
+    "named": false,
+    "null_over_least": 8,
+    "null_named": 8,
+    "nulls": 1000
+   },
+   "rows": [
+    {
+     "strength": 60.0,
+     "kind": "random",
+     "named": 199,
+     "right": 199,
+     "over_least": 199,
+     "median_statistic": 47.056997385052114
+    },
+    {
+     "strength": 60.0,
+     "kind": "long",
+     "named": 176,
+     "right": 176,
+     "over_least": 176,
+     "median_statistic": 27.015626939137746
+    },
+    {
+     "strength": 40.0,
+     "kind": "random",
+     "named": 181,
+     "right": 181,
+     "over_least": 181,
+     "median_statistic": 34.12817853369131
+    },
+    {
+     "strength": 40.0,
+     "kind": "long",
+     "named": 127,
+     "right": 127,
+     "over_least": 127,
+     "median_statistic": 23.002462244401045
+    },
+    {
+     "strength": 25.0,
+     "kind": "random",
+     "named": 108,
+     "right": 108,
+     "over_least": 108,
+     "median_statistic": 21.91745697891622
+    },
+    {
+     "strength": 25.0,
+     "kind": "long",
+     "named": 54,
+     "right": 54,
+     "over_least": 54,
+     "median_statistic": 19.022447402770126
+    }
+   ]
+  },
+  {
+   "pulsar": "J1024-0719",
+   "arrivals": 2112,
+   "span_years": 10.07524520040462,
+   "trials": 200,
+   "published": {
+    "law": [
+     -13.64085825797603,
+     2.5
+    ],
+    "drop": 7.680281266435462,
+    "least": 19.610806642161418,
+    "statistic": 11.542959340291144,
+    "period_days": 38.46672448900126,
+    "p": 0.4785214785214785,
+    "named": false,
+    "null_over_least": 16,
+    "null_named": 10,
+    "nulls": 1000
+   },
+   "rows": [
+    {
+     "strength": 60.0,
+     "kind": "random",
+     "named": 197,
+     "right": 197,
+     "over_least": 197,
+     "median_statistic": 50.99214470957273
+    },
+    {
+     "strength": 60.0,
+     "kind": "long",
+     "named": 34,
+     "right": 34,
+     "over_least": 34,
+     "median_statistic": 13.962743875275251
+    },
+    {
+     "strength": 40.0,
+     "kind": "random",
+     "named": 185,
+     "right": 185,
+     "over_least": 187,
+     "median_statistic": 35.313499295072525
+    },
+    {
+     "strength": 40.0,
+     "kind": "long",
+     "named": 10,
+     "right": 10,
+     "over_least": 10,
+     "median_statistic": 12.66608105225868
+    },
+    {
+     "strength": 25.0,
+     "kind": "random",
+     "named": 133,
+     "right": 133,
+     "over_least": 143,
+     "median_statistic": 24.136456486359293
+    },
+    {
+     "strength": 25.0,
+     "kind": "long",
+     "named": 4,
+     "right": 4,
+     "over_least": 4,
+     "median_statistic": 12.072319710272051
+    }
+   ]
+  },
+  {
+   "pulsar": "J1455-3330",
+   "arrivals": 2433,
+   "span_years": 9.266862340757852,
+   "trials": 200,
+   "published": {
+    "law": [
+     -13.173655899618321,
+     1.25
+    ],
+    "drop": 6.778059997277714,
+    "least": 20.3861030534846,
+    "statistic": 11.241970087252852,
+    "period_days": 203.08328819770827,
+    "p": 0.6823176823176823,
+    "named": false,
+    "null_over_least": 12,
+    "null_named": 12,
+    "nulls": 1000
+   },
+   "rows": [
+    {
+     "strength": 60.0,
+     "kind": "random",
+     "named": 193,
+     "right": 193,
+     "over_least": 194,
+     "median_statistic": 41.74392531923007
+    },
+    {
+     "strength": 60.0,
+     "kind": "long",
+     "named": 52,
+     "right": 52,
+     "over_least": 52,
+     "median_statistic": 17.100666374033608
+    },
+    {
+     "strength": 40.0,
+     "kind": "random",
+     "named": 171,
+     "right": 171,
+     "over_least": 171,
+     "median_statistic": 30.59975175544046
+    },
+    {
+     "strength": 40.0,
+     "kind": "long",
+     "named": 31,
+     "right": 31,
+     "over_least": 31,
+     "median_statistic": 16.06500735098774
+    },
+    {
+     "strength": 25.0,
+     "kind": "random",
+     "named": 124,
+     "right": 124,
+     "over_least": 125,
+     "median_statistic": 22.79184662929423
+    },
+    {
+     "strength": 25.0,
+     "kind": "long",
+     "named": 11,
+     "right": 11,
+     "over_least": 11,
+     "median_statistic": 15.016211861745163
+    }
+   ]
+  },
+  {
+   "pulsar": "J1600-3053",
+   "arrivals": 2598,
+   "span_years": 9.90603046197176,
+   "trials": 200,
+   "published": {
+    "law": [
+     -13.854536519320005,
+     2.25
+    ],
+    "drop": 5.702929523437841,
+    "least": 19.791052062864974,
+    "statistic": 10.21091670614766,
+    "period_days": 105.38381435636461,
+    "p": 0.7432567432567433,
+    "named": false,
+    "null_over_least": 8,
+    "null_named": 8,
+    "nulls": 1000
+   },
+   "rows": [
+    {
+     "strength": 60.0,
+     "kind": "random",
+     "named": 195,
+     "right": 194,
+     "over_least": 195,
+     "median_statistic": 53.00807485409629
+    },
+    {
+     "strength": 60.0,
+     "kind": "long",
+     "named": 54,
+     "right": 54,
+     "over_least": 54,
+     "median_statistic": 16.009581545460613
+    },
+    {
+     "strength": 40.0,
+     "kind": "random",
+     "named": 194,
+     "right": 194,
+     "over_least": 194,
+     "median_statistic": 36.67413137737084
+    },
+    {
+     "strength": 40.0,
+     "kind": "long",
+     "named": 31,
+     "right": 31,
+     "over_least": 31,
+     "median_statistic": 15.03237956391115
+    },
+    {
+     "strength": 25.0,
+     "kind": "random",
+     "named": 149,
+     "right": 149,
+     "over_least": 150,
+     "median_statistic": 24.912193500433013
+    },
+    {
+     "strength": 25.0,
+     "kind": "long",
+     "named": 11,
+     "right": 11,
+     "over_least": 11,
+     "median_statistic": 12.378790418866636
+    }
+   ]
+  },
+  {
+   "pulsar": "J1640+2224",
+   "arrivals": 1546,
+   "span_years": 10.21783010322635,
+   "trials": 200,
+   "published": {
+    "law": [
+     -13.67621465165432,
+     0.0
+    ],
+    "drop": 6.203703171467743,
+    "least": 20.439722415348967,
+    "statistic": 10.212210618792112,
+    "period_days": 31.449964425871556,
+    "p": 0.8051948051948052,
+    "named": false,
+    "null_over_least": 11,
+    "null_named": 11,
+    "nulls": 1000
+   },
+   "rows": [
+    {
+     "strength": 60.0,
+     "kind": "random",
+     "named": 196,
+     "right": 196,
+     "over_least": 197,
+     "median_statistic": 45.86377680503867
+    },
+    {
+     "strength": 60.0,
+     "kind": "long",
+     "named": 49,
+     "right": 49,
+     "over_least": 49,
+     "median_statistic": 15.889249041017194
+    },
+    {
+     "strength": 40.0,
+     "kind": "random",
+     "named": 182,
+     "right": 182,
+     "over_least": 183,
+     "median_statistic": 34.709567697809476
+    },
+    {
+     "strength": 40.0,
+     "kind": "long",
+     "named": 32,
+     "right": 32,
+     "over_least": 32,
+     "median_statistic": 14.376282313732602
+    },
+    {
+     "strength": 25.0,
+     "kind": "random",
+     "named": 134,
+     "right": 134,
+     "over_least": 134,
+     "median_statistic": 23.071861158300308
+    },
+    {
+     "strength": 25.0,
+     "kind": "long",
+     "named": 5,
+     "right": 5,
+     "over_least": 5,
+     "median_statistic": 12.437020371599626
+    }
+   ]
+  },
+  {
+   "pulsar": "J1713+0747",
+   "arrivals": 4001,
+   "span_years": 10.077811783529127,
+   "trials": 200,
+   "published": {
+    "law": [
+     -13.874132935465372,
+     2.0
+    ],
+    "drop": 6.778124825062833,
+    "least": 20.778640186466546,
+    "statistic": 16.260177878550493,
+    "period_days": 30.25414318301929,
+    "p": 0.0959040959040959,
+    "named": false,
+    "null_over_least": 11,
+    "null_named": 10,
+    "nulls": 1000
+   },
+   "rows": [
+    {
+     "strength": 60.0,
+     "kind": "random",
+     "named": 192,
+     "right": 192,
+     "over_least": 196,
+     "median_statistic": 47.223637612530794
+    },
+    {
+     "strength": 60.0,
+     "kind": "long",
+     "named": 8,
+     "right": 8,
+     "over_least": 51,
+     "median_statistic": 17.806721738350348
+    },
+    {
+     "strength": 40.0,
+     "kind": "random",
+     "named": 177,
+     "right": 173,
+     "over_least": 183,
+     "median_statistic": 33.13954167066858
+    },
+    {
+     "strength": 40.0,
+     "kind": "long",
+     "named": 0,
+     "right": 0,
+     "over_least": 19,
+     "median_statistic": 17.65832159496358
+    },
+    {
+     "strength": 25.0,
+     "kind": "random",
+     "named": 103,
+     "right": 100,
+     "over_least": 119,
+     "median_statistic": 22.370607288535737
+    },
+    {
+     "strength": 25.0,
+     "kind": "long",
+     "named": 0,
+     "right": 0,
+     "over_least": 1,
+     "median_statistic": 17.566182005459083
+    }
+   ]
+  },
+  {
+   "pulsar": "J1730-2304",
+   "arrivals": 1163,
+   "span_years": 9.930583548295923,
+   "trials": 200,
+   "published": {
+    "law": [
+     -13.84650627124473,
+     1.75
+    ],
+    "drop": 5.8946291328482845,
+    "least": 18.077484630814947,
+    "statistic": 7.940344613021103,
+    "period_days": 53.86849961903593,
+    "p": 0.929070929070929,
+    "named": false,
+    "null_over_least": 15,
+    "null_named": 12,
+    "nulls": 1000
+   },
+   "rows": [
+    {
+     "strength": 60.0,
+     "kind": "random",
+     "named": 195,
+     "right": 195,
+     "over_least": 195,
+     "median_statistic": 43.21037334672273
+    },
+    {
+     "strength": 60.0,
+     "kind": "long",
+     "named": 46,
+     "right": 46,
+     "over_least": 46,
+     "median_statistic": 13.221629427939053
+    },
+    {
+     "strength": 40.0,
+     "kind": "random",
+     "named": 185,
+     "right": 184,
+     "over_least": 188,
+     "median_statistic": 32.23915132486775
+    },
+    {
+     "strength": 40.0,
+     "kind": "long",
+     "named": 14,
+     "right": 14,
+     "over_least": 14,
+     "median_statistic": 11.116720946506788
+    },
+    {
+     "strength": 25.0,
+     "kind": "random",
+     "named": 139,
+     "right": 138,
+     "over_least": 144,
+     "median_statistic": 23.347045504242246
+    },
+    {
+     "strength": 25.0,
+     "kind": "long",
+     "named": 0,
+     "right": 0,
+     "over_least": 0,
+     "median_statistic": 9.267355548833276
+    }
+   ]
+  },
+  {
+   "pulsar": "J1738+0333",
+   "arrivals": 749,
+   "span_years": 9.977077752827203,
+   "trials": 200,
+   "published": {
+    "law": [
+     -15.394882031585512,
+     7.0
+    ],
+    "drop": 6.328071046595067,
+    "least": 18.953569199151765,
+    "statistic": 7.768676061234226,
+    "period_days": 53.85410319044537,
+    "p": 0.939060939060939,
+    "named": false,
+    "null_over_least": 11,
+    "null_named": 8,
+    "nulls": 1000
+   },
+   "rows": [
+    {
+     "strength": 60.0,
+     "kind": "random",
+     "named": 198,
+     "right": 198,
+     "over_least": 199,
+     "median_statistic": 47.6831083636782
+    },
+    {
+     "strength": 60.0,
+     "kind": "long",
+     "named": 47,
+     "right": 47,
+     "over_least": 47,
+     "median_statistic": 15.297877991651333
+    },
+    {
+     "strength": 40.0,
+     "kind": "random",
+     "named": 190,
+     "right": 190,
+     "over_least": 194,
+     "median_statistic": 36.384458761929565
+    },
+    {
+     "strength": 40.0,
+     "kind": "long",
+     "named": 25,
+     "right": 25,
+     "over_least": 25,
+     "median_statistic": 13.19328180044799
+    },
+    {
+     "strength": 25.0,
+     "kind": "random",
+     "named": 146,
+     "right": 146,
+     "over_least": 151,
+     "median_statistic": 24.75554529411481
+    },
+    {
+     "strength": 25.0,
+     "kind": "long",
+     "named": 11,
+     "right": 11,
+     "over_least": 11,
+     "median_statistic": 11.154079973391255
+    }
+   ]
+  },
+  {
+   "pulsar": "J1744-1134",
+   "arrivals": 1541,
+   "span_years": 9.747258830542961,
+   "trials": 200,
+   "published": {
+    "law": [
+     -13.627502717453948,
+     1.0
+    ],
+    "drop": 7.813453099495236,
+    "least": 20.61957494276874,
+    "statistic": 13.828221000804021,
+    "period_days": 124.1925449252029,
+    "p": 0.23676323676323677,
+    "named": false,
+    "null_over_least": 14,
+    "null_named": 10,
+    "nulls": 1000
+   },
+   "rows": [
+    {
+     "strength": 60.0,
+     "kind": "random",
+     "named": 196,
+     "right": 196,
+     "over_least": 197,
+     "median_statistic": 44.677301305758824
+    },
+    {
+     "strength": 60.0,
+     "kind": "long",
+     "named": 37,
+     "right": 37,
+     "over_least": 81,
+     "median_statistic": 19.224498443629567
+    },
+    {
+     "strength": 40.0,
+     "kind": "random",
+     "named": 183,
+     "right": 183,
+     "over_least": 185,
+     "median_statistic": 33.61166512285366
+    },
+    {
+     "strength": 40.0,
+     "kind": "long",
+     "named": 7,
+     "right": 7,
+     "over_least": 25,
+     "median_statistic": 17.032733849124213
+    },
+    {
+     "strength": 25.0,
+     "kind": "random",
+     "named": 132,
+     "right": 132,
+     "over_least": 135,
+     "median_statistic": 23.20760286477863
+    },
+    {
+     "strength": 25.0,
+     "kind": "long",
+     "named": 0,
+     "right": 0,
+     "over_least": 7,
+     "median_statistic": 16.871834975848305
+    }
+   ]
+  },
+  {
+   "pulsar": "J1751-2857",
+   "arrivals": 305,
+   "span_years": 9.428166596188106,
+   "trials": 200,
+   "published": {
+    "law": [
+     -13.963904823168386,
+     4.5
+    ],
+    "drop": 6.057068218454733,
+    "least": 18.485397030982664,
+    "statistic": 5.5843632638828815,
+    "period_days": 31.305798629615513,
+    "p": 0.9920079920079921,
+    "named": false,
+    "null_over_least": 3,
+    "null_named": 3,
+    "nulls": 1000
+   },
+   "rows": [
+    {
+     "strength": 60.0,
+     "kind": "random",
+     "named": 196,
+     "right": 196,
+     "over_least": 196,
+     "median_statistic": 41.86122705265551
+    },
+    {
+     "strength": 60.0,
+     "kind": "long",
+     "named": 58,
+     "right": 58,
+     "over_least": 58,
+     "median_statistic": 15.1828562856299
+    },
+    {
+     "strength": 40.0,
+     "kind": "random",
+     "named": 189,
+     "right": 188,
+     "over_least": 190,
+     "median_statistic": 31.820377913890326
+    },
+    {
+     "strength": 40.0,
+     "kind": "long",
+     "named": 22,
+     "right": 22,
+     "over_least": 22,
+     "median_statistic": 13.930480651999469
+    },
+    {
+     "strength": 25.0,
+     "kind": "random",
+     "named": 135,
+     "right": 134,
+     "over_least": 147,
+     "median_statistic": 22.7792665039888
+    },
+    {
+     "strength": 25.0,
+     "kind": "long",
+     "named": 4,
+     "right": 4,
+     "over_least": 4,
+     "median_statistic": 11.983222871700711
+    }
+   ]
+  },
+  {
+   "pulsar": "J1801-1417",
+   "arrivals": 384,
+   "span_years": 9.744476843386979,
+   "trials": 200,
+   "published": {
+    "law": [
+     -18.0,
+     0.0
+    ],
+    "drop": 5.973164783983257,
+    "least": 18.8908896872127,
+    "statistic": 6.282417557245154,
+    "period_days": 82.13469616262523,
+    "p": 0.971028971028971,
+    "named": false,
+    "null_over_least": 3,
+    "null_named": 3,
+    "nulls": 1000
+   },
+   "rows": [
+    {
+     "strength": 60.0,
+     "kind": "random",
+     "named": 194,
+     "right": 194,
+     "over_least": 194,
+     "median_statistic": 41.20823662769951
+    },
+    {
+     "strength": 60.0,
+     "kind": "long",
+     "named": 67,
+     "right": 67,
+     "over_least": 67,
+     "median_statistic": 16.159957121904796
+    },
+    {
+     "strength": 40.0,
+     "kind": "random",
+     "named": 192,
+     "right": 192,
+     "over_least": 194,
+     "median_statistic": 30.473705803954175
+    },
+    {
+     "strength": 40.0,
+     "kind": "long",
+     "named": 20,
+     "right": 20,
+     "over_least": 20,
+     "median_statistic": 14.186062506824214
+    },
+    {
+     "strength": 25.0,
+     "kind": "random",
+     "named": 133,
+     "right": 133,
+     "over_least": 137,
+     "median_statistic": 22.04750064652119
+    },
+    {
+     "strength": 25.0,
+     "kind": "long",
+     "named": 0,
+     "right": 0,
+     "over_least": 0,
+     "median_statistic": 11.59014945058656
+    }
+   ]
+  },
+  {
+   "pulsar": "J1804-2717",
+   "arrivals": 648,
+   "span_years": 9.542808880893132,
+   "trials": 200,
+   "published": {
+    "law": [
+     -14.111644448079003,
+     3.25
+    ],
+    "drop": 6.333039272136915,
+    "least": 16.741845994181492,
+    "statistic": 13.747617111499236,
+    "period_days": 171.4185710039123,
+    "p": 0.11788211788211789,
+    "named": false,
+    "null_over_least": 15,
+    "null_named": 9,
+    "nulls": 1000
+   },
+   "rows": [
+    {
+     "strength": 60.0,
+     "kind": "random",
+     "named": 199,
+     "right": 199,
+     "over_least": 200,
+     "median_statistic": 39.98580509971041
+    },
+    {
+     "strength": 60.0,
+     "kind": "long",
+     "named": 50,
+     "right": 50,
+     "over_least": 77,
+     "median_statistic": 15.060926411013753
+    },
+    {
+     "strength": 40.0,
+     "kind": "random",
+     "named": 187,
+     "right": 187,
+     "over_least": 192,
+     "median_statistic": 31.24118263933618
+    },
+    {
+     "strength": 40.0,
+     "kind": "long",
+     "named": 17,
+     "right": 17,
+     "over_least": 42,
+     "median_statistic": 13.622771557860254
+    },
+    {
+     "strength": 25.0,
+     "kind": "random",
+     "named": 130,
+     "right": 129,
+     "over_least": 159,
+     "median_statistic": 22.416384941218382
+    },
+    {
+     "strength": 25.0,
+     "kind": "long",
+     "named": 1,
+     "right": 1,
+     "over_least": 12,
+     "median_statistic": 13.290204460285086
+    }
+   ]
+  },
+  {
+   "pulsar": "J1843-1113",
+   "arrivals": 736,
+   "span_years": 10.080638803084126,
+   "trials": 200,
+   "published": {
+    "law": [
+     -13.818344728303718,
+     0.0
+    ],
+    "drop": 7.437968823125387,
+    "least": 19.991533790591653,
+    "statistic": 8.458421335521827,
+    "period_days": 38.757403398173444,
+    "p": 0.9500499500499501,
+    "named": false,
+    "null_over_least": 9,
+    "null_named": 9,
+    "nulls": 1000
+   },
+   "rows": [
+    {
+     "strength": 60.0,
+     "kind": "random",
+     "named": 200,
+     "right": 200,
+     "over_least": 200,
+     "median_statistic": 44.87761772005028
+    },
+    {
+     "strength": 60.0,
+     "kind": "long",
+     "named": 48,
+     "right": 48,
+     "over_least": 48,
+     "median_statistic": 14.697416428089845
+    },
+    {
+     "strength": 40.0,
+     "kind": "random",
+     "named": 190,
+     "right": 190,
+     "over_least": 191,
+     "median_statistic": 34.00480899654434
+    },
+    {
+     "strength": 40.0,
+     "kind": "long",
+     "named": 37,
+     "right": 37,
+     "over_least": 37,
+     "median_statistic": 13.406188561093177
+    },
+    {
+     "strength": 25.0,
+     "kind": "random",
+     "named": 125,
+     "right": 125,
+     "over_least": 127,
+     "median_statistic": 23.07125139416626
+    },
+    {
+     "strength": 25.0,
+     "kind": "long",
+     "named": 23,
+     "right": 23,
+     "over_least": 23,
+     "median_statistic": 11.426854517175757
+    }
+   ]
+  },
+  {
+   "pulsar": "J1857+0943",
+   "arrivals": 1156,
+   "span_years": 9.976943627949744,
+   "trials": 200,
+   "published": {
+    "law": [
+     -14.302192035779118,
+     0.0
+    ],
+    "drop": 6.369228826138142,
+    "least": 19.00933697185851,
+    "statistic": 16.100864763461153,
+    "period_days": 87.45788784260745,
+    "p": 0.06393606393606394,
+    "named": false,
+    "null_over_least": 15,
+    "null_named": 14,
+    "nulls": 1000
+   },
+   "rows": [
+    {
+     "strength": 60.0,
+     "kind": "random",
+     "named": 192,
+     "right": 191,
+     "over_least": 194,
+     "median_statistic": 46.01393026596163
+    },
+    {
+     "strength": 60.0,
+     "kind": "long",
+     "named": 53,
+     "right": 53,
+     "over_least": 68,
+     "median_statistic": 16.32430528828319
+    },
+    {
+     "strength": 40.0,
+     "kind": "random",
+     "named": 189,
+     "right": 189,
+     "over_least": 192,
+     "median_statistic": 34.196448203468094
+    },
+    {
+     "strength": 40.0,
+     "kind": "long",
+     "named": 17,
+     "right": 17,
+     "over_least": 42,
+     "median_statistic": 16.087123327784965
+    },
+    {
+     "strength": 25.0,
+     "kind": "random",
+     "named": 119,
+     "right": 118,
+     "over_least": 132,
+     "median_statistic": 22.94116345324013
+    },
+    {
+     "strength": 25.0,
+     "kind": "long",
+     "named": 2,
+     "right": 2,
+     "over_least": 18,
+     "median_statistic": 15.997802218169628
+    }
+   ]
+  },
+  {
+   "pulsar": "J1909-3744",
+   "arrivals": 2289,
+   "span_years": 9.043031484226338,
+   "trials": 200,
+   "published": {
+    "law": [
+     -15.303966833226815,
+     6.0
+    ],
+    "drop": 7.857536221974203,
+    "least": 20.327481932746235,
+    "statistic": 19.448153180139798,
+    "period_days": 30.965317965128147,
+    "p": 0.01998001998001998,
+    "named": false,
+    "null_over_least": 13,
+    "null_named": 9,
+    "nulls": 1000
+   },
+   "rows": [
+    {
+     "strength": 60.0,
+     "kind": "random",
+     "named": 193,
+     "right": 192,
+     "over_least": 200,
+     "median_statistic": 57.501497608382095
+    },
+    {
+     "strength": 60.0,
+     "kind": "long",
+     "named": 19,
+     "right": 19,
+     "over_least": 91,
+     "median_statistic": 20.05024771242921
+    },
+    {
+     "strength": 40.0,
+     "kind": "random",
+     "named": 163,
+     "right": 163,
+     "over_least": 192,
+     "median_statistic": 39.70641046871417
+    },
+    {
+     "strength": 40.0,
+     "kind": "long",
+     "named": 9,
+     "right": 9,
+     "over_least": 40,
+     "median_statistic": 19.316796399783243
+    },
+    {
+     "strength": 25.0,
+     "kind": "random",
+     "named": 55,
+     "right": 55,
+     "over_least": 144,
+     "median_statistic": 23.75356068453989
+    },
+    {
+     "strength": 25.0,
+     "kind": "long",
+     "named": 0,
+     "right": 0,
+     "over_least": 29,
+     "median_statistic": 19.36865314102299
+    }
+   ]
+  },
+  {
+   "pulsar": "J1910+1256",
+   "arrivals": 460,
+   "span_years": 9.913937740635678,
+   "trials": 200,
+   "published": {
+    "law": [
+     -18.0,
+     0.0
+    ],
+    "drop": 6.8873581091412905,
+    "least": 17.849817752141803,
+    "statistic": 8.504357556305111,
+    "period_days": 44.15933853374612,
+    "p": 0.8171828171828172,
+    "named": false,
+    "null_over_least": 14,
+    "null_named": 10,
+    "nulls": 1000
+   },
+   "rows": [
+    {
+     "strength": 60.0,
+     "kind": "random",
+     "named": 199,
+     "right": 199,
+     "over_least": 199,
+     "median_statistic": 44.3069131299828
+    },
+    {
+     "strength": 60.0,
+     "kind": "long",
+     "named": 89,
+     "right": 89,
+     "over_least": 89,
+     "median_statistic": 17.072628381841174
+    },
+    {
+     "strength": 40.0,
+     "kind": "random",
+     "named": 187,
+     "right": 187,
+     "over_least": 191,
+     "median_statistic": 31.928775632711982
+    },
+    {
+     "strength": 40.0,
+     "kind": "long",
+     "named": 37,
+     "right": 37,
+     "over_least": 37,
+     "median_statistic": 14.630381779147475
+    },
+    {
+     "strength": 25.0,
+     "kind": "random",
+     "named": 142,
+     "right": 142,
+     "over_least": 156,
+     "median_statistic": 22.008737759588556
+    },
+    {
+     "strength": 25.0,
+     "kind": "long",
+     "named": 0,
+     "right": 0,
+     "over_least": 0,
+     "median_statistic": 11.73317281950305
+    }
+   ]
+  },
+  {
+   "pulsar": "J1911+1347",
+   "arrivals": 811,
+   "span_years": 9.920869291224744,
+   "trials": 200,
+   "published": {
+    "law": [
+     -15.787665852674696,
+     7.0
+    ],
+    "drop": 6.082590403297683,
+    "least": 18.37836766658693,
+    "statistic": 14.0550330607808,
+    "period_days": 49.86602076082346,
+    "p": 0.13186813186813187,
+    "named": false,
+    "null_over_least": 14,
+    "null_named": 12,
+    "nulls": 1000
+   },
+   "rows": [
+    {
+     "strength": 60.0,
+     "kind": "random",
+     "named": 195,
+     "right": 195,
+     "over_least": 196,
+     "median_statistic": 41.7492854889497
+    },
+    {
+     "strength": 60.0,
+     "kind": "long",
+     "named": 54,
+     "right": 54,
+     "over_least": 82,
+     "median_statistic": 16.458983164801737
+    },
+    {
+     "strength": 40.0,
+     "kind": "random",
+     "named": 181,
+     "right": 181,
+     "over_least": 184,
+     "median_statistic": 31.533764224132128
+    },
+    {
+     "strength": 40.0,
+     "kind": "long",
+     "named": 23,
+     "right": 23,
+     "over_least": 52,
+     "median_statistic": 14.555492429817935
+    },
+    {
+     "strength": 25.0,
+     "kind": "random",
+     "named": 116,
+     "right": 116,
+     "over_least": 130,
+     "median_statistic": 22.057554173361833
+    },
+    {
+     "strength": 25.0,
+     "kind": "long",
+     "named": 4,
+     "right": 4,
+     "over_least": 9,
+     "median_statistic": 14.39195265654464
+    }
+   ]
+  },
+  {
+   "pulsar": "J1918-0642",
+   "arrivals": 1138,
+   "span_years": 10.083276077438653,
+   "trials": 200,
+   "published": {
+    "law": [
+     -13.501977968230424,
+     1.75
+    ],
+    "drop": 6.417419663722952,
+    "least": 19.660998781978314,
+    "statistic": 11.28810366066494,
+    "period_days": 66.55873350514098,
+    "p": 0.5284715284715285,
+    "named": false,
+    "null_over_least": 7,
+    "null_named": 6,
+    "nulls": 1000
+   },
+   "rows": [
+    {
+     "strength": 60.0,
+     "kind": "random",
+     "named": 194,
+     "right": 194,
+     "over_least": 194,
+     "median_statistic": 45.2634983643124
+    },
+    {
+     "strength": 60.0,
+     "kind": "long",
+     "named": 42,
+     "right": 42,
+     "over_least": 42,
+     "median_statistic": 14.966023207166465
+    },
+    {
+     "strength": 40.0,
+     "kind": "random",
+     "named": 191,
+     "right": 191,
+     "over_least": 191,
+     "median_statistic": 33.91248401651225
+    },
+    {
+     "strength": 40.0,
+     "kind": "long",
+     "named": 23,
+     "right": 23,
+     "over_least": 23,
+     "median_statistic": 13.295478881565362
+    },
+    {
+     "strength": 25.0,
+     "kind": "random",
+     "named": 128,
+     "right": 128,
+     "over_least": 131,
+     "median_statistic": 22.17162030562269
+    },
+    {
+     "strength": 25.0,
+     "kind": "long",
+     "named": 11,
+     "right": 11,
+     "over_least": 11,
+     "median_statistic": 11.395878049887278
+    }
+   ]
+  },
+  {
+   "pulsar": "J2124-3358",
+   "arrivals": 1601,
+   "span_years": 9.681932777119554,
+   "trials": 200,
+   "published": {
+    "law": [
+     -13.501409843851404,
+     1.0
+    ],
+    "drop": 6.9168758942621595,
+    "least": 19.2416171660771,
+    "statistic": 18.19913091919644,
+    "period_days": 208.01917334370094,
+    "p": 0.024975024975024976,
+    "named": false,
+    "null_over_least": 13,
+    "null_named": 13,
+    "nulls": 1000
+   },
+   "rows": [
+    {
+     "strength": 60.0,
+     "kind": "random",
+     "named": 197,
+     "right": 197,
+     "over_least": 197,
+     "median_statistic": 47.16855912087111
+    },
+    {
+     "strength": 60.0,
+     "kind": "long",
+     "named": 8,
+     "right": 8,
+     "over_least": 24,
+     "median_statistic": 18.656601186412665
+    },
+    {
+     "strength": 40.0,
+     "kind": "random",
+     "named": 173,
+     "right": 173,
+     "over_least": 181,
+     "median_statistic": 32.12605937586136
+    },
+    {
+     "strength": 40.0,
+     "kind": "long",
+     "named": 1,
+     "right": 1,
+     "over_least": 4,
+     "median_statistic": 18.029113365856542
+    },
+    {
+     "strength": 25.0,
+     "kind": "random",
+     "named": 118,
+     "right": 117,
+     "over_least": 157,
+     "median_statistic": 24.148596681966453
+    },
+    {
+     "strength": 25.0,
+     "kind": "long",
+     "named": 0,
+     "right": 0,
+     "over_least": 0,
+     "median_statistic": 17.474238131477968
+    }
+   ]
+  },
+  {
+   "pulsar": "J2322+2057",
+   "arrivals": 674,
+   "span_years": 9.684640629469063,
+   "trials": 200,
+   "published": {
+    "law": [
+     -15.687374482263087,
+     7.0
+    ],
+    "drop": 6.631038767848398,
+    "least": 18.113362064065267,
+    "statistic": 5.243772705681671,
+    "period_days": 89.1760081490817,
+    "p": 0.993006993006993,
+    "named": false,
+    "null_over_least": 11,
+    "null_named": 8,
+    "nulls": 1000
+   },
+   "rows": [
+    {
+     "strength": 60.0,
+     "kind": "random",
+     "named": 194,
+     "right": 194,
+     "over_least": 196,
+     "median_statistic": 40.12618407695166
+    },
+    {
+     "strength": 60.0,
+     "kind": "long",
+     "named": 35,
+     "right": 35,
+     "over_least": 35,
+     "median_statistic": 12.348228230023338
+    },
+    {
+     "strength": 40.0,
+     "kind": "random",
+     "named": 183,
+     "right": 183,
+     "over_least": 191,
+     "median_statistic": 31.65774818372831
+    },
+    {
+     "strength": 40.0,
+     "kind": "long",
+     "named": 26,
+     "right": 26,
+     "over_least": 26,
+     "median_statistic": 11.655902203070827
+    },
+    {
+     "strength": 25.0,
+     "kind": "random",
+     "named": 130,
+     "right": 130,
+     "over_least": 137,
+     "median_statistic": 21.87035880635408
+    },
+    {
+     "strength": 25.0,
+     "kind": "long",
+     "named": 11,
+     "right": 11,
+     "over_least": 11,
+     "median_statistic": 10.251874592366445
+    }
+   ]
+  }
+ ],
+ "nanograv": [
+  {
+   "pulsar": "J0023+0923",
+   "peak_before_days": 53.0,
+   "published": {
+    "law": [
+     -13.423818727343626,
+     0.0
+    ],
+    "drop": 7.734748617570932,
+    "least": 22.525079724017978,
+    "statistic": 16.69917438405278,
+    "period_days": 52.829941451699575,
+    "p": 0.1028971028971029,
+    "named": false,
+    "null_over_least": 7,
+    "null_named": 5,
+    "nulls": 1000
+   }
+  },
+  {
+   "pulsar": "J1125+7819",
+   "peak_before_days": 43.0,
+   "published": {
+    "law": [
+     -12.786551987412969,
+     0.0
+    ],
+    "drop": 7.0503038601957275,
+    "least": 20.94827544219612,
+    "statistic": 10.281996927149844,
+    "period_days": 43.38735418028871,
+    "p": 0.7272727272727273,
+    "named": false,
+    "null_over_least": 11,
+    "null_named": 8,
+    "nulls": 1000
+   }
+  }
+ ]
+}

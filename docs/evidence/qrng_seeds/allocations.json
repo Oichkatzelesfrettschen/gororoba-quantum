@@ -2642,6 +2642,34 @@
    "index": 19
   },
   {
+   "path": "tests/gororoba_quantum/test_spectra_band_noise.py",
+   "name": "TEST_SEED",
+   "value": 59603,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-31T234233Z.json",
+   "index": 8
+  },
+  {
+   "path": "docs/evidence/spectra-band-noise/band_scan.py",
+   "name": "BAND_SEED",
+   "value": 34232,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-31T234233Z.json",
+   "index": 9
+  },
+  {
+   "path": "docs/evidence/spectra-band-noise/joint_scan.py",
+   "name": "JOINT_SEED",
+   "value": 61300,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-31T234233Z.json",
+   "index": 10
+  },
+  {
+   "path": "docs/evidence/spectra-band-noise/controls.py",
+   "name": "CONTROL_SEED",
+   "value": 51564,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-31T234233Z.json",
+   "index": 11
+  },
+  {
    "path": "tests/scripts/test_pinned_replay.py",
    "name": "Random",
    "value": 56908,
