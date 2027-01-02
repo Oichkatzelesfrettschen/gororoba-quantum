@@ -2677,6 +2677,13 @@
    "index": 20
   },
   {
+   "path": "docs/evidence/spectra-band-noise/two_part.py",
+   "name": "FINE_SEED",
+   "value": 22385,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-31T234233Z.json",
+   "index": 22
+  },
+  {
    "path": "tests/scripts/test_pinned_replay.py",
    "name": "Random",
    "value": 56908,

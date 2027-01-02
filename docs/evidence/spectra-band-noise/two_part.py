@@ -1,6 +1,6 @@
 """One power law of red noise against a law with a flat part beside it, on the same draws, by PREDICTIONS-two-part.md.
 
-two_part.py EPTA --version V --out FILE [--card] [--lock FILE]
+two_part.py EPTA --version V --out FILE [--fine] [--card] [--lock FILE]
 two_part.py EPTA --version V --nanograv NANOGRAV --out FILE     the two open peaks of NANOGrav under both models
 two_part.py --score FILE...
 """
@@ -27,6 +27,8 @@ from spectra import band_noise, epta, timing  # noqa: E402
 
 # docs/evidence/anu_qrng/draw-2026-12-31T234233Z.json, index 20.
 TWO_PART_SEED = 22565
+# The same draw, index 22: the fine grid.
+FINE_SEED = 22385
 DRAWS, TRIALS = 400, 200
 MODELS = ("one", "two")
 SHAPES = ("flat", "bent", "cut", "turn", "hump")
@@ -38,6 +40,13 @@ Laws = js.Laws
 def families(band: band_noise.BandNoise) -> dict[str, Laws]:
     one = band.laws()
     return {"one": one, "two": [*one, *band.laws_with_a_flat_part()]}
+
+
+def fine_families(band: band_noise.BandNoise) -> dict[str, Laws]:
+    """The fine grid of two parts: slopes by a quarter, 27 places and amplitudes by 0.075."""
+    slopes = tuple(float(s) for s in np.arange(1.0, 7.01, 0.25))
+    one = band.laws()
+    return {"one": one, "two": [*one, *band.laws_with_a_flat_part(slopes, 27, 0.075)]}
 
 
 def finer(band: band_noise.BandNoise) -> dict[str, Laws]:
@@ -63,20 +72,21 @@ def shaped(band: band_noise.BandNoise, rng: np.random.Generator, shape: str) -> 
     )
 
 
-def pulsar(item: tuple[int, str, str, str, bool]) -> dict[str, Any]:
-    index, release, version, name, card = item
+def pulsar(item: tuple[int, str, str, str, bool, bool]) -> dict[str, Any]:
+    index, release, version, name, card, fine_grid = item
     warnings.simplefilter("ignore")
     import pint.logging
 
     pint.logging.setup("ERROR")
     data = epta.arrivals(Path(release), name, version, leave_out=("red",))
     band, xp = band_noise.BandNoise(data, single=True), js.arrays(card)
-    laws, fine = families(band), finer(band)
+    laws = fine_families(band) if fine_grid else families(band)
     residual = data.residual[:, None]
     out: dict[str, Any] = {"pulsar": name, "trials": TRIALS, "draws": DRAWS}
     for model in MODELS:
         # Both models read the same draws: each starts the generator anew and takes as many numbers.
-        rng = np.random.default_rng([TWO_PART_SEED, ("DR2new", "DR2full").index(version), index])
+        seed = FINE_SEED if fine_grid else TWO_PART_SEED
+        rng = np.random.default_rng([seed, ("DR2new", "DR2full").index(version), index])
         law = laws[model][int(band.joint(band.read(residual), laws[model], xp)[1][0])]
         # The signals are those of the one law, so that a strength means the same for both models.
         scale = laws["one"][int(band.joint(band.read(residual), laws["one"], xp)[1][0])]
@@ -106,7 +116,9 @@ def pulsar(item: tuple[int, str, str, str, bool]) -> dict[str, Any]:
         for shape in SHAPES:
             noise = shaped(band, rng, shape)
             got_all, best = band.joint(band.read(noise), laws[model], xp)
-            usual = laws[model][int(np.bincount(best).argmax())]
+            # On the fine grid hardly two draws share a best law, so the law that fits all of them best sets the bar.
+            common = band.together(band.read(noise), laws[model], xp) if fine_grid else int(np.bincount(best).argmax())
+            usual = laws[model][common]
             own_drop, own_least = js.drop_and_least(band, laws[model], usual, rng, xp)
             own_leasts.append(own_least)
             named = timing.named(got_all, own_drop, least=own_least)
@@ -120,13 +132,13 @@ def pulsar(item: tuple[int, str, str, str, bool]) -> dict[str, Any]:
                 }
             )
         # Which of the weak random signals and of 200 draws of bent noise pass the same bar on a grid of half the steps.
-        weak = vectors[bs.STRENGTHS.index(25.0) * 2]
-        bent_least = own_leasts[SHAPES.index("bent")]
         changed = {}
-        for what, columns, bar in (("weak", weak, least), ("bent", noise_again(band, rng), bent_least)):
-            a = js.judge(band, laws[model], columns, drop, bar, xp)["top"] > bar
-            b = js.judge(band, fine[model], columns, drop, bar, xp)["top"] > bar
-            changed[what] = [int((a & ~b).sum()), int((b & ~a).sum()), len(a)]
+        if not fine_grid:
+            weak, grids = vectors[bs.STRENGTHS.index(25.0) * 2], (laws[model], finer(band)[model])
+            bent_least = own_leasts[SHAPES.index("bent")]
+            for what, columns, bar in (("weak", weak, least), ("bent", noise_again(band, rng), bent_least)):
+                a, b = (js.judge(band, grid, columns, drop, bar, xp)["top"] > bar for grid in grids)
+                changed[what] = [int((a & ~b).sum()), int((b & ~a).sum()), len(a)]
         out[model] = {
             "law": list(law),
             "drop": drop,
@@ -149,13 +161,13 @@ def peak(item: tuple[int, str, str, bool]) -> dict[str, Any]:
     index, release, name, card = item
     band, xp = bs.nanograv_band(Path(release), name), js.arrays(card)
     out: dict[str, Any] = {"pulsar": name}
-    for model, laws in families(band).items():
-        got, _ = js.published(band, laws, np.random.default_rng([TWO_PART_SEED, 2, index]), xp)
+    for model, laws in fine_families(band).items():
+        got, _ = js.published(band, laws, np.random.default_rng([FINE_SEED, 2, index]), xp)
         out[model] = got
     return out
 
 
-def score(records: dict[str, list[dict[str, Any]]]) -> list[str]:
+def score(records: dict[str, list[dict[str, Any]]], fine: bool) -> list[str]:
     lines, right, over, null = [], {}, {}, {}
     for version, rows in records.items():
         draws = sum(p["draws"] for p in rows)
@@ -185,6 +197,8 @@ def score(records: dict[str, list[dict[str, Any]]]) -> list[str]:
                 cells.append(f"{model} {over[version, shape, model]:.2f} (most {top[0]:.1f}, {top[1]})")
             lines.append(f"  {shape}: percent over its own bar: " + ", ".join(cells))
         for model in MODELS:
+            if not rows[0][model]["finer_grid"]:
+                continue
             sums = {k: np.sum([p[model]["finer_grid"][k] for p in rows], axis=0).tolist() for k in ("weak", "bent")}
             lines.append(f"  {model}: over the bar lost and won on a finer grid, of all: {sums}")
         passed = {m: [p["pulsar"] for p in rows if p[m]["published"] > p[m]["least"]] for m in MODELS}
@@ -196,6 +210,27 @@ def score(records: dict[str, list[dict[str, Any]]]) -> list[str]:
             max(over[v, s, "two"] for v in pairs for s in names) for names in (("bent",), ("flat",), ("cut", "turn"))
         )
         hump = max(over[v, "hump", "two"] for v in pairs)
+        turn, cut = (max(over[v, s, "two"] for v in pairs) for s in ("turn", "cut"))
+        worst = max(
+            100 * o["over_own"] / p["draws"]
+            for rows in records.values()
+            for p in rows
+            for o in p["two"]["other_noise"]
+            if o["shape"] == "bent"
+        )
+        drawn = max(v["two"] for v in null.values())
+        if fine:
+            verdicts = (
+                ("F1", bent <= 2, bent),
+                ("F2", worst <= 5, worst),
+                ("F3", flat <= 2, flat),
+                ("F4", turn <= 2, turn),
+                ("F5", cut > 2 and hump > 3, min(cut, hump)),
+                ("F6", loss["random"] <= 2, loss["random"]),
+                ("F7", loss["long"] <= 15, loss["long"]),
+                ("F8", drawn <= 2, drawn),
+            )
+            return [*lines, *(f"{name} {'holds' if holds else 'FAILS'} {seen:.2f}" for name, holds, seen in verdicts)]
         for name, holds, seen in (
             ("T1", bent <= 2, bent),
             ("T2", flat <= 2, flat),
@@ -203,7 +238,7 @@ def score(records: dict[str, list[dict[str, Any]]]) -> list[str]:
             ("T4", hump > 3, hump),
             ("T5", loss["random"] <= 2, loss["random"]),
             ("T6", loss["long"] <= 15, loss["long"]),
-            ("T7", max(v["two"] for v in null.values()) <= 2, max(v["two"] for v in null.values())),
+            ("T7", drawn <= 2, drawn),
         ):
             lines.append(f"{name} {'holds' if holds else 'FAILS'} {seen:.2f}")
     return lines
@@ -215,6 +250,7 @@ def main() -> None:
     parser.add_argument("--version", choices=("DR2full", "DR2new"))
     parser.add_argument("--nanograv", type=Path)
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--fine", action="store_true", help="the fine grid of two parts, with its own seed")
     parser.add_argument("--card", action="store_true", help="the matrix products on the one card, pulsar by pulsar")
     parser.add_argument("--lock", type=Path, help="lock file of a shared card, held for one pulsar at a time")
     parser.add_argument("--pilot", action="store_true", help="the one pulsar outside the test, printed alone")
@@ -222,19 +258,21 @@ def main() -> None:
     a = parser.parse_args()
     if a.score:
         read = [json.loads(path.read_text()) for path in a.score]
-        print("\n".join(score({r["version"]: r["pulsars"] for r in read})))
+        if len({r.get("grid") for r in read}) != 1:
+            parser.error("the records hold different grids")
+        print("\n".join(score({r["version"]: r["pulsars"] for r in read}, read[0].get("grid") == "fine")))
         return
     if a.epta is None or a.version is None or (a.out is None and not a.pilot):
         parser.error("EPTA, --version and --out, or --score")
     if a.pilot:
-        print(json.dumps(js.locked(a.lock, pulsar, (999, str(a.epta), a.version, bs.READ, a.card))))
+        print(json.dumps(js.locked(a.lock, pulsar, (999, str(a.epta), a.version, bs.READ, a.card, a.fine))))
         return
     if a.nanograv:
         peaks = [js.locked(a.lock, peak, (i, str(a.nanograv), n, a.card)) for i, n in enumerate(bs.OPEN)]
         a.out.write_text("[\n" + ",\n".join(json.dumps(p, allow_nan=False) for p in peaks) + "\n]\n")
         return
     names = sorted(p.name for p in (a.epta / a.version).iterdir() if p.is_dir() and p.name != bs.READ)
-    items = [(i, str(a.epta), a.version, name, a.card) for i, name in enumerate(names)]
+    items = [(i, str(a.epta), a.version, name, a.card, a.fine) for i, name in enumerate(names)]
     rows = []
     for got in (
         (js.locked(a.lock, pulsar, item) for item in items)
@@ -244,7 +282,8 @@ def main() -> None:
         rows.append(got)
         print(got["pulsar"], flush=True)
     body = ",\n".join(json.dumps(r, allow_nan=False) for r in rows)
-    a.out.write_text(f'{{"version": "{a.version}", "pulsars": [\n{body}\n]}}\n')
+    grid = '"grid": "fine", ' if a.fine else ""
+    a.out.write_text(f'{{"version": "{a.version}", {grid}"pulsars": [\n{body}\n]}}\n')
 
 
 if __name__ == "__main__":

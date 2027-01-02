@@ -8,6 +8,7 @@ pass over the arrivals, so each trial of a test can have a fit of its own.
 
 from __future__ import annotations
 
+import functools
 from dataclasses import dataclass
 from typing import Any, NamedTuple
 
@@ -19,8 +20,20 @@ from .timing import DAY, YEAR, Arrivals, Marginal, frequency_grid, quadratures
 
 AMPLITUDES = (-18.0, -9.0)  # log10, in the convention of enterprise
 SLOPES = (0.0, 7.0)
-COLUMNS = 8192  # vectors times laws in one matrix product
-GROUP = 8  # laws that share one product in double precision
+COLUMNS = 16384  # vectors times laws in one matrix product
+GROUP_DEX = 1.1  # range of the amplitudes that share one product in double precision
+GAIN_KERNEL = """
+double top = prior;
+ptrdiff_t g = i / vectors, v = i % vectors;
+double p = near[2 * g * vectors + v], q = near[(2 * g + 1) * vectors + v];
+for (int l = 0; l < laws; ++l) {
+    double x = p - taken[(2 * g * laws + l) * vectors + v], y = q - taken[((2 * g + 1) * laws + l) * vectors + v];
+    ptrdiff_t at = g * laws + l;
+    double gain = (a[at] * x + b[at] * y) * x + c[at] * y * y + held[at] + value[l * vectors + v];
+    if (gain > top) top = gain;
+}
+best = top;
+"""
 
 
 def deviations(frequencies: np.ndarray, span: float, amplitude: float, slope: float) -> np.ndarray:
@@ -43,15 +56,10 @@ class Reading:
 
 
 class Shape(NamedTuple):
-    """Laws that differ by a factor: their common eigenbasis, and for each law what it does to the sinusoids."""
+    """The eigenvalues of laws that differ by a factor, for the largest of them, and the turn into their basis."""
 
     turn: Any
-    through_whole: Any
-    through: Any
-    weight: Any
-    volume: Any
-    inverse: tuple[Any, Any, Any]
-    held: Any
+    values: Any
 
 
 class BandNoise:
@@ -188,32 +196,39 @@ class BandNoise:
                 out += [(float(np.log10(shown / unit) + x), slope, flat) for x in np.arange(-1.0, 3.5, step)]
         return out
 
-    def _shape(self, shape: Law, amplitudes: tuple[float, ...], xp: Any, kind: Any) -> Shape:
-        """What the laws of one shape need for any vectors; kept, since a test calls `joint` many times."""
-        key = (shape, amplitudes, xp.__name__, np.dtype(kind).name)
+    def _shape(self, shape: Law, top: float, xp: Any) -> Shape:
+        """The common eigenbasis of the laws of one shape; kept, since a test calls `joint` many times."""
+        key = (shape, top, xp.__name__)
         if key not in self._shapes:
-            top = max(amplitudes)
             size = self.size((top, *shape))
             values, vectors = np.linalg.eigh(size[:, None] * (self.waves + self.waves.T) / 2 * size)
-            turn = xp.asarray((vectors * size[:, None]).T)
-            values, through = xp.asarray(values.clip(0)), turn @ xp.asarray(self.cross)
-            share = xp.asarray([10 ** (2 * (a - top)) for a in amplitudes])[:, None]
-            weight = share / (1 + share * values)
-            x, y = through[:, ::2], through[:, 1::2]
-            whole = [xp.asarray(self.blocks[:, i, j]) for i, j in ((0, 0), (0, 1), (1, 1))]
-            xx, xy, yy = (w - weight @ t for w, t in zip(whole, (x * x, x * y, y * y), strict=True))
-            held = (xx + yy) / 2 - xp.sqrt(((xx - yy) / 2) ** 2 + xy**2) > xp.asarray(self.smallest)
-            scale = xp.where(held, 1 / xp.where(held, xx * yy - xy**2, 1.0), 0.0)
-            self._shapes[key] = Shape(
-                turn,
-                through.T,
-                through.T.astype(kind),
-                weight,
-                xp.log1p(share * values).sum(axis=1),
-                (yy * scale, -2 * xy * scale, xx * scale),
-                xp.where(held, 0.0, -xp.inf),
-            )
+            self._shapes[key] = Shape(xp.asarray((vectors * size[:, None]).T), xp.asarray(values.clip(0)))
         return self._shapes[key]
+
+    def _inverse(self, through: Any, weight: Any, xp: Any) -> tuple[Any, Any, Any, Any]:
+        """Of each law (rows) at each grid frequency the three entries of the inverse two by two matrix of the
+        sinusoid, and -inf where the timing parameters take it up."""
+        x, y = through[:, ::2], through[:, 1::2]
+        whole = [xp.asarray(self.blocks[:, i, j]) for i, j in ((0, 0), (0, 1), (1, 1))]
+        xx, xy, yy = (w - weight @ t for w, t in zip(whole, (x * x, x * y, y * y), strict=True))
+        held = (xx + yy) / 2 - xp.sqrt(((xx - yy) / 2) ** 2 + xy**2) > xp.asarray(self.smallest)
+        scale = xp.where(held, 1 / xp.where(held, xx * yy - xy**2, 1.0), 0.0)
+        return yy * scale, -2 * xy * scale, xx * scale, xp.where(held, 0.0, -xp.inf)
+
+    def together(self, reading: Reading, laws: list[Law], xp: Any = np) -> int:
+        """The index of the law with the largest log-likelihood of all vectors taken together."""
+        waves, out = xp.asarray(reading.waves), np.empty(len(laws))
+        members: dict[Law, list[int]] = {}
+        for i, law in enumerate(laws):
+            members.setdefault(law[1:], []).append(i)
+        for shape, index in members.items():
+            amplitudes = np.array([laws[i][0] for i in index])
+            turn, values = self._shape(shape, float(amplitudes.max()), xp)
+            share = xp.asarray(10 ** (2 * (amplitudes - amplitudes.max())))[:, None]
+            power = ((turn @ waves) ** 2).sum(axis=1)
+            height = (share / (1 + share * values)) @ power - waves.shape[1] * xp.log1p(share * values).sum(axis=1)
+            out[index] = height if xp is np else xp.asnumpy(height)
+        return int(out.argmax())
 
     def joint(self, reading: Reading, laws: list[Law], xp: Any = np) -> tuple[np.ndarray, np.ndarray]:
         """Twice the gain in log-likelihood of a sinusoid and a law fitted together over a law alone, for each grid
@@ -224,32 +239,64 @@ class BandNoise:
         one law of each group, which stays in double: strong noise nearly cancels there. On the EPTA pulsars it moves no
         statistic by more than 0.01 for noise up to 1e-13, and by up to 3 for noise a hundred times stronger."""
         kind = xp.float32 if self.single else xp.float64
-        waves, sines = xp.asarray(reading.waves), xp.asarray(reading.sines)
+        waves, sines, cross = (xp.asarray(x) for x in (reading.waves, reading.sines, self.cross))
         both = xp.full((len(self.grid), waves.shape[1]), -xp.inf)
         alone, best = xp.full(waves.shape[1], -xp.inf), xp.zeros(waves.shape[1], dtype=int)
-        at_once = max(1, min(GROUP, COLUMNS // waves.shape[1]))
         members: dict[Law, list[int]] = {}
         for i, law in enumerate(laws):
             members.setdefault(law[1:], []).append(i)
         for shape, index in members.items():
-            s = self._shape(shape, tuple(laws[i][0] for i in index), xp, kind)
-            seen = s.turn @ waves
-            value = s.weight @ seen**2 - s.volume[:, None]
+            amplitudes = np.array([laws[i][0] for i in index])
+            turn, values = self._shape(shape, float(amplitudes.max()), xp)
+            seen, through = turn @ waves, turn @ cross
+            share = xp.asarray(10 ** (2 * (amplitudes - amplitudes.max())))[:, None]
+            weight = share / (1 + share * values)
+            value = weight @ seen**2 - xp.log1p(share * values).sum(axis=1)[:, None]
             top = value.argmax(axis=0)
             highest = value[top, xp.arange(len(top))]
             better = highest > alone
             alone, best = xp.where(better, highest, alone), xp.where(better, xp.asarray(index)[top], best)
-            for start in range(0, len(index), at_once):
-                part = slice(start, start + at_once)
-                weight, middle = s.weight[part], s.weight[part][len(index[part]) // 2]
+            inverse, outward = self._inverse(through, weight, xp), through.T.astype(kind)
+            for part in groups(amplitudes, max(1, COLUMNS // waves.shape[1])):
+                middle = weight[part][(part.stop - part.start) // 2]
                 # Strong noise nearly cancels in this difference, so one law of the group is taken whole.
-                near = sines - s.through_whole @ (middle[:, None] * seen)
-                drawn = ((weight - middle).T[:, :, None] * seen[:, None, :]).astype(kind)
-                taken = s.through @ drawn.reshape(len(seen), -1)
-                left = near[:, None, :] - taken.reshape(len(sines), -1, waves.shape[1])
-                u, v = left[::2], left[1::2]
-                a, b, c = (one[part].T[:, :, None] for one in s.inverse)
-                gain = a * u**2 + b * u * v + c * v**2 + s.held[part].T[:, :, None] + value[part]
-                both = xp.maximum(both, gain.max(axis=1))
+                near = sines - through.T @ (middle[:, None] * seen)
+                drawn = ((weight[part] - middle).T[:, :, None] * seen[:, None, :]).astype(kind)
+                taken = outward @ drawn.reshape(len(seen), -1)
+                both = best_gain(both, near, taken, [x[part].T for x in inverse], value[part], xp)
         both = xp.where(xp.isfinite(both), both, xp.nan) - alone
         return (both, best) if xp is np else (xp.asnumpy(both), xp.asnumpy(best))
+
+
+def groups(amplitudes: np.ndarray, most: int) -> list[slice]:
+    """Runs of ascending AMPLITUDES over at most GROUP_DEX, of at most MOST laws."""
+    out, start = [], 0
+    for i, a in enumerate(amplitudes):
+        if i and a < amplitudes[i - 1]:
+            raise ValueError("the amplitudes of a shape must ascend")
+        if i - start == most or a - amplitudes[start] > GROUP_DEX:
+            out.append(slice(start, i))
+            start = i
+    return [*out, slice(start, len(amplitudes))]
+
+
+def best_gain(prior: Any, near: Any, taken: Any, inverse: list[Any], value: Any, xp: Any) -> Any:
+    """The larger of PRIOR and the best value of a law with a sinusoid, for each frequency and vector."""
+    laws, vectors = value.shape
+    if xp is not np:
+        (a, b, c, held), call = (xp.ascontiguousarray(x) for x in inverse), _gain_kernel()
+        return call(prior, near, taken, a, b, c, held, xp.ascontiguousarray(value), laws, vectors)
+    left = near[:, None, :] - taken.reshape(len(near), laws, vectors)
+    u, v = left[::2], left[1::2]
+    a, b, c, held = (x[:, :, None] for x in inverse)
+    return np.maximum(prior, (a * u**2 + b * u * v + c * v**2 + held + value).max(axis=1))
+
+
+@functools.cache
+def _gain_kernel() -> Any:
+    """best_gain in one pass: the array form reads and writes every vector and law six times."""
+    import cupy
+
+    takes = "float64 prior, raw float64 near, raw T taken, raw float64 a, raw float64 b, raw float64 c, "
+    takes += "raw float64 held, raw float64 value, int32 laws, int32 vectors"
+    return cupy.ElementwiseKernel(takes, "float64 best", GAIN_KERNEL, "best_gain")

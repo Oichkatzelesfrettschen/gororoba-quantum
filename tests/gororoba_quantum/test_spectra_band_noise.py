@@ -220,3 +220,23 @@ def test_single_precision_gives_the_statistic_of_double() -> None:
     (want, best), (got, other) = double.joint(reading, laws), single.joint(reading, laws)
     require((best == other).all())
     require(got == pytest.approx(want, abs=0.01, nan_ok=True))
+
+
+def test_the_law_of_all_vectors_together_has_the_largest_sum() -> None:
+    rng = np.random.default_rng([TEST_SEED, 11])
+    band = band_noise.BandNoise(made(rng))
+    waves = band.read(band.noise(rng, (-12.5, 4.0, 0.2), 20))
+    laws = [*band.laws(slopes=4, step=0.9), *band.laws_with_a_flat_part((2.0, 4.0), 3, 0.3)]
+    sums = [sum(band.log_likelihood(w, law) for w in waves.waves.T) for law in laws]
+    require(band.together(waves, laws) == int(np.argmax(sums)))
+
+
+def test_groups_of_laws_cover_all_and_stay_narrow() -> None:
+    amplitudes = np.arange(-15, -10.2, 0.15)
+    for most in (1, 5, 100):
+        parts = band_noise.groups(amplitudes, most)
+        require(np.concatenate([amplitudes[p] for p in parts]).tolist() == amplitudes.tolist())
+        require(max(np.ptp(amplitudes[p]) for p in parts) <= band_noise.GROUP_DEX)
+        require(max(p.stop - p.start for p in parts) <= most)
+    with pytest.raises(ValueError, match="ascend"):
+        band_noise.groups(amplitudes[::-1], 5)
