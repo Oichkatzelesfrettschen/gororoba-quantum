@@ -8,6 +8,8 @@ repository-relative; a branch name stands for its worktree.
 | Report | Subject |
 |---|---|
 | [Costly replays](costly-replays/reconciliation.md) and [brief](costly-replays/brief.md) | Exact faster functions under pinned programs, fused gates against 818 retained pairs, and a tree that changes during its record |
+| [Wrong periods against the share](period-shares/reconciliation.md) and [brief](period-shares/brief.md) | Predictions that cannot fail, errors where names are few, and the orbit among the periods a fit takes |
+| [EPTA arrivals](epta-arrivals/reconciliation.md) and [brief](epta-arrivals/brief.md) | Noise names passed over in silence, arrivals after the end of a fit, and a signal that fitted noise can take |
 | [Reversible transit scoring](reversible-box/reconciliation.md) and [brief](reversible-box/brief.md) | Boundary sums, the two-hit blind spot, counting units and the case against a Heron run |
 | [Sector 19 trajectory support](trajectory-support/reconciliation.md) | Velocity bounds, missing pixels, source profiles and spatial controls |
 | [MicroObservatory](microobservatory/record.md) | Differential photometry, detector response and FITS contract |
