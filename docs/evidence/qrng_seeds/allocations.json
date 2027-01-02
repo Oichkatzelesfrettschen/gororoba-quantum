@@ -2628,6 +2628,20 @@
    "index": 7
   },
   {
+   "path": "docs/evidence/tess-tglc-star-model/injections-moving-sun/chain_null.py",
+   "name": "SEED",
+   "value": 5657,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-31T234233Z.json",
+   "index": 12
+  },
+  {
+   "path": "tests/test_best_member_follow_up.py",
+   "name": "default_rng",
+   "value": 40752,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-31T234233Z.json",
+   "index": 19
+  },
+  {
    "path": "tests/gororoba_quantum/test_spectra_band_noise.py",
    "name": "TEST_SEED",
    "value": 59603,

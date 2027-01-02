@@ -57,8 +57,29 @@ def test_members_near_a_peak_in_blocks_equal_the_cross_search() -> None:
 def test_shared_bins_on_the_card_equal_the_count_on_the_host() -> None:
     torch = pytest.importorskip("torch")
     tracks = np.array([line((x, 2 * x), (1, 0.3 * x)) for x in range(7)])
-    got = eight.shared_bins(torch, "cpu", tracks, tracks[3], 40, block=3)
-    np.testing.assert_array_equal(got.numpy(), bm.shared_bins(tracks, tracks[3], 40))
+    # At 9 pixels, members lie across the rim of the range.
+    for reach in (9, 40):
+        got = eight.shared_bins(torch, "cpu", tracks, tracks[3], reach, block=3)
+        np.testing.assert_array_equal(got.numpy(), bm.shared_bins(tracks, tracks[3], reach))
+
+
+def test_members_near_a_peak_on_the_card_equal_those_of_the_host() -> None:
+    torch = pytest.importorskip("torch")
+    if not torch.cuda.is_available():
+        pytest.skip("no CUDA card")
+    import blind_s19_cross_search as xs
+    import chain_null
+
+    rng, times = np.random.default_rng(40752), np.linspace(0.0, 20.0, 30)
+    slopes = np.array([1.0, 0.5]) + rng.normal(0, 0.02, (57, 1, 2))
+    pixels = (rng.uniform(20, 23, (57, 1, 2)) + slopes * times[None, :, None]).astype(np.float32)
+    pixels[5, 3] = np.nan
+    search: Any = type("Search", (), {"d59": {"pixels": pixels, "times": times}, "xs": xs})
+    near = chain_null.Near(search, block=10)
+    for peak in ((32, 26), (31, 27), (200, 5)):
+        want = bm.members_near_peak(pixels, times, 10.0, peak, 7)
+        if near(peak, 7) != want:
+            raise AssertionError((peak, near(peak, 7), want))
 
 
 def test_the_eight_orientations_differ_and_keep_lengths() -> None:
