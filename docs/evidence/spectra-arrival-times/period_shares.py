@@ -225,6 +225,8 @@ def main() -> None:
     if a.score:
         print("\n".join(score(json.loads(a.score.read_text()))))
         return
+    if a.release is None or a.out is None:
+        parser.error("RELEASE and --out, or --score")
     held = json.loads((HERE / "period-sets-fresh.json").read_text())["pulsars"]
     held = [r for r in held if re.fullmatch(r"[BJ]\d+[+-]\d+", r["pulsar"])][: 3 * PULSARS : 3]
     folder = a.release / "narrowband"
