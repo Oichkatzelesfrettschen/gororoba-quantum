@@ -1,6 +1,6 @@
 """J1022+1001 in the EPTA release at the periods that NANOGrav leaves open, scored by PREDICTIONS-j1022.md.
 
-scan_j1022.py RELEASE --out FILE
+scan_j1022.py RELEASE [--nanograv NANOGRAV] --out FILE
 scan_j1022.py --score FILE
 """
 
@@ -26,7 +26,8 @@ SCAN_SEED = 42828
 PULSAR = "J1022+1001"
 NANOGRAV_SPAN = 2027.4  # days; its resolution sets the windows
 NANOGRAV_DAYS = (57028.3, 59055.8)
-SEEN = {"196 d": (196.2, 1.991), "31 d": (30.875, 2.373)}  # period (d), amplitude (microseconds) in NANOGrav
+# Period (d) and amplitude (microseconds) in NANOGrav, which --nanograv reads again.
+SEEN = {"196 d": (196.2, 1.991), "31 d": (30.875, 2.373)}
 PLANTED_PERIOD, PLANTED_US = 300.0, 4.257
 NULLS, TRIALS, BLOCK = 2000, 200, 250
 
@@ -46,6 +47,19 @@ def windows(marginal: timing.Marginal) -> dict[str, Any]:
             "steady_signal_would_give": float(np.trace(marginal.inner(wave, wave)) / 2 * (1e-6 * size) ** 2),
         }
     return out
+
+
+def in_nanograv(release: Path) -> dict[str, Any]:
+    """The amplitude and the statistic of the two periods in the file that showed them."""
+    folder = release / "narrowband"
+    (tim,) = (folder / "tim").glob(f"{PULSAR}_*.nb.tim")
+    data = timing.from_pint(*timing.load(folder / "par" / tim.name.replace(".nb.tim", ".nb.par"), tim))
+    at = np.array([1 / period for period, _ in SEEN.values()])
+    statistic, amplitude = timing.Scan(timing.Marginal(data), at, floor=ps.FLOOR)(data.residual[:, None])
+    return {
+        name: {"period_days": 1 / f, "statistic": float(s), "amplitude_us": 1e6 * float(a)}
+        for name, f, s, a in zip(SEEN, at.tolist(), statistic[:, 0], amplitude[:, 0], strict=True)
+    }
 
 
 def during(data: timing.Arrivals, first: float, last: float) -> timing.Arrivals:
@@ -96,7 +110,10 @@ def measure(data: timing.Arrivals, rng: np.random.Generator) -> dict[str, Any]:
 
 def score(record: dict[str, Any]) -> list[str]:
     new, full = record["DR2new"], record["DR2full"]
-    lines = []
+    lines = [
+        f"NANOGrav, {name}: {w['amplitude_us']:.2f} us, statistic {w['statistic']:.1f}"
+        for name, w in record.get("NANOGrav", {}).items()
+    ]
     for version in (new, full):
         for name, w in version["windows"].items():
             lines.append(
@@ -124,6 +141,7 @@ def score(record: dict[str, Any]) -> list[str]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("release", type=Path, nargs="?")
+    parser.add_argument("--nanograv", type=Path)
     parser.add_argument("--out", type=Path)
     parser.add_argument("--score", type=Path)
     a = parser.parse_args()
@@ -142,6 +160,8 @@ def main() -> None:
     }
     shared = during(epta.arrivals(a.release, PULSAR, "DR2new"), *NANOGRAV_DAYS)
     record["DR2new, NANOGrav years"] = {"arrivals": len(shared.days), "windows": windows(timing.Marginal(shared))}
+    if a.nanograv:
+        record["NANOGrav"] = in_nanograv(a.nanograv)
     a.out.write_text(json.dumps(record, indent=1, allow_nan=False) + "\n")
 
 

@@ -92,6 +92,11 @@ def test_a_command_that_is_not_applied_is_refused(line: str) -> None:
         epta.arrival_lines(f"{line}\n", SPIN)
 
 
+def test_an_arrival_without_its_receiver_is_refused() -> None:
+    with pytest.raises(ValueError, match="without its receiver"):
+        epta.arrival_lines("x 1400 55000 1 g -group A\n", SPIN)
+
+
 def noisy(tmp_path: Path, extra: dict[str, float]) -> timing.Arrivals:
     n = 40
     t = np.linspace(0, 1000, n)

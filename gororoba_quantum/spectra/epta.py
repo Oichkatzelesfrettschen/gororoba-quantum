@@ -30,7 +30,7 @@ DIP = re.compile(r"(expd-([0-9.]+)_\d+_\d+)_log10_Amp")
 def flags(words: list[str]) -> dict[str, str]:
     """The flags of one arrival. A flag without a value, which the release has in a few lines, is left out."""
     out = {}
-    for name, value in zip(words, [*words[1:], "-"], strict=True):
+    for name, value in zip(words, [*words, "-"][1:], strict=True):
         if re.match(r"-[A-Za-z]", name) and not re.match(r"-([A-Za-z]|$)", value):
             out[name[1:]] = value
     return out
@@ -52,6 +52,8 @@ def arrival_lines(text: str, spin: Decimal) -> list[str]:
         if len(words) < 5 or not re.fullmatch(r"[0-9.]+", words[1]):
             raise ValueError(f"neither an arrival nor a known command: {line[:60]}")
         held = flags(words[5:])
+        if not held.keys() >= {"sys", "group"}:
+            raise ValueError(f"an arrival without its receiver or group: {line[:60]}")
         with localcontext(prec=40):
             seconds = shift + Decimal(held.get("addsat", "0")) + Decimal(held.get("padd", "0")) / spin
             day = (Decimal(words[2]) + seconds / 86400).quantize(Decimal("1e-19"))
@@ -116,6 +118,7 @@ def with_noise(
         bases.append(waves * ((REFERENCE_MHZ / radio_mhz) ** power)[:, None])
         variances.append(np.repeat(variance, 2))
     for dip in [m for m in map(DIP.fullmatch, list(values)) if m]:
+        # "expd-1.0" joins the kind and the power of the wavelength; the data fix the sense (README of the evidence).
         # A sudden early arrival that decays over tau days, as after the event of J1713+0747 in 2016.
         size, tau, start = (values.pop(f"{dip[1]}_{k}") for k in ("log10_Amp", "log10_tau", "t0"))
         after = data.days - start
