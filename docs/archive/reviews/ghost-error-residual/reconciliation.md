@@ -66,9 +66,15 @@ Read 061f05c03.
 
 ## Hosted round
 
-Codex read d8dcc5be0 and reported no finding. It is the only reader of the code and pages written after a2d01b5ca: `ghost_maximum.py`, both
-resumes, the refits handed out one by one, the third split, and the bound of the stand-in test, which moved from 1.5 to 2 floors when the
-search was found to stop short.
+Codex read d8dcc5be0 and reported no finding. It is the only reader of the code and pages written after a2d01b5ca: the digest keys and the
+refusal of custom gates, both resumes, the refits handed out one by one, `ghost_maximum.py`, the third split, and the bound of the stand-in
+test, which moved from 1.5 to 2 floors when the search was found to stop short.
 
 The selection of the rungs, the members left out, the phase refits and the transfer all rest on that search. Only the combination has
 been climbed to its maximum.
+
+## Corrections to this record
+
+The corrections after the merge (one digit in plain-start.md, the limit of the kappa row in the evidence README.md, the paths of the brief)
+were read on 6081cf73b by agy, two free opencode rows, andorra and vibe. None reports a finding. vibe notes that briefs of other reviews name paths
+relative to a home directory: a boundary, since that form names no user and the repository's rules permit it.
