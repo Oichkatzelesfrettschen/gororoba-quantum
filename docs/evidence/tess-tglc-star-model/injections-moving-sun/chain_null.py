@@ -23,7 +23,6 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import best_member_batched as batched  # noqa: E402
 import best_member_eight as ei  # noqa: E402
-import best_member_follow_up as bm  # noqa: E402
 import more_images as mi  # noqa: E402
 
 # docs/evidence/anu_qrng/draw-2026-12-31T234233Z.json, index 12.
@@ -32,18 +31,39 @@ RECORD = HERE / "best-member/chain/bodies.json"
 FEW = 10  # members
 
 
+class Near:
+    """best_member_follow_up.members_near_peak on the card, where the 1.9 million tracks stay between peaks."""
+
+    def __init__(self, s: Any, block: int = 100_000) -> None:
+        import torch
+
+        self.torch, self.s, self.times = torch, s, s.d59["times"]
+        self.blocks = [
+            torch.as_tensor(s.d59["pixels"][i : i + block], device="cuda")
+            for i in range(0, len(s.d59["pixels"]), block)
+        ]
+
+    def __call__(self, peak: tuple[int, int], best: int) -> tuple[list[int], bool]:
+        t, pixels = self.torch, self.s.d59["pixels"]
+        middle = np.array([0.5 * (self.times[0] + self.times[-1])])
+        at = self.s.xs.interpolate_tracks(pixels[best : best + 1], self.times, middle)[0, 0]
+        track = t.as_tensor(np.rint(pixels[best] - at[None, :]) + np.asarray(peak, dtype=np.float64), device="cuda")
+        far = t.cat([(b.double() - track).square().sum(2).sqrt().amax(1) for b in self.blocks])
+        far = t.where(t.isfinite(far), far, t.inf)
+        near = t.nonzero(far <= self.s.xs.MEMBER_TOLERANCE_PX)[:, 0].tolist()
+        return (near, False) if near else ([int(far.argmin())], True)
+
+
 def groups(s: Any) -> dict[str, list[dict[str, Any]]]:
     """The distinct sector 59 peaks of the planted bodies of each chip, with their sector 73 members."""
-    times = s.d59["times"]
+    near_peak = Near(s)
     found: dict[str, dict[tuple[int, int, int], dict[str, Any]]] = {key: {} for key in s.d73}
     for row in json.loads(RECORD.read_text())["rows"]:
         if row["peak"] is None:
             continue
         peak = (row["peak"]["x"], row["peak"]["y"], row["peak"]["best_member"])
         if peak not in found[row["key"]]:
-            near, fallback = bm.members_near_peak(
-                s.d59["pixels"], times, 0.5 * (times[0] + times[-1]), peak[:2], peak[2]
-            )
+            near, fallback = near_peak(peak[:2], peak[2])
             members = s.xs.sector73_members(near, s.match[row["key"]], s.ok[row["key"]])
             found[row["key"]][peak] = {"peak": peak, "fallback": fallback, "members": members}
         got = found[row["key"]][peak]

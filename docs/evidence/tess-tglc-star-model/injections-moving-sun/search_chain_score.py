@@ -52,6 +52,9 @@ def main() -> None:
             for k, most in (("p", 2e-4), ("score", 1e-4))
         )
     ]
+    same = [[(r["key"], r["member"]) for r in spaced[arm]] for arm in ARMS]
+    if same[0] != same[1]:
+        raise SystemExit("the two arms hold other bodies")
     counted = [len(spaced[arm]) for arm in ARMS] == [128, 128] and [len(near[arm]) for arm in ARMS] == [32, 32]
     s0 = counted and not control["control_rows_off"] and not off
     print(f"S0 {'holds' if s0 else 'FAILS'} {len(control['control_rows_off'])} control rows off, {len(off)} reads off")
