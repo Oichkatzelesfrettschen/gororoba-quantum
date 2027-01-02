@@ -27,7 +27,7 @@ Percent of 9,600 noise draws over the 1 percent bar. A search knows no true law,
 | Bent: slope 5 and slope 0, each at 10^-13.5 | 30.5 and 44.2 | 29.6 and 39.4 |
 | Cut: slope 1 at 1e-13, without waves under 300 days | 3.6 and 7.2 | 2.9 and 4.8 |
 
-- **The rate follows the precision of the pulsar.** Under bent noise the joint fit passes 98 to 99 percent of the draws of the three most precise pulsars of `DR2new`, 3.0, 3.0 and 7.4 ns, and 1 to 2 percent for the three over 100 ns (rank correlation -0.98 over the 24). Precision is here the error of the weighted mean of all arrivals, 1/sqrt(sum of 1/sigma^2), with the sigma of `epta.arrivals`; under other measures of it a reader found -0.84 to -0.94. One law cannot hold both parts, and the sinusoid takes what it leaves.
+- **The rate follows the precision of the pulsar.** Under bent noise the joint fit passes 98 to 99 percent of the draws of the three most precise pulsars of `DR2new`, 3.0, 3.0 and 7.4 ns, and 0.8 to 2 percent for the three over 100 ns (rank correlation -0.98 over the 24). Precision is here the error of the weighted mean of all arrivals, 1/sqrt(sum of 1/sigma^2), with the sigma of `epta.arrivals`; under other measures of it a reader found -0.84 to -0.94. The likely reason is that one law cannot hold both parts and the sinusoid takes what it leaves; no run here tests that.
 - **The published sets show no such excess:** none of the 24 passes at 1 percent. They need not have a bend of this strength.
 - **With the bar of the law of the published residuals,** flat noise passes in 2.2 to 2.4 percent for the joint fit. The bar belongs to the law that the data themselves fit.
 

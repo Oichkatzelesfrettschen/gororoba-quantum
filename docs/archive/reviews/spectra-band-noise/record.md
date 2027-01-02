@@ -7,6 +7,7 @@ Pull request 1696, tier T3. Every reader had the same [brief](brief.md), brought
 | agy, Gemini 4 Neon high | `a5996c891` | fix first |
 | opencode, DeepSeek V4.1 Flash high | `2e73a37d5` | fix first |
 | vibe, Mistral 5 Flash max | `2e73a37d5` | fix first |
+| Andorra Code | started at `2e73a37d5`; its quotes are of the page at `b5ded77bd` | fix first |
 
 ## First pass
 
@@ -26,11 +27,11 @@ Pull request 1696, tier T3. Every reader had the same [brief](brief.md), brought
 
 ## Second pass
 
-Both readers computed scan, likelihood, sizes and joint statistic anew over the arrivals and agree with the code to 1e-11 or better. Both find that `fit` now reaches the best law on all 48 data sets, to 0.0012 in log-likelihood.
+Three readers computed scan, likelihood, sizes and joint statistic anew over the arrivals and agree with the code, the likelihood to 3e-9 or better. All three find that `fit` now reaches the best law on all 48 data sets, to 0.0012 in log-likelihood.
 
 | # | Finding | By | Disposition |
 |---|---|---|---|
-| 12 | The grid of laws stands 0.42 under the best law for J1012+5307 in `DR2full`, where the page said 0.4 | both | Fixed: 0.42 and its place, and that a statistic can move by 0.84 |
+| 12 | The grid of laws stands 0.42 under the best law for J1012+5307 in `DR2full`, where the page said 0.4 | all three | Fixed: 0.42 and its place, and that a statistic can move by 0.84 |
 | 13 | "Summed timing error" has no definition; fourteen other measures give -0.84 to -0.94 and other values | both | Fixed: it is the error of the weighted mean. Computed again: 2.98, 3.01 and 7.40 ns, and 130 to 148 ns |
 | 14 | No record holds the numbers of the repeat with the repaired search | both | Fixed: [band-scan-repaired.json](../../../evidence/spectra-band-noise/band-scan-repaired.json) |
 | 15 | The sentence on five names that a finer grid leaves has no record | both | Fixed: taken out; the page says that the question has no record |
@@ -40,3 +41,7 @@ Both readers computed scan, likelihood, sizes and joint statistic anew over the 
 | 19 | A flat part beside the power law removes the excess under bent noise: 0 of 40 and 2 of 60 draws pass | both | Taken as the next step; the page gives both trials as the readers' own. It needs a prediction and all pulsars |
 | 20 | A calibration without finite falls gives a drop of 1e9, and the scan then names nothing without a message | vibe | Boundary: that is the safe side, and the record holds the drop. All 48 are 3.6 to 8.2 |
 | 21 | C3 could hardly fail, since flat noise lies inside the family of laws | vibe | Correct; the page states it with the verdicts |
+| 22 | The three least precise pulsars pass in 0.8, 0.8 and 2.0 percent, where the page said 1 to 2 | Andorra | Fixed |
+| 23 | The test allows a grid gap of 0.9, where the pulsars show 0.42 | Andorra | Boundary: its noise is stronger than that of any pulsar and stands 0.804 over the grid. The test that the search reaches the best law carries the weight |
+| 24 | That one law cannot hold both parts is stated and not tested | Andorra | Fixed: the page calls it the likely reason |
+| 25 | Its own trial of a second part changed 3 of 120 draws to none, with planted signals of a wrong size | Andorra | Not used: by its own account half of the trial is void, and its one-law share differs from that of vibe on the same pulsar |
