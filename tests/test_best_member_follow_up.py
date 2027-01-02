@@ -57,8 +57,10 @@ def test_members_near_a_peak_in_blocks_equal_the_cross_search() -> None:
 def test_shared_bins_on_the_card_equal_the_count_on_the_host() -> None:
     torch = pytest.importorskip("torch")
     tracks = np.array([line((x, 2 * x), (1, 0.3 * x)) for x in range(7)])
-    got = eight.shared_bins(torch, "cpu", tracks, tracks[3], 40, block=3)
-    np.testing.assert_array_equal(got.numpy(), bm.shared_bins(tracks, tracks[3], 40))
+    # At 9 pixels, members lie across the rim of the range.
+    for reach in (9, 40):
+        got = eight.shared_bins(torch, "cpu", tracks, tracks[3], reach, block=3)
+        np.testing.assert_array_equal(got.numpy(), bm.shared_bins(tracks, tracks[3], reach))
 
 
 def test_the_eight_orientations_differ_and_keep_lengths() -> None:

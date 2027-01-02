@@ -46,9 +46,11 @@ def main() -> None:
         for arm in ARMS
         for r in spaced[arm]
         for want in [retained[r["key"], r["arm"], r["member"]]]
-        if (r["true_path"]["p"] is None) != (want["p"] is None)
-        or (want["p"] is not None and abs(r["true_path"]["p"] - want["p"]) > 2e-4)
-        or (want["score"] is not None and abs(r["true_path"]["score"] - want["score"]) > 1e-4)
+        if any(
+            (r["true_path"][k] is None) != (want[k] is None)
+            or (want[k] is not None and abs(r["true_path"][k] - want[k]) > most)
+            for k, most in (("p", 2e-4), ("score", 1e-4))
+        )
     ]
     counted = [len(spaced[arm]) for arm in ARMS] == [128, 128] and [len(near[arm]) for arm in ARMS] == [32, 32]
     s0 = counted and not control["control_rows_off"] and not off
@@ -62,24 +64,32 @@ def main() -> None:
         for arm in ARMS
     }
     print("S2", "holds" if min(close.values()) >= 0.8 else "FAILS", {k: round(v, 3) for k, v in close.items()})
-    chain = {arm: [passes(r, "measured") if r["peak"] else False for r in spaced[arm]] for arm in ARMS}
+    chain = {arm: [passes(r, "measured") for r in spaced[arm]] for arm in ARMS}
     true = {arm: [passes(r, "true_path") for r in spaced[arm]] for arm in ARMS}
     price = loss(true["sun_at_rest"], chain["sun_at_rest"])
     sun = loss(chain["sun_at_rest"], chain["sun_moving"])
     print("S3", verdict(price), price)
     print("S4", verdict(sun), sun)
-    side = {arm: sum(passes(r, "measured") for r in near[arm] if r["peak"]) for arm in ARMS}
+    side = {arm: sum(passes(r, "measured") for r in near[arm]) for arm in ARMS}
     print("S5", "holds" if side["sun_moving"] < side["sun_at_rest"] else "FAILS", side)
     for arm in ARMS:
         none = sum(r["measured"]["fallback"] for r in found[arm])
         ends = sorted(r["measured"]["track_off"] for r in found[arm])
         print(
-            f"{arm}: {sum(true[arm])} found and passing at the true path, {sum(chain[arm])} at the measured peak of 128; "
-            f"{none} peaks with the nearest member only; the track off by {ends[len(ends) // 2]:.2f} pixels in the median"
+            f"{arm}: {sum(true[arm])} pass at the true path, {sum(chain[arm])} of 128 at the measured peak; "
+            f"{none} peaks by the nearest member, track off by {ends[len(ends) // 2]:.2f} pixels in the median"
         )
         for key in sorted({r["key"] for r in spaced[arm]}):
             both = [(c, t) for r, c, t in zip(spaced[arm], chain[arm], true[arm], strict=True) if r["key"] == key]
             print(f"  {key}: chain {sum(c for c, _ in both)}, true path {sum(t for _, t in both)} of {len(both)}")
+    print("read after the verdicts:")
+    for arm in ARMS:
+        print("  price of a measured peak,", arm, loss(true[arm], chain[arm]))
+    for key in sorted({r["key"] for r in spaced["sun_at_rest"]}):
+        at = [i for i, r in enumerate(spaced["sun_at_rest"]) if r["key"] == key]
+        rest, moving = ([chain[arm][i] for i in at] for arm in ARMS)
+        print(f"  {key}: price of the peak at rest", loss([true["sun_at_rest"][i] for i in at], rest))
+        print(f"  {key}: price of the moving Sun", loss(rest, moving))
 
 
 if __name__ == "__main__":

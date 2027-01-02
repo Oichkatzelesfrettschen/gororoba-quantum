@@ -169,7 +169,7 @@ Replay: `python more_images.py score best-member/more-images.json` gives the tab
 
 ## The whole chain from a measured peak
 
-**A body of 1.0 e/s in both sectors passes the search of sector 59 and the rank in sector 73 in 41 percent of cases with the Sun at rest and in 37 with it moving. Taking the members from the measured peak in place of the true path costs 12.5 percent of the bodies, and the moving Sun 5; both limits lie under the 25 percent that count.** All six predictions hold ([predictions](PREDICTIONS-search-chain.md), [script](search_chain.py), [scores](search_chain_score.py), records [bodies](best-member/chain/bodies.json) and [control](best-member/chain/control.json)).
+**A body of 1.0 e/s in both sectors passes the search of sector 59 and the rank in sector 73 in 41 percent of cases with the Sun at rest and in 37 with it moving. Over both chips, members from the measured peak in place of the true path cost 12.5 percent of the bodies and the moving Sun 5, with limits under the 25 percent that count. For chip 4 alone either loss could still reach 25.** All six predictions hold ([predictions](PREDICTIONS-search-chain.md), [script](search_chain.py), [scores](search_chain_score.py), records [bodies](best-member/chain/bodies.json) and [control](best-member/chain/control.json)).
 
 | Of 128 spaced bodies | Sun at rest | Sun moving |
 |---|---|---|
@@ -187,10 +187,13 @@ Replay: `python more_images.py score best-member/more-images.json` gives the tab
 | S4, price of the moving Sun in the whole chain | 4.7 percent, limits -5.9 and 15.2, for under 25 | yes |
 | S5, near side, of 32 bodies | 13 pass with the Sun at rest and 10 with it moving | yes |
 
+- **The chips by themselves,** read after the verdicts: the peak costs 17.2 percent on chip 4 (upper limit 29.4) and 7.8 on chip 3 (17.7); the moving Sun 10.9 on chip 4 (25.7) and -1.6 on chip 3 (14.3). With the Sun moving the peak costs 16.4 percent over both chips (24.6). The predictions pool the chips, and the earlier test did not, so this is a weaker statement than that one.
+- **What a loss counts:** bodies lost less bodies gained. Of the bodies that pass at the true path the measured peak loses 23 of 69 with the Sun at rest and 29 of 68 with it moving; 7 and 8 others pass only there, by fewer and other members. The net number is the yield of a search, and no measure of the right orbit.
 - **Where the bodies go:** sector 59 finds nearly all of them and places them well. Nearly half of those then fail the rank in sector 73 even at the true path, and the measured peak adds to that. The rank, and not the peak, is the larger loss at this flux.
-- **Why the measured peak costs bodies,** read after the run: the track of the best member lies 1.2 pixels from the true one in the median at its farthest bin, and the rule takes the members within 1 pixel. A true path brings some 90 members to the rank and a measured one 10. For 37 and 45 of the peaks no member is that near and the nearest one stands alone; of these, 13 and 11 pass, where 19 and 22 do at the true path.
+- **Why the measured peak costs bodies,** read after the run: the track of the best member lies 1.2 pixels from the true one in the median at its farthest bin, and the rule takes the members within 1 pixel. A true path brings 91 and 84 members to the rank in the median and a measured peak 6 and 3. For 37 and 45 of the peaks no member is that near and the nearest one stands for them; of these, 13 and 11 pass, where 19 and 22 do at the true path. For 8 and 10 peaks no member reaches the chip in sector 73, and the body is lost.
 - **A wider selection is the next test, on other bodies.** More members also give noise more chances, so the false-alarm rate of a wider rule has to be measured with it. The 1 pixel stays until then.
 - **S5 rests on 3 bodies of 32** and could fall either way in a repeat.
-- **Scope:** one flux, equal in both sectors; one held image for each chip, planted again and again; the false-alarm rate of a search over all its peaks is not in these numbers.
+- **S1 and S2 could hardly fail:** sector 59 had found 11 and 13 of 16 bodies at 0.72 e/s. One peak of the 244 may be noise: it lies 1.9 pixels from its body, its track 6.1, and its rank is 0.86.
+- **Scope:** one flux, equal in both sectors; one held image for each chip, planted again and again. The false-alarm rate of 1 percent was measured with the many members of a true path. At a measured peak, with its few members, it is not measured.
 
 The run took 2.3 hours on one NVIDIA RTX 4090 Laptop GPU beside other work.
