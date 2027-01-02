@@ -1,15 +1,17 @@
 """The period scan that fits red noise and a sinusoid together, on DR2full, scored by PREDICTIONS-joint.md.
 
-joint_scan.py EPTA NANOGRAV --out FILE [--trials N] [--card] [--pilot]
+joint_scan.py EPTA NANOGRAV --out FILE [--version V] [--trials N] [--card] [--pilot]
 joint_scan.py --score FILE
 """
 
 from __future__ import annotations
 
 import argparse
+import fcntl
 import json
 import sys
 import warnings
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -25,13 +27,13 @@ from spectra import band_noise, epta, timing  # noqa: E402
 
 # docs/evidence/anu_qrng/draw-2026-12-31T234233Z.json, index 10.
 JOINT_SEED = 61300
-VERSION, CALIBRATION, NULLS = "DR2full", 1000, 1000
+CALIBRATION, NULLS = 1000, 1000
 Array = np.ndarray
 Laws = list[tuple[float, float]]
 
 
 def arrays(card: bool) -> Any:
-    """NumPy, or CuPy on the card. The caller holds the lock of a shared card."""
+    """NumPy, or CuPy on the card. A shared card needs --lock."""
     if not card:
         return np
     import cupy
@@ -88,13 +90,13 @@ def published(
     return record, law
 
 
-def pulsar(item: tuple[int, int, str, str, bool]) -> dict[str, Any]:
-    index, trials, release, name, card = item
+def pulsar(item: tuple[int, int, str, str, str, bool]) -> dict[str, Any]:
+    index, trials, release, version, name, card = item
     warnings.simplefilter("ignore")
     import pint.logging
 
     pint.logging.setup("ERROR")
-    data = epta.arrivals(Path(release), name, VERSION, leave_out=("red",))
+    data = epta.arrivals(Path(release), name, version, leave_out=("red",))
     rng = np.random.default_rng([JOINT_SEED, index])
     band = band_noise.BandNoise(data)
     laws, xp = band.laws(), arrays(card)
@@ -128,6 +130,15 @@ def pulsar(item: tuple[int, int, str, str, bool]) -> dict[str, Any]:
         "published": as_published,
         "rows": rows,
     }
+
+
+def locked(lock: Path | None, work: Callable[[Any], dict[str, Any]], item: Any) -> dict[str, Any]:
+    """WORK on one pulsar, with a card that other programs share through LOCK."""
+    if lock is None:
+        return work(item)
+    with lock.open("a") as held:
+        fcntl.flock(held, fcntl.LOCK_EX)
+        return work(item)
 
 
 def nanograv(item: tuple[int, str, str, bool]) -> dict[str, Any]:
@@ -178,8 +189,10 @@ def main() -> None:
     parser.add_argument("epta", type=Path, nargs="?")
     parser.add_argument("nanograv", type=Path, nargs="?")
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--version", choices=("DR2full", "DR2new"), default="DR2full")
     parser.add_argument("--trials", type=int, default=200)
     parser.add_argument("--card", action="store_true", help="the matrix products on the graphics card")
+    parser.add_argument("--lock", type=Path, help="lock file of a shared card, held for one pulsar at a time")
     parser.add_argument("--pilot", action="store_true", help="the one pulsar outside the test, printed alone")
     parser.add_argument("--score", type=Path)
     a = parser.parse_args()
@@ -189,15 +202,17 @@ def main() -> None:
     if a.epta is None or (not a.pilot and (a.nanograv is None or a.out is None)):
         parser.error("EPTA, NANOGRAV and --out, or --score")
     if a.pilot:
-        print(json.dumps(pulsar((999, a.trials, str(a.epta), bs.READ, a.card)), indent=1))
+        print(json.dumps(pulsar((999, a.trials, str(a.epta), a.version, bs.READ, a.card)), indent=1))
         return
-    names = sorted(p.name for p in (a.epta / VERSION).iterdir() if p.is_dir() and p.name != bs.READ)
-    items = [(i, a.trials, str(a.epta), name, a.card) for i, name in enumerate(names)]
+    names = sorted(p.name for p in (a.epta / a.version).iterdir() if p.is_dir() and p.name != bs.READ)
+    items = [(i, a.trials, str(a.epta), a.version, name, a.card) for i, name in enumerate(names)]
     record: dict[str, Any] = {"epta": []}
-    for got in map(pulsar, items) if a.card else parallel.ordered_map(pulsar, items):
+    for got in (locked(a.lock, pulsar, item) for item in items) if a.card else parallel.ordered_map(pulsar, items):
         record["epta"].append(got)
         print(got["pulsar"], flush=True)
-    record["nanograv"] = [nanograv((i, str(a.nanograv), name, a.card)) for i, name in enumerate(bs.OPEN)]
+    record["nanograv"] = [
+        locked(a.lock, nanograv, (i, str(a.nanograv), name, a.card)) for i, name in enumerate(bs.OPEN)
+    ]
     a.out.write_text(json.dumps(record, indent=1, allow_nan=False) + "\n")
 
 
