@@ -9,6 +9,7 @@ from pathlib import Path
 HOME = Path(__file__).resolve().parents[1] / "docs/evidence/tess-tglc-star-model"
 KINDS = {"body", "limit", "method", "instrument", "compute"}
 STATUSES = {"holds", "refuted", "undecided", "superseded"}
+NUMBER = r"\d[\d,]*\.?\d*"
 # a rerun of another record, whose findings stand there
 NO_ROW = {"in-grid-forced-scores-rerun-record.md"}
 
@@ -34,7 +35,8 @@ def wrong(row: dict[str, str]) -> list[str]:
     if not 1 <= at <= len(lines):
         return [*out, "line"]
     text = "\n".join(lines[max(0, at - 4) : at + 3])
-    out += [n for n in re.findall(r"\d[\d,]*\.?\d*", row["numbers"]) if n.rstrip(".,") not in text]
+    there = {n.rstrip(".,") for n in re.findall(NUMBER, text)}
+    out += [n for n in re.findall(NUMBER, row["numbers"]) if n.rstrip(".,") not in there]
     if (row["status"] == "superseded") != (row["superseded_by"] != "-"):
         out.append("superseded_by")
     if row["superseded_by"] != "-" and not (HOME / row["superseded_by"]).is_file():

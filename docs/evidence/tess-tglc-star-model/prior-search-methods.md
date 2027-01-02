@@ -152,7 +152,7 @@ sections 2.2, 4.3 and 8.1. A section outside those ranges may hold a stronger st
 
 ## Two recent theorems beside this search
 
-- **[P]** The Kakeya maximal conjecture in three dimensions: for every epsilon > 0 the largest average of a function over tubes of radius delta in a direction, taken over all positions, is bounded from L^3 to L^3 of the sphere by C(epsilon) delta^(-epsilon)
+- **[P]** The Kakeya maximal conjecture in three dimensions. Take a function f and, for each direction, its largest average over a tube of radius delta that points that way. The L^3 norm of that quantity over the directions is at most C(epsilon) delta^(-epsilon) times the L^3 norm of f, for every epsilon > 0
   ([openai/math](https://github.com/openai/math), result 074, a manuscript read by its abstract; not refereed).
 - **[I]** A shift-and-stack score is an average over a tube in two sky axes and time. The theorem bounds a mean over directions of a positive function on straight tubes. A search needs the largest value of signed noise on bent tracks. It gives no threshold
   here, and a value for C would give none; the reversed search stays the measure of false tracks.

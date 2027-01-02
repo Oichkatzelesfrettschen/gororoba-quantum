@@ -13,7 +13,7 @@ An orbit fitted to data of 2009 to 2019 alone names a place for each season from
 | 2023-24 | 170 | 12.00 | 4.75 | 12.1 | 0.99 | +0.23, +0.63 | 358 |
 | 2024-25 | 110 | 7.96 | 3.21 | 10.3 | 0.77 | +0.22, +0.84 | 454 |
 | 2025-26 | 191 | 12.48 | 3.30 | 13.5 | 0.92 | +0.69, +0.89 | 543 |
-| 2026-27 (to December) | 32 | 2.39 | 3.92 | 4.1 | - | not seen, none predicted | 624 |
+| 2026-27 (to 17 September) | 32 | 2.39 | 3.92 | 4.1 | - | not seen, none predicted | 624 |
 
 ## Predictions
 
@@ -21,7 +21,7 @@ An orbit fitted to data of 2009 to 2019 alone names a place for each season from
 |---|---|
 | SZ-1, at least 6 of 7 seasons above every control | holds, 7 of 7 |
 | SZ-2, flux 0.6 to 1.5 of the assumed | holds, 0.77 to 1.05 |
-| SZ-3, each place within three errors of the orbit; one orbit within 0.5 arcsec of each season | the first part holds (largest 2.48 errors); the second fails: 2021-22 lies 0.54 arcsec from the orbit through all seasons |
+| SZ-3, each place within three errors of the orbit; one orbit within 0.5 arcsec of each season | the first part holds (largest 2.49 errors); the second fails: 2021-22 lies 0.54 arcsec from the orbit through all seasons |
 | SZ-4, an orbit without the last two seasons predicts them within three errors | holds: 0.33 arcsec and 1.92 errors, 0.40 arcsec and 2.11 errors |
 
 ## The errors of the places are too small
@@ -34,18 +34,19 @@ Three readings made after the fit, all exploratory:
 | Four quarters of each season in order of time ([table](ab309-ztf-seasons/quarters.tsv)) | chi-square 86.3 for 24 in the four seasons whose quarters all reach S 5: 1.90 times |
 | The same over all seven seasons | chi-square 287.8 for 42; one quarter of 2024-25 at S 3.2 sits on a peak 2.9 arcsec off and carries most of the excess |
 
-The stated error is the width of a star over 2.35 S, for noise without a pattern. The scatter goes beyond it in most seasons, so the cause is common to them: residues of the image subtraction are the likely one, and no reading here proves it. With errors 1.8 times as
-large the season 2021-22 lies 3.1 errors off; in seven seasons that happens by chance about 5 times in 100. Its quarters move by an arcsecond in north. Images cut by a detector's edge are not the reason: over all seasons 126 of them give the place of the 798 whole ones within 0.1 arcsec.
-Without 2021-22 the semi-major axis is 39.6164, a third of its error away.
+The stated error is the width of a star over 2.35 S, for noise without a pattern. The excess is uneven. Four seasons carry it (2021-22 to 2024-25, chi-square 21 to 172 for 6 each), and three agree with the stated errors (2019-20, 2020-21 and 2025-26, 4 to 10 for 6). The cause is not shown;
+residues of the image subtraction are one candidate, and a shared reference image would tie such residues together.
 
-The orbits below keep the stated errors. Multiply theirs by about 1.8.
+With the width part of the error 1.8 times as large and the tenth of an arcsecond for the plates as it was, 2021-22 lies 3.1 errors off. In seven seasons that happens by chance about 5 times in 100. The orbits below keep the stated errors. Multiply theirs by about 1.8.
+
+Two more checks ran once and left no table. Images cut by a detector's edge are not the reason: 126 of them give the place of the 798 whole ones within 0.1 arcsec. Without 2021-22 the semi-major axis is 39.6164, a third of its error away.
 
 ## Nights, filters and mixed offsets
 
 The same images answer three ways in which the seven could be false ([table](ab309-ztf-seasons/apart.tsv)):
 
 - **One night.** Without its strongest night each season still reads 7.08 or more.
-- **One filter.** Green and red each show the body, green at S 2.8 to 6.6 and red at 6.5 to 11.7. Green of 2019-20 alone does not pass its controls.
+- **One filter.** Red alone passes the controls in all seven seasons (S 6.5 to 11.7). Green alone passes in six (4.0 to 6.6) and misses in 2019-20, at 2.8 against 3.24.
 - **The sum itself.** Each night moved by an offset of its own, 200 times a season, gives 4.19 at most in the seven.
 
 ## The orbit
@@ -62,15 +63,15 @@ The place for 2027-01-01 had an error of 2.8 arcsec before the seven seasons and
 
 The angle 3 L - 2 L(Neptune) - perihelion tells whether a body goes round the Sun twice while Neptune goes round three times. Each orbit is carried for a million years with the Sun and the four giant planets ([text](ab309-ztf-seasons/resonance.txt)).
 
-- **All places and seasons: locked.** The angle stays between 94 and 268 degrees, a swing of 87 to each side. So do the states one error away along each of the six axes, to both sides. Ten errors away the swing is 82 to 92. The mean semi-major axis is 39.46 au.
+- **All places and seasons: locked.** The angle stays between 94 and 268 degrees, a swing of 87 to each side. So do the states one error away along each of the six axes, to both sides. Ten stated errors away, five or six after the factor of 1.8, the swing is 82 to 92. The mean semi-major axis is 39.46 au.
 - **Published places alone: undecided.** Three of the twelve states one error away go all the way round, and the orbit itself leaves an arc of 27 degrees.
-- **Controls.** Pluto swings by 88 degrees to each side, against a published 80 to 86 ([arXiv:2204.04121](https://arxiv.org/abs/2204.04121)). Pluto moved outward by 1 au goes round. A second integrator, rebound, gives 86 for this body and 85 for Pluto; its run is not retained. At half the step the swing is 86.
+- **Controls.** Pluto swings by 88 degrees to each side, against a published 80 to 86 ([arXiv:2204.04121](https://arxiv.org/abs/2204.04121)). Pluto moved outward by 1 au goes round. A second integrator, rebound, gives 86 for this body and 85 for Pluto. At half the step the swing is 86. Neither run is retained.
 
 JPL lists the body as a trans-Neptunian object without a resonance, and a web search of 2027-01-01 found no source that names one.
 
 ## What the count of places says
 
-The Minor Planet Center lists 22 observations; two carry one place 67 seconds apart, so the fit takes 21. The Subaru archive holds 21 processed images of the 37 exposures that an index lists. The sum of 42 is an accident of both: one more clear image changes it. It has no tie to
+The Minor Planet Center lists 22 observations, read on 2027-01-01; two carry one place 67 seconds apart, so the fit takes 21. The Subaru archive holds 21 processed images of the 37 exposures that an index lists. The sum of 42 is an accident of both: one more clear image changes it. It has no tie to
 the 42 assessors of the sedenions, which a multiplication table fixes. JPL's fit counts 32 observations over the same dates; the other ten are in neither list read here.
 
 What limits an orbit is the span more than the count. The published places cover two years. The Subaru places, two places of the earlier ZTF orbit and seven seasons carry the record from 2012 to 2026 and make the semi-major axis a hundred times sharper.
@@ -95,5 +96,6 @@ fact on the Subaru places: three of the four groups are constant (chi-square 0.3
 - The seven seasons share a telescope, a camera and, within a season, reference images. They share none of their images with the earlier ZTF stacks.
 - The orbit used before 2020 holds two places of the earlier ZTF orbit, which stand for the stacks of Pan-STARRS and ZTF.
 - The catalogued place is outside the cutouts and was not read.
+- The list ends on 2026-09-17, though the predictions name December. The archive holds no later public image of the place; elsewhere on the sky its public images end on 2026-10-29. The next public release is set for 2027-01-20 and will test the orbit again.
 - A million years show the lock today and not its age. The masses of the inner planets are left out.
 - Nothing has been sent to the Minor Planet Center.
