@@ -77,6 +77,7 @@ def kernel_mod(matrix: Matrix, columns: int, prime: int) -> Matrix:
     """The null-space basis modulo prime of the reduced echelon form, one vector per free column."""
     if not matrix:
         return [[int(row == column) for column in range(columns)] for row in range(columns)]
+    _require_width(matrix, columns)
     reduced, rank = flint.nmod_mat([[value % prime for value in row] for row in matrix], prime).rref()
     pivots = [next(column for column in range(columns) if int(reduced[row, column])) for row in range(rank)]
     basis = []
@@ -105,8 +106,8 @@ def gaussian_rref(matrix: Sequence[Sequence[Gauss]]) -> tuple[list[list[Gauss]],
         raise ValueError("the realified matrix has odd rank")
     basis, pivots = [], []
     for row in range(0, rank, 2):
-        pivot = next(column for column in range(2 * columns) if reduced[row, column] != 0)
-        if pivot % 2 or any(reduced[row + 1, column] != 0 for column in range(pivot + 1)):
+        pivot, partner = (next(c for c in range(2 * columns) if reduced[r, c] != 0) for r in (row, row + 1))
+        if pivot % 2 or partner != pivot + 1:
             raise ValueError("the realified pivots do not pair")
         basis.append([(_fraction(reduced[row, 2 * c]), _fraction(reduced[row, 2 * c + 1])) for c in range(columns)])
         pivots.append(pivot // 2)
@@ -120,6 +121,7 @@ def gaussian_rank(matrix: Sequence[Sequence[Gauss]]) -> int:
 
 def gaussian_kernel(matrix: Sequence[Sequence[Gauss]], columns: int) -> list[list[Gauss]]:
     """The null-space basis over Q(i) of the reduced echelon form, one vector per free column."""
+    _require_width(matrix, columns)
     reduced, pivots = gaussian_rref(matrix)
     basis = []
     for free in (column for column in range(columns) if column not in pivots):
@@ -129,6 +131,11 @@ def gaussian_kernel(matrix: Sequence[Sequence[Gauss]], columns: int) -> list[lis
             vector[pivot] = (-row[free][0], -row[free][1])
         basis.append(vector)
     return basis
+
+
+def _require_width(matrix: Sequence[Sequence[object]], columns: int) -> None:
+    if any(len(row) != columns for row in matrix):
+        raise ValueError(f"a row does not have {columns} entries")
 
 
 def _rational(value: Fraction | int) -> flint.fmpq:

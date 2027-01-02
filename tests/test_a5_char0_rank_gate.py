@@ -82,7 +82,7 @@ class RankGateTests(unittest.TestCase):
         p = [[32009 if i == j else 0 for j in range(size)] for i in range(size)]
         result = gate.check({"prime": 32009, "i_root": 10754, "W": w, "P": p})
         serial = (
-            gate.rank_qi(gate.read_matrix(w, "W")),
+            gate.gaussian_rank(gate.read_matrix(w, "W")),
             gate.rank_mod([[x % 32009 for x in row] for row in w], 32009),
         )
         self.assertEqual((result["rank_W_Qi"], result["rank_W_Fp"]), serial)

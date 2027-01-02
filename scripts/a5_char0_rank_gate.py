@@ -19,7 +19,10 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gororoba_quantum"))
+
+from exact_rank import gaussian_rank, rank_mod  # noqa: E402
 
 from parallel import ordered_map  # noqa: E402
 
@@ -38,28 +41,6 @@ def gaussian(value: Any) -> Gaussian:
     raise ValueError(f"Invalid Gaussian-rational coefficient: {value!r}")
 
 
-def add(a: Gaussian, b: Gaussian) -> Gaussian:
-    return a[0] + b[0], a[1] + b[1]
-
-
-def sub(a: Gaussian, b: Gaussian) -> Gaussian:
-    return a[0] - b[0], a[1] - b[1]
-
-
-def mul(a: Gaussian, b: Gaussian) -> Gaussian:
-    return a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]
-
-
-def div(a: Gaussian, b: Gaussian) -> Gaussian:
-    norm = b[0] * b[0] + b[1] * b[1]
-    if norm == 0:
-        raise ZeroDivisionError("Zero Gaussian pivot")
-    return (
-        (a[0] * b[0] + a[1] * b[1]) / norm,
-        (a[1] * b[0] - a[0] * b[1]) / norm,
-    )
-
-
 def read_matrix(value: Any, name: str) -> list[list[Gaussian]]:
     if not isinstance(value, list) or any(not isinstance(row, list) for row in value):
         raise ValueError(f"{name} must be an array of rows")
@@ -67,29 +48,6 @@ def read_matrix(value: Any, name: str) -> list[list[Gaussian]]:
     if len(lengths) > 1:
         raise ValueError(f"{name} is not rectangular")
     return [[gaussian(x) for x in row] for row in value]
-
-
-def rank_qi(matrix: list[list[Gaussian]]) -> int:
-    if not matrix:
-        return 0
-    m = [row.copy() for row in matrix]
-    rows, columns = len(m), len(m[0])
-    pivot_row = 0
-    for col in range(columns):
-        pivot = next((i for i in range(pivot_row, rows) if m[i][col] != (0, 0)), None)
-        if pivot is None:
-            continue
-        m[pivot_row], m[pivot] = m[pivot], m[pivot_row]
-        top = m[pivot_row][col]
-        for i in range(pivot_row + 1, rows):
-            if m[i][col] != (0, 0):
-                factor = div(m[i][col], top)
-                for j in range(col, columns):
-                    m[i][j] = sub(m[i][j], mul(factor, m[pivot_row][j]))
-        pivot_row += 1
-        if pivot_row == rows:
-            break
-    return pivot_row
 
 
 def reduce_entry(value: Gaussian, prime: int, root: int) -> int:
@@ -102,32 +60,9 @@ def reduce_entry(value: Gaussian, prime: int, root: int) -> int:
     return (residue(value[0]) + root * residue(value[1])) % prime
 
 
-def rank_mod(matrix: list[list[int]], prime: int) -> int:
-    if not matrix:
-        return 0
-    m = [row.copy() for row in matrix]
-    rows, columns = len(m), len(m[0])
-    pivot_row = 0
-    for col in range(columns):
-        pivot = next((i for i in range(pivot_row, rows) if m[i][col] % prime), None)
-        if pivot is None:
-            continue
-        m[pivot_row], m[pivot] = m[pivot], m[pivot_row]
-        inv = pow(m[pivot_row][col] % prime, -1, prime)
-        for i in range(pivot_row + 1, rows):
-            factor = m[i][col] * inv % prime
-            if factor:
-                for j in range(col, columns):
-                    m[i][j] = (m[i][j] - factor * m[pivot_row][j]) % prime
-        pivot_row += 1
-        if pivot_row == rows:
-            break
-    return pivot_row
-
-
 def _rank_job(job: tuple[Any, int]) -> int:
     matrix, prime = job
-    return rank_mod(matrix, prime) if prime else rank_qi(matrix)
+    return rank_mod(matrix, prime) if prime else gaussian_rank(matrix)
 
 
 def is_prime(n: int) -> bool:
