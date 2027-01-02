@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+from scipy.linalg import cho_solve
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parents[2] / "gororoba_quantum")]
@@ -76,13 +77,18 @@ def small_shares(fit: timing.Marginal, common: float) -> list[list[float]]:
 def planted(marginal: timing.Marginal, offset: timing.Marginal, f: Array, phase: Array) -> dict[str, Array]:
     """Sinusoids (arrivals, count) with a mean statistic of 60 after the fit, and with 60 where the same noise and only
     an offset are fitted."""
-    out: dict[str, list[Array]] = {name: [] for name in STRENGTHS}
-    for x, p in zip(f, phase, strict=True):
-        wave = timing.quadratures(marginal.data.days, x)
-        for name, model in (("left", marginal), ("emitted", offset)):
-            scale = np.sqrt(ps.EXPECTED / (np.trace(model.inner(wave, wave)) / 2))
-            out[name].append(scale * wave @ [np.cos(p), np.sin(p)])
-    return {name: np.array(waves).T for name, waves in out.items()}
+    days = marginal.data.days
+    angle = 2 * np.pi * np.outer(days - days.mean(), f)
+    sines, cosines = np.sin(angle), np.cos(angle)
+    unit = sines * np.cos(phase) + cosines * np.sin(phase)
+    out = {}
+    for name, model in (("left", marginal), ("emitted", offset)):
+        kept = np.zeros(len(f))
+        for wave in (sines, cosines):
+            white, held = model.residue(wave)
+            kept += (white**2).sum(axis=0) - (held * cho_solve(model.factor, held)).sum(axis=0)
+        out[name] = unit * np.sqrt(ps.EXPECTED / (kept / 2))
+    return out
 
 
 def pulsar(item: tuple[int, int, float, str, str]) -> dict[str, Any]:

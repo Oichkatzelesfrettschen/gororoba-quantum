@@ -126,7 +126,7 @@ Twelve pulsars, 500 sinusoids each for every range and strength, in simulated no
 - **Bounds.** The noise is that of the timing file, so red noise that the file leaves out is outside the test; one band, 30 days to the span; sinusoids alone. Half of the candidate periods are drawn near a year, half a year and the span, and periods of a narrow range are drawn more than once. Twelve pulsars carry the errors.
 - **Two runs.** The first run, `3363b00b2`, took its seed from no registered draw. This one uses a quantum draw, and all four verdicts are the same.
 
-Replay: `"$PYTHON" period_shares.py --score period-shares.json`; with RELEASE and `--out FILE` the whole run, about 7 minutes on 4 cores.
+Replay: `"$PYTHON" period_shares.py --score period-shares.json`; with RELEASE and `--out FILE` the whole run, 3 minutes on 3 cores.
 
 ## Mechanism
 
