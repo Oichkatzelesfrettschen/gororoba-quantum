@@ -44,11 +44,29 @@ def test_scan_equals_the_scan_over_the_arrivals() -> None:
     require(np.abs(got[both] - whole[both]).max() < 1e-6 * whole[both].max())
 
 
-def test_sizes_are_the_diagonal_of_the_gram_matrix() -> None:
+def dense(data: timing.Arrivals, band: band_noise.BandNoise, law: tuple[float, float]) -> tuple[np.ndarray, np.ndarray]:
+    """The covariance of the arrivals in the space that the timing parameters leave free, and a basis of that space."""
+    waves = np.hstack([timing.quadratures(data.days, f) for f in band.frequencies])
+    size = band_noise.deviations(band.frequencies, band.span, *law)
+    basis, _ = np.linalg.qr(data.design, mode="complete")
+    free = basis[:, data.design.shape[1] :]
+    return free.T @ (np.diag(data.sigma**2) + (waves * size**2) @ waves.T) @ free, free
+
+
+def height(data: timing.Arrivals, band: band_noise.BandNoise, law: tuple[float, float], r: np.ndarray) -> float:
+    c, free = dense(data, band, law)
+    y = free.T @ r
+    return float(-y @ np.linalg.solve(c, y) / 2 - np.linalg.slogdet(c)[1] / 2)
+
+
+def test_sizes_equal_the_dense_ones() -> None:
     rng = np.random.default_rng([TEST_SEED, 6])
-    band = band_noise.BandNoise(made(rng))
-    columns = rng.standard_normal((len(band.marginal.data.days), 7))
-    require(band.sizes(columns, LAW) == pytest.approx(np.diag(band.gram(columns, LAW)), rel=1e-9))
+    data = made(rng, 90)
+    band = band_noise.BandNoise(data)
+    columns = rng.standard_normal((90, 7))
+    c, free = dense(data, band, LAW)
+    y = free.T @ columns
+    require(band.sizes(columns, LAW) == pytest.approx(np.diag(y.T @ np.linalg.solve(c, y)), rel=1e-8))
 
 
 def test_likelihood_differences_equal_the_dense_ones() -> None:
@@ -56,20 +74,31 @@ def test_likelihood_differences_equal_the_dense_ones() -> None:
     data = made(rng, 90)
     band = band_noise.BandNoise(data)
     r = band.noise(rng, LAW, 1)[:, 0]
-
-    def dense(law: tuple[float, float]) -> float:
-        waves = np.hstack([timing.quadratures(data.days, f) for f in band.frequencies])
-        size = band_noise.deviations(band.frequencies, band.span, *law)
-        basis, _ = np.linalg.qr(data.design, mode="complete")
-        free = basis[:, data.design.shape[1] :]  # a flat prior on the timing parameters leaves this space
-        c = free.T @ (np.diag(data.sigma**2) + (waves * size**2) @ waves.T) @ free
-        y = free.T @ r
-        return float(-y @ np.linalg.solve(c, y) / 2 - np.linalg.slogdet(c)[1] / 2)
-
     laws = (LAW, (-13.5, 1.0))
     held = band.read(r[:, None]).waves[:, 0]
-    want = dense(laws[0]) - dense(laws[1])
+    want = height(data, band, laws[0], r) - height(data, band, laws[1], r)
     require(band.log_likelihood(held, laws[0]) - band.log_likelihood(held, laws[1]) == pytest.approx(want, rel=1e-6))
+
+
+def test_the_joint_statistic_equals_the_dense_one() -> None:
+    """Twice the gain of the best sinusoid and law over the best law, each sinusoid solved for over the arrivals."""
+    rng = np.random.default_rng([TEST_SEED, 8])
+    data = made(rng, 90)
+    band = band_noise.BandNoise(data)
+    r, laws = band.noise(rng, LAW, 1), band.laws(slopes=3, step=0.9)
+    got = band.joint(band.read(r), laws)[0][:, 0]
+    at = np.flatnonzero(np.isfinite(got))[::10]
+    alone, both = -np.inf, np.full(len(at), -np.inf)
+    for law in laws:
+        c, free = dense(data, band, law)
+        under = 2 * height(data, band, law, r[:, 0])
+        alone = max(alone, under)
+        for k, i in enumerate(at):
+            s = free.T @ timing.quadratures(data.days, float(band.grid[i]))
+            b = s.T @ np.linalg.solve(c, free.T @ r[:, 0])
+            both[k] = max(both[k], under + b @ np.linalg.solve(s.T @ np.linalg.solve(c, s), b))
+    require(len(at) > 10)
+    require(got[at] == pytest.approx(both - alone, abs=1e-5))
 
 
 def test_fit_returns_the_law_that_was_drawn() -> None:
@@ -115,8 +144,12 @@ def test_the_grid_of_laws_and_the_search_reach_the_same_height() -> None:
     laws = band.laws()
     for drawn in ((-12.3, 5.0), (-11.6, 1.2), (-12.6, 0.0)):
         for w in band.read(band.noise(rng, drawn, 4)).waves.T:
-            grid, found = max(band.log_likelihood(w, law) for law in laws), band.log_likelihood(w, band.fit(w))
-            require(-0.02 < found - grid < 1)
+            law = band.fit(w)
+            grid, found = max(band.log_likelihood(w, one) for one in laws), band.log_likelihood(w, law)
+            require(-1e-6 < found - grid < 0.9)  # `laws` states up to 0.81 here
+            near = [(law[0] + a, law[1] + s) for a in np.linspace(-0.3, 0.3, 31) for s in np.linspace(-0.5, 0.5, 21)]
+            inside = [one for one in near if band_noise.SLOPES[0] <= one[1] <= band_noise.SLOPES[1]]
+            require(max(band.log_likelihood(w, one) for one in inside) - found < 0.01)
 
 
 def test_a_model_with_noise_of_its_own_gives_the_scan_over_the_arrivals() -> None:

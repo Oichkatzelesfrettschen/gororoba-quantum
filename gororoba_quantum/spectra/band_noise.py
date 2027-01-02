@@ -133,7 +133,8 @@ class BandNoise:
     def laws(self, slopes: int = 29, step: float = 0.075) -> list[tuple[float, float]]:
         """A grid of power laws, and first the one too weak to matter. For each slope the lowest frequency runs from a
         tenth of what the arrivals could show in one wave to 3,000 times that. Strong shallow noise has the narrowest
-        likelihood, and the best law of the grid stands up to 0.8 under the best of all in log-likelihood."""
+        likelihood: there the best law of the grid stands up to 0.81 under the best of all in log-likelihood in the
+        test, and up to 0.42 on the pulsars of the EPTA release."""
         shown = float(np.median(np.diag(self.waves)) ** -0.5)
         out = [(AMPLITUDES[0], 0.0)]
         for slope in np.linspace(*SLOPES, slopes):
