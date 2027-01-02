@@ -71,10 +71,11 @@ refusal of custom gates, both resumes, the refits handed out one by one, `ghost_
 test, which moved from 1.5 to 2 floors when the search was found to stop short.
 
 The selection of the rungs, the members left out, the phase refits and the transfer all rest on that search. Only the combination has
-been climbed to its maximum.
+had the joint climb from six starts, which is a check of the search and no proof of a maximum.
 
 ## Corrections to this record
 
 The corrections after the merge (one digit in plain-start.md, the limit of the kappa row in the evidence README.md, the paths of the brief)
-were read on 6081cf73b by agy, two free opencode rows, andorra and vibe. None reports a finding. vibe notes that briefs of other reviews name paths
+were read on 6081cf73b by agy, two free opencode rows, andorra and vibe. None reports a finding. Codex, on a3bdd6ae1, found that this page called
+the end of the climb a maximum; corrected. vibe notes that briefs of other reviews name paths
 relative to a home directory: a boundary, since that form names no user and the repository's rules permit it.
