@@ -2091,6 +2091,13 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error -m pytest -q tests/test_cli_self_tests.py -k group12",
+      "name": "core-self-test-12",
+      "seconds": 17.4
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error -m pytest -q tests/test_cli_record_checks.py -k group01",
       "name": "core-record-check-01",
       "seconds": 23.6
@@ -10363,6 +10370,36 @@
       "workers": "all",
       "replays": [
         "docs/evidence/cd-gram-spacing-fresh/kingston-sensitivity.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/ghost_residual.py --check docs/evidence/ghost-error-residual/result.json",
+      "name": "core-786",
+      "seconds": 71.0,
+      "replays": [
+        "docs/evidence/ghost-error-residual/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/ghost_phase.py --check docs/evidence/ghost-error-residual/phase.json",
+      "name": "core-787",
+      "seconds": 9.0,
+      "replays": [
+        "docs/evidence/ghost-error-residual/phase.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/ghost_maximum.py --check docs/evidence/ghost-error-residual/maximum.json",
+      "name": "core-788",
+      "seconds": 19.0,
+      "replays": [
+        "docs/evidence/ghost-error-residual/maximum.json"
       ]
     }
   ],

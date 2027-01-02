@@ -90,6 +90,9 @@ SELF_TESTS = (
     ("scripts/cataldo_growth_times.py", ".", 9),
     ("scripts/cataldo_plate_realism.py", ".", 10),
     ("scripts/cataldo_stability_verdicts.py", ".", 11),
+    ("scripts/ghost_residual.py", ".", 12),
+    ("scripts/ghost_maximum.py", ".", 12),
+    ("scripts/ghost_phase.py", ".", 12),
 )
 
 
