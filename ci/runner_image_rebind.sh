@@ -3,7 +3,7 @@
 #   PYTHON=/path/to/pin-venv/bin/python sh ci/runner_image_rebind.sh
 # Run from the repository root. Each producer below is the write form of the command that a gate in ci/gates.json
 # verifies with --check, --replay or `| cmp -`; `ci/runner_image_records.py write` runs it through ci/runner_image.sh
-# (podman) over a snapshot of the tree and receipts each file it wrote. The Qiskit campaign of
+# (podman) over an overlay of the tree and receipts each file it wrote. The Qiskit campaign of
 # docs/evidence/quantum-experiment-conformance records its Qiskit version, so a new pin writes a successor directory
 # beside the earlier one, and the successor's rows replace the earlier directory's rows in the ledger.
 set -eu
@@ -38,7 +38,7 @@ bind core-017 'PYTHONDONTWRITEBYTECODE=1 "$PYTHON" -W error results/live/folded_
 # core-026 and core-051 replay the same page.
 bind core-026-051 '"$PYTHON" -B -W error scripts/render_ripple_visualization.py --evidence results/ripple/evidence.json --out results/ripple/cayley-dickson-ripples.html'
 
-# The measured-ripple renderer refuses an existing output, so the snapshot's copy leaves first.
+# The measured-ripple renderer refuses an existing output, so the overlay's view of it leaves first.
 bind core-207 'rm -f results/ripple/measured-cayley-dickson-ripples.html && "$PYTHON" -B -W error scripts/render_measured_ripple.py --evidence results/ripple/measured-ripple.json --evidence results/ripple/measured-rank-sector.json --out results/ripple/measured-cayley-dickson-ripples.html'
 
 bind core-617 '"$PYTHON" -B -W error scripts/n21_q143_line_switching.py results/live/2026-10-21T064222.721454Z results/live/2026-10-21T064222.721454Z/segmented-sweep-759d82d74c57.json --out results/live/2026-10-21T064222.721454Z/line-switching-759d82d74c57.json'

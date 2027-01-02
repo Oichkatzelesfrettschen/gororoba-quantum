@@ -210,23 +210,30 @@ def test_write_receipts_only_the_files_the_container_wrote(tmp_path: Path) -> No
     untouched = root / "untouched.json"
     untouched.write_text("{}\n")
     receipts = cache / "receipts.jsonl"
-    host = root / "host.json"
 
     # The producer runs under the ledger's arithmetic, whatever the gate environment assigns.
     pinned = ["env", *(f"{name}={value}" for name, value in sorted(records.LEDGER_ARITHMETIC.items()))]
     wanted = [*pinned, *records.PRODUCER, "producer"]
 
+    host_edits: list[Path] = []
+
     def runner(arguments: list[str], cwd: Path, check: bool) -> subprocess.CompletedProcess[bytes]:
-        if arguments == ["sh", str(root / "ci" / "runner_image_setup.sh")] and not host.exists():
+        if arguments == ["sh", str(root / "ci" / "runner_image_setup.sh")]:
             return subprocess.CompletedProcess(arguments, 0)
-        if cwd == root or arguments[1] != str(cwd / "ci" / "runner_image.sh") or arguments[2:] != wanted:
-            raise AssertionError(f"the command ran outside a snapshot: {arguments} in {cwd}")
-        if (cwd / ".git").exists():
-            raise AssertionError("the snapshot carries .git")
-        (cwd / "results").mkdir()
-        (cwd / "results" / "record.json").write_text('{"fit": 0.5}\n')
-        # A host process writing into the tree during the run leaves the snapshot alone.
-        host.write_text('{"host": true}\n')
+        mounted, (scratch, tree), tail = arguments[:8], arguments[8:10], arguments[10:]
+        if mounted != ["podman", "unshare", "unshare", "-m", "sh", "-c", records.OVERLAY, "sh"] or tail != wanted:
+            raise AssertionError(f"the command ran outside the overlay: {arguments}")
+        if tree != str(root):
+            raise AssertionError(f"the overlay covers {tree}")
+        layer = Path(scratch) / "upper"
+        (Path(scratch) / "work" / "work").mkdir(parents=True, mode=0o000)
+        (layer / "results").mkdir(parents=True)
+        (layer / "results" / "record.json").write_text('{"fit": 0.5}\n')
+        # A mode change brings the host's own bytes into the layer with their old time.
+        shutil.copyfile(untouched, layer / "untouched.json")
+        os.utime(layer / "untouched.json", ns=(0, 0))
+        for path in host_edits:
+            path.write_text('{"host": true}\n')
         return subprocess.CompletedProcess(arguments, 0)
 
     patches = (
@@ -247,13 +254,40 @@ def test_write_receipts_only_the_files_the_container_wrote(tmp_path: Path) -> No
     if rows != [expected]:
         raise AssertionError(rows)
     if [path.name for path in cache.iterdir()] != ["receipts.jsonl"]:
-        raise AssertionError("the snapshot outlived the run")
+        raise AssertionError("the layer outlived the run")
+    for edited in (root / "host.json", untouched):
+        host_edits[:] = [edited]
+        with patches[0], patches[1], patches[2], mock.patch.object(records.subprocess, "run", runner):
+            with pytest.raises(SystemExit, match=f"the tree changed during the run.*{edited.name}"):
+                records.main(["write", "producer"])
     failed: subprocess.CompletedProcess[bytes] = subprocess.CompletedProcess([], 3)
     with patches[0], patches[1], patches[2], mock.patch.object(records.subprocess, "run", lambda *_a, **_k: failed):
         if records.main(["write", "producer"]) != 3:
             raise AssertionError("a failed command's status was lost")
     if len(receipts.read_text().splitlines()) != 1 or [path.name for path in cache.iterdir()] != ["receipts.jsonl"]:
-        raise AssertionError("a failed command left receipts or its snapshot")
+        raise AssertionError("a failed command left receipts or its layer")
+
+
+def test_the_overlay_hides_git_keeps_the_tree_and_passes_the_status(tmp_path: Path) -> None:
+    probe = ["podman", "unshare", "unshare", "-m", "true"]
+    if shutil.which("podman") is None or subprocess.run(probe, capture_output=True, check=False).returncode:
+        pytest.skip("needs rootless podman with mount namespaces")
+    tree, scratch = tmp_path / "tree", tmp_path / "scratch"
+    (tree / "ci").mkdir(parents=True)
+    scratch.mkdir()
+    (tree / ".git").mkdir()
+    (tree / "record.json").write_text("old\n")
+    (tree / "ci" / "runner_image.sh").write_text(
+        '[ ! -e .git ] || exit 9\necho new > record.json\nmkdir out\necho "$1" > out/made\nexit 3\n'
+    )
+    status = subprocess.run([*probe[:4], "sh", "-c", records.OVERLAY, "sh", str(scratch), str(tree), "word"])
+    if status.returncode != 3:
+        raise AssertionError(f"status {status.returncode}")
+    if (tree / "record.json").read_text() != "old\n" or (tree / "out").exists() or not (tree / ".git").is_dir():
+        raise AssertionError("the run wrote into the tree")
+    written = {path.relative_to(scratch / "upper").as_posix() for path in records.written_since(0, scratch / "upper")}
+    if written != {"record.json", "out/made"} or (scratch / "upper" / "out" / "made").read_text() != "word\n":
+        raise AssertionError(written)
 
 
 def test_the_producer_starts_with_the_directories_of_perceval(tmp_path: Path) -> None:
