@@ -7,6 +7,7 @@ repository-relative; a branch name stands for its worktree.
 
 | Report | Subject |
 |---|---|
+| [Wrong periods against the share](period-shares/reconciliation.md) and [brief](period-shares/brief.md) | Predictions that cannot fail, errors where names are few, and the orbit among the periods a fit takes |
 | [Reversible transit scoring](reversible-box/reconciliation.md) and [brief](reversible-box/brief.md) | Boundary sums, the two-hit blind spot, counting units and the case against a Heron run |
 | [Sector 19 trajectory support](trajectory-support/reconciliation.md) | Velocity bounds, missing pixels, source profiles and spatial controls |
 | [MicroObservatory](microobservatory/record.md) | Differential photometry, detector response and FITS contract |
