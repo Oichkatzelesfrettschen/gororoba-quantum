@@ -39,7 +39,8 @@ def arrival_lines(text: str, spin: Decimal) -> list[str]:
     out, shift = [], Decimal(0)
     for line in text.splitlines():
         words = line.split()
-        if not words or words[0][0] in "C#" or words[0] in ("FORMAT", "MODE"):
+        # A line of flags alone stands after some arrivals; TEMPO2 reads no arrival in it and the fit holds without it.
+        if not words or words[0][0] in "C#-" or words[0] in ("FORMAT", "MODE"):
             continue
         if words[0].lower() == "end":
             break
@@ -52,7 +53,7 @@ def arrival_lines(text: str, spin: Decimal) -> list[str]:
         with localcontext(prec=40):
             seconds = shift + Decimal(held.get("addsat", "0")) + Decimal(held.get("padd", "0")) / spin
             day = (Decimal(words[2]) + seconds / 86400).quantize(Decimal("1e-19"))
-        out.append(f"toa {words[1]} {day} {words[3]} {words[4]} -group {held['group']}")
+        out.append(f"toa {words[1]} {day} {words[3]} {words[4]} -sys {held['sys']} -group {held['group']}")
     return out
 
 
@@ -109,9 +110,32 @@ def with_noise(data: Arrivals, groups: np.ndarray, radio_mhz: np.ndarray, source
     return replace(data, sigma=sigma, basis=basis, variance=variance)
 
 
+def without_empty(data: Arrivals) -> Arrivals:
+    """DATA less the model columns that are zero at every arrival: J0030+0451 keeps the offset of a receiver whose
+    arrivals the release leaves out."""
+    live = np.flatnonzero(np.abs(data.design).max(axis=0) > 0)
+    return replace(data, design=data.design[:, live], names=tuple(data.names[i] for i in live))
+
+
 def arrivals(release: Path, pulsar: str, version: str = "DR2full") -> Arrivals:
     """One pulsar of the unpacked release with its timing model and its fitted noise."""
-    model, toas = load(release / version / pulsar)
+    return from_release(*load(release / version / pulsar), release / "noisefiles" / version / f"{pulsar}_noise.json")
+
+
+def rejoin(residual: np.ndarray, sigma: np.ndarray, turn: float) -> np.ndarray:
+    """RESIDUAL with every arrival within half a TURN of the common phase. PINT folds a residual about zero, and a
+    constant offset near half a turn, as in J1738+0333, then splits the arrivals over two turns."""
+    center = np.angle(np.sum(sigma**-2 * np.exp(2j * np.pi * residual / turn))) * turn / (2 * np.pi)
+    return np.asarray((residual - center + turn / 2) % turn - turn / 2 + center)
+
+
+def timed(model: Any, toas: Any) -> Arrivals:
+    """The arrivals of a loaded pulsar without the noise of the release."""
+    data = without_empty(from_pint(model, toas))
+    return replace(data, residual=rejoin(data.residual, data.sigma, 1 / float(model.F0.value)))
+
+
+def from_release(model: Any, toas: Any, source: Path) -> Arrivals:
     groups = np.array([row["group"] for row in toas.table["flags"]])
     radio = np.asarray(toas.table["freq"], dtype=float)
-    return with_noise(from_pint(model, toas), groups, radio, release / "noisefiles" / version / f"{pulsar}_noise.json")
+    return with_noise(timed(model, toas), groups, radio, source)

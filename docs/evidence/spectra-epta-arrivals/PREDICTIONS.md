@@ -20,3 +20,16 @@ The scatter of the residuals under the published parameters without any noise mo
 | E4 | The fitted parameters move from the published ones by at most one published error in the median over all parameters | more |
 
 The degrees of freedom are the arrivals less the timing parameters; the noise columns count through their prior. `TRES` is a weighted scatter whose noise treatment the release does not state, so E2 tests that reading too.
+
+## Second part: the other version of the release
+
+Recorded on 2027-01-02 UTC, after `DR2full` was scored and before any pulsar of `DR2new` was loaded. On `DR2full` E1 and E3 held and E2 and E4 failed. In seven pulsars looked at afterwards the published scatter and parameters are mostly those of a fit of the timing parameters alone, with the errors of the files and no noise model: the scatter agrees within 3 percent in five and misses by 10 and 28 percent in two. That reading is now tested on `DR2new`, which holds the modern receivers alone and has parameter and noise files of its own. J1738+0333 also showed arrivals split over two turns, which the reader now rejoins.
+
+| Id | Prediction for `DR2new` | Counts against it |
+|---|---|---|
+| F1 | All pulsars load, with the arrivals within 1 percent of `NTOA` in each | a pulsar outside |
+| F2 | After a fit of the timing parameters alone the scatter is within 10 percent of `TRES` in at least 8 of 10 pulsars, and in J1022+1001 | fewer, or J1022+1001 outside |
+| F3 | With the noise of the release the chi-square over the degrees of freedom is 0.8 to 1.2 in at least 9 of 10 | fewer |
+| F4 | In the fit of F2 the parameters move by at most one published error in the median | more |
+
+The commit that was to fix this second part before the run was refused by a lint rule on the test file, and the run started in the same script. So the text was written before the run and committed after it, and no commit proves that order.
