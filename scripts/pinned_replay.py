@@ -49,7 +49,7 @@ def growing_rank() -> Callable[[list[list[int]], int, int], int]:
 
     The reduced echelon blocks of earlier calls stay, so a call eliminates the new rows alone. Rows are known by
     identity, so a caller must not change a row in place; a list that does not continue the last one starts afresh.
-    A product sums at most ncols terms below prime^2, which float64 holds exactly under 2^53.
+    Entries fit int64. A product sums at most ncols terms below prime^2, which float64 holds exactly under 2^53.
     """
     seen: list[list[int]] = []
     blocks: list[tuple[np.ndarray, np.ndarray]] = []

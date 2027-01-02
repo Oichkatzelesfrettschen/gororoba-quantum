@@ -391,11 +391,15 @@ def changed_problems(base: str, root: Path = ROOT) -> list[str]:
     return found
 
 
+# Caches that any Python, ruff, mypy or pytest run on the host writes. Each tool checks its entries against the source.
+TOOL_CACHES = {"__pycache__", ".mypy_cache", ".pytest_cache", ".ruff_cache"}
+
+
 def written_since(start_ns: int, root: Path) -> list[Path]:
-    """Every file under root, .git and bytecode caches excepted, whose modification time is at or after start_ns."""
+    """Every file under root, .git and TOOL_CACHES excepted, whose modification time is at or after start_ns."""
     found = []
     for directory, names, files in os.walk(root):
-        names[:] = [name for name in names if name not in {".git", "__pycache__"}]
+        names[:] = [name for name in names if name != ".git" and name not in TOOL_CACHES]
         for name in files:
             path = Path(directory) / name
             if path.is_file() and not path.is_symlink() and path.stat().st_mtime_ns >= start_ns:
@@ -418,10 +422,6 @@ mount -t overlay overlay -o "lowerdir=$tree,upperdir=$scratch/upper,workdir=$scr
 cd "$scratch/tree"
 exec sh ci/runner_image.sh "$@"
 """
-
-
-# Caches that any Python, ruff, mypy or pytest run on the host writes. Each tool checks its entries against the source.
-TOOL_CACHES = {"__pycache__", ".mypy_cache", ".pytest_cache", ".ruff_cache"}
 
 
 def tree_state(root: Path) -> tuple[dict[str, tuple[int, ...]], list[str]]:
@@ -475,8 +475,9 @@ def write(command: list[str]) -> int:
         status = subprocess.run([*mounted, *pinned, *PRODUCER, *command], cwd=ROOT, check=False)
         if status.returncode != 0:
             return status.returncode
-        after, _ = tree_state(ROOT)
+        after, shown = tree_state(ROOT)
         moved = sorted(name for name in before.keys() | after.keys() if before.get(name) != after.get(name))
+        moved += sorted(set(hidden) ^ set(shown))
         if moved:
             raise SystemExit(f"the tree changed during the run, so nothing is receipted; run it again: {moved[:10]}")
         rows = []

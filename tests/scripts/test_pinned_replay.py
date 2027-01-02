@@ -69,6 +69,8 @@ def test_a_sign_mask_sets_the_bit_of_each_negative_sign() -> None:
     sign[[0, 9, 69]] = -1
     if pinned_replay.sign_mask(sign) != 1 | 1 << 9 | 1 << 69:
         raise AssertionError(pinned_replay.sign_mask(sign))
+    if pinned_replay.sign_mask(np.ones(70)) != 0 or pinned_replay.reduce_by_lead({3: 9}, 0) != 0:
+        raise AssertionError("no negative sign, or nothing to reduce")
 
 
 def test_the_type_of_each_named_w8_point_matches_the_sympy_route(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -120,6 +122,7 @@ def test_the_pair_census_agrees_with_the_pinned_chunk(monkeypatch: pytest.Monkey
     for first, second, sign in ((2, 9, -1), (4, 15, 1), (5, 14, -1), (3, 8, 1), (1, 10, -1), (6, 13, 1), (7, 12, 1)):
         points.append(tuple(1 if k == first else sign if k == second else 0 for k in range(16)))
     monkeypatch.setattr(pencil, "SAMPLE_MODULUS", 5)
+    # Set to themselves, so the fixture puts the pinned functions back after use_pairs().
     monkeypatch.setattr(pencil, "census_chunk", pencil.census_chunk)
     monkeypatch.setattr(a5_nullity_transitions, "structure_item", a5_nullity_transitions.structure_item)
     cases = [(0, 1, 1), (1, 2, 1), (1, 3, 2)]

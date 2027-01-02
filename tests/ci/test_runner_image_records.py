@@ -257,7 +257,8 @@ def test_write_receipts_only_the_files_the_container_wrote(tmp_path: Path) -> No
         raise AssertionError(rows)
     if [path.name for path in cache.iterdir()] != ["receipts.jsonl"]:
         raise AssertionError("the layer outlived the run")
-    for edited in (root / "host.json", untouched):
+    (root / "clone").mkdir()
+    for edited in (root / "host.json", untouched, root / "clone" / ".git"):
         host_edits[:] = [edited]
         with patches[0], patches[1], patches[2], mock.patch.object(records.subprocess, "run", runner):
             with pytest.raises(SystemExit, match=f"the tree changed during the run.*{edited.name}"):
