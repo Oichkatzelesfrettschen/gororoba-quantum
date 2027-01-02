@@ -266,7 +266,7 @@ Source: package metadata and imports read on the compute workstation and the bui
 | Cayley-Dickson products and signs | `cd_core` (in tree) | always: it is the specification | [algebra_circuit_rules.md](notes/algebra_circuit_rules.md) |
 | Arrays, batched linear algebra | numpy | any float work; vectorize before pooling | [numerics_best_practice.md](notes/topics/numerics_best_practice.md) |
 | Least squares, decompositions, statistics, sparse | scipy | `lstsq` or pivoted QR, never normal equations; `scipy.sparse` for structured systems | [numerics_best_practice.md](notes/topics/numerics_best_practice.md) |
-| Exact rank modulo p, rational null spaces | python-flint through `scripts/exact_rank.py` | every rank or nullity certificate | [numerics_best_practice.md](notes/topics/numerics_best_practice.md) |
+| Exact ranks over F_p and Q(i); null spaces over F_p, Q and Q(i) | python-flint through `scripts/exact_rank.py` | every rank or nullity certificate | [numerics_best_practice.md](notes/topics/numerics_best_practice.md) |
 | Groebner bases, eliminations, primary decomposition | Singular 4.4 (`Singular -q`, driven by generated scripts); msolve 0.11 (F4 over a prime field, `-e N` eliminates the first N variables in a two-block grevlex order, `-t` threads) | Singular in global orderings (`dp`, `lp`) for every exact replay, with `sat` returning an ideal; msolve for a modular elimination that exhausts Singular, over a prime `p = 1 mod 4` when the coefficients lie in `Q(i)` (`i` becomes `sqrt(-1) mod p`), with the characteristic-zero result still from Singular or rational reconstruction | [AGENTS.md](../AGENTS.md) "Computer algebra"; [a5-kernel-attachments](evidence/a5-kernel-attachments/README.md) |
 | Symbolic algebra, exact matrices | sympy, as `DomainMatrix` for integer products; its ground types are FLINT on the pinned stack | polynomial identities and charts | [numerics_best_practice.md](notes/topics/numerics_best_practice.md) |
 | Arbitrary precision | mpmath; python-flint `arb_mat` and `acb_mat` for ball arithmetic | refining a float estimate past float64 rounding. FLINT's `eig` returns rigorous enclosures, and a cluster of near-equal eigenvalues widens its balls | [numerics_best_practice.md](notes/topics/numerics_best_practice.md) |
@@ -365,8 +365,14 @@ Climb in this order and stop at the first rung that meets the budget.
    exported, which can oversubscribe native threads.
 5. **Move exact work to FLINT.** `scripts/exact_rank.py` gives
    `rank_mod` (FLINT `nmod_mat`, a rank modulo a word-size prime, which
-   bounds the rational rank from below) and `rational_kernel` (FLINT
-   `fmpq_mat` reduced row echelon form, a rational null space). A finite-field
+   bounds the rational rank from below), `kernel_mod` (the null space modulo
+   the same prime) and `rational_kernel` (FLINT `fmpq_mat` reduced row
+   echelon form, the rational null space of an integer matrix).
+   `gaussian_rref`, `gaussian_rank` and `gaussian_kernel` work over Q(i)
+   through the rational realification. A script whose bytes another record
+   pins keeps its own elimination;
+   `tests/scripts/test_exact_rank_copies.py` compares seven such scripts with
+   the helper on retained matrices. A finite-field
    null space certifies nothing over the rationals; the certifying caller,
    such as `d_locus_nullity.nullity`, checks each rational kernel vector in
    Python integers.

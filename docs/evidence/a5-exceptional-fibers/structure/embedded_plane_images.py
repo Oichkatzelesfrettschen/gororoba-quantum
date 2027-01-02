@@ -35,8 +35,10 @@ from typing import Any
 HERE = Path(__file__).resolve().parent
 ATTACH = HERE.parents[1] / "a5-kernel-attachments"
 sys.path.insert(0, str(ATTACH))
+sys.path.insert(0, str(HERE.parents[3] / "scripts"))
 
 import composed_limit_sections as cls  # noqa: E402
+from exact_rank import gaussian_rank, kernel_mod, rank_mod  # noqa: E402
 
 ROOT_OF_MINUS_ONE = {32009: 10754, 32029: 9115}
 # basepoint: (same-sign incidence, opposite-sign incidence, V^a stratum of the basepoint)
@@ -48,66 +50,6 @@ Gauss = tuple[Fraction, Fraction]
 def record16() -> dict[str, Any]:
     data = json.loads((ATTACH / "nullity16-rees-fibers-result.json").read_text())
     return {str(r["incidence"]): r for r in data["incidences"]}
-
-
-def rank_gauss(rows: list[list[Gauss]]) -> int:
-    """Rank over Q(i) by exact elimination."""
-    m = [row[:] for row in rows]
-    zero = (Fraction(0), Fraction(0))
-    rank = 0
-    for col in range(len(m[0])):
-        pivot = next((i for i in range(rank, len(m)) if m[i][col] != zero), None)
-        if pivot is None:
-            continue
-        m[rank], m[pivot] = m[pivot], m[rank]
-        a, b = m[rank][col]
-        norm = a * a + b * b
-        inv = (a / norm, -b / norm)
-        m[rank] = [(x * inv[0] - y * inv[1], x * inv[1] + y * inv[0]) for x, y in m[rank]]
-        for i in range(rank + 1, len(m)):
-            fa, fb = m[i][col]
-            if (fa, fb) != zero:
-                m[i] = [
-                    (x - (fa * u - fb * v), y - (fa * v + fb * u)) for (x, y), (u, v) in zip(m[i], m[rank], strict=True)
-                ]
-        rank += 1
-    return rank
-
-
-def echelon(rows: list[list[int]], p: int) -> tuple[list[list[int]], list[int]]:
-    """Reduced row echelon form modulo p and its pivot columns."""
-    m = [[x % p for x in row] for row in rows if any(x % p for x in row)]
-    pivots: list[int] = []
-    for col in range(len(rows[0]) if rows else 0):
-        r = len(pivots)
-        pivot = next((i for i in range(r, len(m)) if m[i][col]), None)
-        if pivot is None:
-            continue
-        m[r], m[pivot] = m[pivot], m[r]
-        inv = pow(m[r][col], -1, p)
-        m[r] = [x * inv % p for x in m[r]]
-        for i in range(len(m)):
-            if i != r and m[i][col]:
-                f = m[i][col]
-                m[i] = [(x - f * y) % p for x, y in zip(m[i], m[r], strict=True)]
-        pivots.append(col)
-    return m[: len(pivots)], pivots
-
-
-def rank_mod(rows: list[list[int]], p: int) -> int:
-    return len(echelon(rows, p)[1])
-
-
-def kernel_mod(rows: list[list[int]], width: int, p: int) -> list[list[int]]:
-    reduced, pivots = echelon(rows, p)
-    basis = []
-    for free in (c for c in range(width) if c not in pivots):
-        vec = [0] * width
-        vec[free] = 1
-        for row, col in zip(reduced, pivots, strict=True):
-            vec[col] = -row[free] % p
-        basis.append(vec)
-    return basis
 
 
 def form_row(form: str, width: int, p: int) -> list[int]:
@@ -149,7 +91,7 @@ def spans(basepoint: str) -> dict[str, Any]:
     same, opposite, _ = BASEPOINTS[basepoint]
     ms = [[(Fraction(c[0]), Fraction(c[1])) for c in row] for row in r16[same]["embedding_matrix_rows"]]
     mo = [[(Fraction(c[0]), Fraction(c[1])) for c in row] for row in r16[opposite]["embedding_matrix_rows"]]
-    ranks = [rank_gauss(ms), rank_gauss(mo), rank_gauss([x + y for x, y in zip(ms, mo, strict=True)])]
+    ranks = [gaussian_rank(ms), gaussian_rank(mo), gaussian_rank([x + y for x, y in zip(ms, mo, strict=True)])]
     return {"check": "spans", "basepoint": basepoint, "same": same, "opposite": opposite, "ranks": ranks}
 
 
