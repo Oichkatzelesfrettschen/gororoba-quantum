@@ -21,7 +21,7 @@ All four recomputed the table of the page and got its numbers, and none found a 
 | The price of the peak with the Sun moving was not given | agy | Fixed in `5a45fe76f`: 16.4 percent, upper limit 24.6; over the found bodies alone 17.1 and 25.6 |
 | Lost less gained is a yield and no measure of the right orbit; no gained body passes by its own member | all four | Fixed: the page says so and gives the losses alone, 18.0 and 25.0 percent |
 | The read at the true path counts only where sector 59 has a peak; without that the peak costs 15.6 percent, upper limit 23.5 | agy, vibe, DeepSeek | Fixed: stated beside the loss |
-| The false-alarm rate at a measured peak is not measured, and gained bodies lean on it | all four | Taken up: [chain_null.py](../../../evidence/tess-tglc-star-model/injections-moving-sun/chain_null.py), predicted before it ran |
+| The false-alarm rate at a measured peak is not measured, and gained bodies lean on it | all four | Taken up: [chain_null.py](../../../evidence/tess-tglc-star-model/injections-moving-sun/chain_null.py), predicted before it ran. The rate is 0.84 and 0.76 percent, upper limits 1.05 and 1.04. The run first failed on a group with one track, which the kernel of `best_member_batched.py` could not take; fixed with a test that fails on the earlier form |
 | The limits take the bodies as independent, though one held image a chip lies under all of them | Andorra | Fixed: in the scope line |
 | S5 rests on three bodies, and at the true path the order is the other one | vibe, DeepSeek | Fixed: stated |
 | S1 and S2 could hardly fail | all four | Fixed in `5a45fe76f`: stated |
