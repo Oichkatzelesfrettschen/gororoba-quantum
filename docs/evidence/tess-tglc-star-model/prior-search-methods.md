@@ -150,13 +150,13 @@ sections 2.2, 4.3 and 8.1. A section outside those ranges may hold a stronger st
   ([record 25](background-box-size/RESULT.md)), so a rate term in the efficiency, as the OSSOS files allow, needs
   injections that cross distance with position and flux.
 
-## Two recent theorems beside this search
+## Two recent results beside this search
 
 - **[P]** The Kakeya maximal conjecture in three dimensions. Take a function f and, for each direction, its largest average over a tube of radius delta that points that way. The L^3 norm of that quantity over the directions is at most C(epsilon) delta^(-epsilon) times the L^3 norm of f, for every epsilon > 0
   ([openai/math](https://github.com/openai/math), result 074, a manuscript read by its abstract; not refereed).
-- **[I]** A shift-and-stack score is an average over a tube in two sky axes and time. The theorem bounds a mean over directions of a positive function on straight tubes. A search needs the largest value of signed noise on bent tracks. It gives no threshold
+- **[I]** A shift-and-stack score is an average over a tube in two sky axes and time. The statement bounds a mean over directions of a positive function on straight tubes. A search needs the largest value of signed noise on bent tracks. It gives no threshold
   here, and a value for C would give none; the reversed search stays the measure of false tracks.
-- **[P]** 3SUM has a deterministic algorithm in O(n^1.9992) ([arXiv:2610.06783](https://arxiv.org/abs/2610.06783)). **[I]** To ask whether three sightings lie on one line is at least as hard as 3SUM, so a faster 3SUM does not carry over. The linker here
+- **[P]** 3SUM has a deterministic algorithm in O(n^1.9992) ([arXiv:2610.06783](https://arxiv.org/abs/2610.06783), a preprint read by its abstract). **[I]** To ask whether three of n points of a plane lie on one line is at least as hard as 3SUM, so a faster 3SUM does not carry over. The linker here
   matches pairs of sectors within errors, which is another problem.
 
 ## Linking a one-sector arc
