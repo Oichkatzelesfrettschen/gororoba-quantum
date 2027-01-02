@@ -63,3 +63,19 @@ Read 061f05c03.
 | Draw 505 reached main with another study | the seed check | survives: a third split with draws 900 and 901, predicted before its fits; all seven forecasts hold, two of them narrowly |
 | On the new seed the stand-in test fails: the combination holds 1.7 floors on counts made by its own terms | tests/test_ghost_residual.py | survives: the search stops 6 to 20 in log-likelihood below the true rates on seven of seven seeds. `ghost_maximum.py` climbs in all parameters at once and passes that control. On the retained counts it gains 9.4, 2.7 and 0.1, and the distances stay; the test states both facts |
 | The corruption of one refit changed nothing that the check reads | tests/test_ghost_residual.py | survives: the corruption now moves every parameter inside its box |
+
+## Hosted round
+
+Codex read d8dcc5be0 and reported no finding. It is the only reader of the code and pages written after a2d01b5ca: the digest keys and the
+refusal of custom gates, both resumes, the refits handed out one by one, `ghost_maximum.py`, the third split, and the bound of the stand-in
+test, which moved from 1.5 to 2 floors when the search was found to stop short.
+
+The selection of the rungs, the members left out, the phase refits and the transfer all rest on that search. Only the combination has
+had the joint climb from six starts, which is a check of the search and no proof of a maximum.
+
+## Corrections to this record
+
+The corrections after the merge (one digit in plain-start.md, the limit of the kappa row in the evidence README.md, the paths of the brief)
+were read on 6081cf73b by agy, two free opencode rows, andorra and vibe. None reports a finding. Codex, on a3bdd6ae1, found that this page called
+the end of the climb a maximum; corrected. vibe notes that briefs of other reviews name paths
+relative to a home directory: a boundary, since that form names no user and the repository's rules permit it.

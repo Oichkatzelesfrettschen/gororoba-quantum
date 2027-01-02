@@ -1,10 +1,10 @@
 # Red-team brief: residual ghost error under richer noise models
 
-Tier: T3. You are an adversarial reader. Read-only: change no tracked file, push nothing, spawn no agent. The worktree holds the head to review; the base is origin/main. `git diff origin/main...HEAD` shows the change. Read nothing under ~/chatgpt-backup. Public repository, public material.
+Tier: T3. You are an adversarial reader. Read-only: change no tracked file, push nothing, spawn no agent. The worktree holds the head to review; the base is origin/main. `git diff origin/main...HEAD` shows the change. Public repository, public material.
 
 Files: scripts/ghost_residual.py, scripts/ghost_phase.py, docs/evidence/ghost-error-residual/{PREDICTIONS.md,PREDICTIONS-second-split.md,README.md,coherent-phase.md,result.json,phase.json}, tests/test_ghost_residual.py, tests/test_ghost_residual_laws.py, docs/runbooks/python-style-and-libraries.md, ci/gates.json, docs/README.md, docs/evidence/qrng_seeds/allocations.json, tests/test_cli_self_tests.py. Context: docs/evidence/ghost_error_scale/README.md, docs/evidence/local_idle_padding/, scripts/scheduled_idle_replay.py, scripts/ghost_event_scale.py.
 
-Commands you may run: `GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096 ~/.cache/gororoba-quantum/ci-py3.14.7/bin/python3 scripts/ghost_residual.py --self-test` and `--check docs/evidence/ghost-error-residual/result.json`. Do not run `--out`: it takes hours. Put programs of your own in a scratch directory outside the worktree.
+Commands you may run: `GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096 "$PYTHON" scripts/ghost_residual.py --self-test` and `--check docs/evidence/ghost-error-residual/result.json`. Do not run `--out`: it takes hours. Put programs of your own in a scratch directory outside the worktree.
 
 ## Claims, each with what refutes it
 1. No tested model reaches the shot-noise floor on the runs 152922 and 055624. Refuted by a fit that stops in a local optimum or at a parameter bound, a floor that is too low or too high for the held-out half, or a wrong law.
