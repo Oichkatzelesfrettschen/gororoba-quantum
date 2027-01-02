@@ -59,4 +59,4 @@ Codex read d8596667c.
 
 | Finding | Disposition |
 |---|---|
-| The scans of the two releases run one after the other, against the rule for loops over independent items | survives: the four scans of the record go through `parallel.ordered_map`, 21 s for 43; the record stays and every number comes back within 3 parts in ten million |
+| The scans of the two releases run one after the other, against the rule for loops over independent items | survives: the four scans of the record go through `parallel.ordered_map`, 21 s for 43; the record stays and every number comes back within 3 parts in a million (the commit message says ten million, which held for one of three runs) |
