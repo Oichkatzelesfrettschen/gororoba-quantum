@@ -95,7 +95,8 @@ None of the three predictions tests time. Read afterwards, over any two snapshot
 | 7 to 45 | 0.208 | 0.193 |
 | over 45 | 0.222 | 0.215 |
 
-Most of the change is there within a day. T1 gains 8 percent over weeks and T2 28 percent, so a slow part lies under the scatter.
+A level that never moves would give equal rows. T2 departs from that: 108 of 149 qubits change more past 45 days than within 7. For
+T1, 83 of 149 do, which a fixed level gives too, so its slow part is not shown.
 
 ## The history of a qubit predicts its next T1 better than its latest value
 
@@ -110,8 +111,10 @@ ran. Error is the median size of the log ratio of a new value to the predicted o
 
 - **The published T1 of a qubit is mostly a draw about a level of its own.** A pure redraw gives a ratio between 0.84, with four earlier
   values, and 0.71, with many. A walk gives one above 1.
-- **The level moves slowly.** The median of the last eight values does a little better than that of all: 0.162 against 0.164 for T1,
-  0.144 against 0.150 for T2, where eight earlier values exist. Read after the verdicts.
+- **The level of T2 moves slowly.** The median of its last eight values does better than that of all, 0.144 against 0.150. For T1 the
+  two are close, 0.162 against 0.164. Read after the verdicts, where eight earlier values exist.
+- The choice of qubits does not make the result: with every qubit scored, admitted or not, the history of T1 is better at 17 of 17
+  snapshots too, with a ratio of 0.79, and that of T2 at 12 of 17, with 0.86.
 - The control sums the values about their mean, which uses later values. Summed about the mean of the first four, the walk
   gives 2.75 for T1 and 3.19 for T2, and the history still loses at every snapshot.
 - **A choice of qubits for T1 gains from the median of the retained snapshots.** The latest calibration still decides what only it

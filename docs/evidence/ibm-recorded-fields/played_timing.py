@@ -9,6 +9,7 @@ Usage: "$PYTHON" docs/evidence/ibm-recorded-fields/played_timing.py [--check]
 
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 from collections import Counter
@@ -35,13 +36,14 @@ def read(folder: str) -> dict[str, Any]:
         planned = {pub["name"]: pub.get("target_gate_lower_bound_dt") for pub in pubs}
     longer: Counter[int] = Counter()
     resets: Counter[int] = Counter()
-    unpaired = played = 0
+    unpaired = 0
+    played = []
     for file in path.glob("pub_*.json"):
         pub = json.loads(file.read_text(encoding="utf-8"))
         if pub["pub_name"].startswith("ibm_"):
             backend = "_".join(pub["pub_name"].split("_")[:2])
         timing = pub["metadata"]["compilation"]["scheduler_timing"]
-        played += timing["circuit_duration"]
+        played.append(f"{pub['pub_name']} {timing['circuit_duration']}\n")
         plan = planned.get(pub["pub_name"])
         if plan is None:
             unpaired += 1
@@ -56,7 +58,7 @@ def read(folder: str) -> dict[str, Any]:
         "backend": backend,
         "circuits": sum(longer.values()) + unpaired,
         "unpaired": unpaired,
-        "played_dt": played,
+        "played_sha256": hashlib.sha256("".join(sorted(played)).encode()).hexdigest(),  # every name with its length
         "longer_than_planned_dt": {
             "least": min(longer),
             "usual": max(longer, key=lambda n: (longer[n], -n)),

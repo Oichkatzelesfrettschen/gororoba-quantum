@@ -76,7 +76,17 @@ def after(cells: dict[tuple[int, str, int], list[first.Array]], patches: list[li
         for mine, other in zip(rows, cells[1, train, end], strict=True) if star == 0 else ():
             pairs = itertools.product(first.LEAVES, repeat=2)
             between[train].append(float(np.mean([np.cov(mine[:, a], other[:, b])[0, 1] for a, b in pairs])))
-    return {"stars": stars, "leaves_of_different_stars": {t: spread(v) for t, v in sorted(between.items())}}
+    next_shot: dict[str, list[float]] = collections.defaultdict(list)
+    for (star, train, _), rows in sorted(cells.items()):
+        for w in rows:
+            ordered = itertools.permutations(first.LEAVES, 2)
+            value = float(np.mean([np.cov(w[:-1, a], w[1:, b])[0, 1] for a, b in ordered]))
+            next_shot[f"{patches[star][first.CENTER]}, {train}"].append(value)
+    return {
+        "stars": stars,
+        "leaves_of_different_stars": {t: spread(v) for t, v in sorted(between.items())},
+        "a_leaf_and_another_in_the_next_shot": {t: spread(v) for t, v in sorted(next_shot.items())},
+    }
 
 
 def record() -> dict[str, Any]:
