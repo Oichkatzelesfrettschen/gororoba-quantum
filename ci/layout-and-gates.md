@@ -135,7 +135,7 @@ checks types and ruff check catches defects, and neither rewrites code.
 working directory; [ci/run_gates.py](run_gates.py) runs them on
 a thread pool sized to the CPUs and keeps going past failures, so a
 red run lists every failing gate. No workflow runs them. A gate's `seconds` is the
-estimate that `ci/run_gates.py --max-seconds` and `ci/premerge_gates.py` filter by.
+estimate, in CPU seconds over all its workers, that `ci/run_gates.py --max-seconds` and `ci/premerge_gates.py` filter by.
 A gate's optional `scope` states which files its command reads and which the
 pull-request checks read; `tests/ci/test_sources_gate_partition.py` holds the
 scope of `sources-122` to the two commands.
@@ -219,9 +219,9 @@ that takes the same path; the build host and the AMD EPYC 7763 (Zen 3)
 runners select the OpenBLAS Haswell core natively. A runner-image ledger
 record is written in the runner's userland through
 `"$PYTHON" ci/runner_image_records.py write sh -c '"$PYTHON" PRODUCER ...'`:
-it runs `ci/runner_image.sh` (podman) over a snapshot of the tree, which no
-host process writes, then copies back and receipts each file the command
-wrote there. `ci/runner_image_records.json` binds the record to that
+it runs `ci/runner_image.sh` (podman) over an overlay of the tree, then copies
+back and receipts each file the command wrote there, and it refuses the run when
+the tree changed meanwhile, tool caches aside. `ci/runner_image_records.json` binds the record to that
 image and its arithmetic pins (`ARITHMETIC_PINS`: numpy, scipy, sympy,
 python-flint, the Qiskit and Perceval stacks and the other packages a replayed
 producer imports; a lint, type or test tool pin leaves the digest in place)

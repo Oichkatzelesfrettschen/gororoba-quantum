@@ -7,6 +7,7 @@ repository-relative; a branch name stands for its worktree.
 
 | Report | Subject |
 |---|---|
+| [Costly replays](costly-replays/reconciliation.md) and [brief](costly-replays/brief.md) | Exact faster functions under pinned programs, fused gates against 818 retained pairs, and a tree that changes during its record |
 | [Wrong periods against the share](period-shares/reconciliation.md) and [brief](period-shares/brief.md) | Predictions that cannot fail, errors where names are few, and the orbit among the periods a fit takes |
 | [Whole-band noise fit](spectra-band-noise/record.md) and [brief](spectra-band-noise/brief.md) | Two orders of fitting under unequal bars, noise with a bend that passes as a signal, and a search that stopped short of the best law |
 | [EPTA arrivals](epta-arrivals/reconciliation.md) and [brief](epta-arrivals/brief.md) | Noise names passed over in silence, arrivals after the end of a fit, and a signal that fitted noise can take |

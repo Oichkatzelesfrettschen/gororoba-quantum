@@ -458,8 +458,8 @@
   {
    "path": "scripts/ghost_run.py",
    "function": "sample",
-   "formula": "seed + offset * SEED_STRIDE",
-   "reason": "offset counts the shot tiers of a run; its base is SEED or RESAMPLE_SEED"
+   "formula": "seed + offset * SEED_STRIDE + AER_SEED_SHIFT * first",
+   "reason": "offset counts the shot tiers of a run, whose base is SEED or RESAMPLE_SEED; first is the place of a shard's first circuit in the tier, so the shard draws as the whole run does"
   },
   {
    "path": "scripts/n21_exact_model_validation.py",

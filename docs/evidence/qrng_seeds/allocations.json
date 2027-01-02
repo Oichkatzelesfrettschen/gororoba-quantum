@@ -2656,6 +2656,48 @@
    "index": 11
   },
   {
+   "path": "tests/scripts/test_pinned_replay.py",
+   "name": "Random",
+   "value": 56908,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-31T234233Z.json",
+   "index": 13
+  },
+  {
+   "path": "tests/scripts/test_pinned_replay.py",
+   "name": "Random",
+   "value": 6216,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-31T234233Z.json",
+   "index": 14
+  },
+  {
+   "path": "tests/scripts/test_pinned_replay.py",
+   "name": "Random",
+   "value": 14103,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-31T234233Z.json",
+   "index": 15
+  },
+  {
+   "path": "tests/scripts/test_pinned_replay.py",
+   "name": "default_rng",
+   "value": 58455,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-31T234233Z.json",
+   "index": 16
+  },
+  {
+   "path": "tests/scripts/test_pinned_replay.py",
+   "name": "default_rng",
+   "value": 23645,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-31T234233Z.json",
+   "index": 17
+  },
+  {
+   "path": "docs/evidence/cataldo-stability-continuation/outer_tail_riccati.py",
+   "name": "default_rng",
+   "value": 12163,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-31T234233Z.json",
+   "index": 18
+  },
+  {
    "path": "docs/evidence/tess-tglc-star-model/injections-moving-sun/best_member_eight.py",
    "name": "SEED_CHIP4",
    "value": 9976,
