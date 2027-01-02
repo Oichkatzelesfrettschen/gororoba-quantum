@@ -26,7 +26,7 @@ import best_member_eight as be  # noqa: E402
 import best_member_follow_up as bm  # noqa: E402
 
 FLUX = 1.0
-PER_IMAGE = 16
+APART_PX = 12.0
 NEAR_BODIES = 16
 NEAR_SHARE = 0.02
 PEAK_PX = 2
@@ -47,6 +47,19 @@ def reuse_trials(xs: Any, pixels: Array) -> None:
         return family(np.asarray(times, dtype=np.float64).tobytes(), np.asarray(at, dtype=np.float64).tobytes(), t0)
 
     xs.build_trials = trials
+
+
+def apart(paths: Array) -> list[Array]:
+    """The bodies (bodies, bins, 2) in groups for one image each: in one bin no two of a group lie within APART_PX."""
+    groups: list[list[int]] = []
+    for i, path in enumerate(paths):
+        for group in groups:
+            if np.linalg.norm(paths[group] - path, axis=2).min() > APART_PX:
+                group.append(i)
+                break
+        else:
+            groups.append([i])
+    return [np.array(group) for group in groups]
 
 
 class Chain(be.Search):
@@ -131,10 +144,8 @@ def bodies(s: Chain, partial: Path) -> dict[str, Any]:
         for group, chosen in (("spaced", s.spaced(key, bm.BODIES)), ("near_side", s.near_side(key))):
             at73, at59 = s.tracks(key, d, d["params"][chosen]), s.tracks("59-1-4", s.d59, d["params"][chosen])
             for arm in bm.nb.ARMS:
-                sets = max(1, len(chosen) // PER_IMAGE)
                 found: dict[int, dict[str, Any]] = {}
-                for first in range(sets):
-                    index = np.arange(first, len(chosen), sets)
+                for index in apart(at59[arm]):
                     found.update(zip(index.tolist(), s.search(at59[arm][index], FLUX), strict=True))
                 for i, (m, true) in enumerate(zip(chosen, s.near(key, at59[arm]), strict=True)):
                     images = s.images(key, s.xs.gaussian_inject(d["cube"], at73[arm][i : i + 1], FLUX))
