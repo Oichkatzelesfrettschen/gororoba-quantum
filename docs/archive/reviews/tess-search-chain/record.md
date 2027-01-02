@@ -48,3 +48,11 @@ agy, Gemini 4 Neon high, read `5a45fe76f..30b4539f7`: fix first. It held the mem
 | N1 and N3 could hardly fail; N0 compares counts and not the members | Correct; the page states the first. `bodies.json` holds no list of members, so N0 cannot hold more |
 | The groups include the peaks of the near-side bodies; without them chip 4 has 0.86 percent and a skewed limit of 1.24 | Boundary: the predictions name all 320 bodies |
 | 210 draws on chip 3 fall outside the frame and are not counted | Boundary: 15,790 reads stand in the table; the denominator is the reads with a score |
+
+## Hosted round
+
+Codex read `2bed0616e` and found one point.
+
+| Finding | Disposition |
+|---|---|
+| The scorer prints S1 to S5 after S0 has failed, where the predictions say that the run then decides nothing | Fixed: it stops with an error, and a test changes one control row. The retained control passes, so the verdicts stand |

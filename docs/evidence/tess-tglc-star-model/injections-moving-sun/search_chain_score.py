@@ -58,6 +58,8 @@ def main() -> None:
     counted = [len(spaced[arm]) for arm in ARMS] == [128, 128] and [len(near[arm]) for arm in ARMS] == [32, 32]
     s0 = counted and not control["control_rows_off"] and not off
     print(f"S0 {'holds' if s0 else 'FAILS'} {len(control['control_rows_off'])} control rows off, {len(off)} reads off")
+    if not s0:
+        raise SystemExit("S0 fails, so the run decides nothing")
     found = {arm: [r for r in spaced[arm] if r["peak"]] for arm in ARMS}
     shares = {arm: len(found[arm]) / 128 for arm in ARMS}
     print("S1", "holds" if min(shares.values()) >= 0.8 else "FAILS", {k: round(v, 3) for k, v in shares.items()})
