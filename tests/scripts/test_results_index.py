@@ -60,6 +60,7 @@ class _Context:
         }
         self.gates = {"core-1": '"$PYTHON" scripts/replay.py'}
         self.digest = research_state.digest
+        self.facts: dict[str, dict[str, dict[str, Any]]] = {}
 
 
 def _write(path: Path, value: object) -> None:

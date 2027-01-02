@@ -7340,7 +7340,8 @@
       "documents": [
         "docs/evidence/ascella-transition-day-repeat-ci/README.md",
         "docs/evidence/ascella-transition-day-repeat-ci/scheduler-admission.md",
-        "docs/evidence/ascella-transition-day-repeat-ci/findings.md"
+        "docs/evidence/ascella-transition-day-repeat-ci/findings.md",
+        "docs/evidence/ascella-transition-day-repeat/README.md"
       ],
       "gates": {},
       "acquisitions": [
@@ -8158,7 +8159,8 @@
         }
       ],
       "documents": [
-        "docs/notes/iqm/emerald-idle-schedule-t1-result.md"
+        "docs/notes/iqm/emerald-idle-schedule-t1-result.md",
+        "docs/evidence/iqm-emerald-idle-schedule-t1/layout_split.py"
       ],
       "acquisitions": [
         "iqm-emerald-mock-idle-schedule-train-readout",
@@ -8430,7 +8432,8 @@
         }
       ],
       "documents": [
-        "docs/notes/quantum_inspire/tuna17-null-phase-scan-2026-11-21.md"
+        "docs/notes/quantum_inspire/tuna17-null-phase-scan-2026-11-21.md",
+        "docs/evidence/qi-null-phase-scan/analysis-provenance.json"
       ],
       "acquisitions": [
         "qi-pathion-null-phase-scan-qx-2026-11-21t1650-batch-00",
@@ -10566,7 +10569,8 @@
       "boundary": "One evening, one calibration set, one gate leaf for each star. Errors that center and leaf share only when the gate runs and that differ between the readings are not excluded. That the effect is larger with the leaf waiting was not part of the rule.",
       "documents": [
         "results/iqm/proposals/idle-neighbor-level2-garnet/RESULT.md",
-        "results/iqm/proposals/idle-neighbor-level2-garnet/CASE.md"
+        "results/iqm/proposals/idle-neighbor-level2-garnet/CASE.md",
+        "docs/evidence/iqm-garnet-idle-leaf/README.md"
       ],
       "evidence": [
         {
@@ -10825,6 +10829,400 @@
       ],
       "depends_on": [
         "ibm-kingston-a-rested-cz-of-109-and-118-turns-by-another-angle"
+      ]
+    },
+    {
+      "id": "cd-two-term-nullity-is-the-variance-over-random-signs",
+      "domain": "algebra",
+      "evidence_class": "mathematical claim",
+      "status": "established",
+      "statement": "For a = e_i + s e_j in a Cayley-Dickson algebra, with i and j distinct and s a sign, the squared norm of a h over uniformly random sign vectors h has mean 2^n * 2 and variance 16 N, with N the nullity of left multiplication by a. Over the 2^n Walsh vectors the variance is 0 for every operand, so the uniform state and every state that Z gates make from it cannot show a kernel.",
+      "boundary": "Real coefficients of equal size. The law fails for other operands: e_1 + 2 e_10 has variance 256 with nullity 0, and two operands with four terms break it. The mean and variance of a quadratic form over signs are textbook (Hutchinson); the count of aligned pairs and the norm law for the all-ones vector are theorems of gororoba-math that the document names. A finite check covers 5320 operands of dimensions 8 to 64. States with CZ phases carry 16 N in dimensions 16 and 32 by enumeration, without a proof for all.",
+      "documents": [
+        "docs/evidence/sign-average-variance/README.md",
+        "docs/evidence/sign-average-variance/PREDICTION.md"
+      ],
+      "evidence": [
+        {
+          "path": "docs/evidence/sign-average-variance/result.json",
+          "sha256": "595f065494f5dc69e602b239a503bf773addc64774df0b5dcd63e87e19095988"
+        }
+      ],
+      "gates": {
+        "core-sign-average-variance": "replay"
+      },
+      "acquisitions": [],
+      "assumptions": [
+        "cd_core.cd_sign doubling convention (a, b)(c, d) = (ac - conj(d) b, da + b conj(c))",
+        "real coefficients"
+      ],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "related_claims": [],
+      "proof_origin": "repository-written"
+    },
+    {
+      "id": "ibm-submitted-circuits-equal-the-retained-ones",
+      "domain": "implementation",
+      "evidence_class": "circuit-conformance check",
+      "status": "established",
+      "statement": "For each of the 76 IBM jobs in the retention audit of 2027-01-01 the circuits that the service holds as submitted, 3147 items read back through its job interface, equal the circuits retained with the run, in order.",
+      "boundary": "Equality of the submitted programs. It says nothing on how the service then schedules them, and for a job that failed nothing on execution. The digests follow the Qiskit release that writes them, so each release has its own rows.",
+      "documents": [
+        "docs/evidence/submitted_circuits/README.md"
+      ],
+      "evidence": [
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/db5qmqclf4us73c4e1ug.json",
+          "sha256": "493df75c83d56a4d95fe1a00d5f7af49063bc0ea801b454db1a32c5613ff9f68"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/db67fqsvf2bc73d0pk4g.json",
+          "sha256": "62466f515ed32ccb3dde1edd721e51b2b79055a27fb6169b5f6ecd3d7fa5ab7d"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/db67frimb58s738bci4g.json",
+          "sha256": "67350ed7c749b11279da8c8665621eff964a3bc7895f7d8dfeadcb5b06c206ac"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/db6p55clf4us73c5nd9g.json",
+          "sha256": "8f64b732481a1a2f92fa1ec38f4d80a9356cb84a33e576c111886bab5a807c53"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/db6pepklf4us73c5nqcg.json",
+          "sha256": "c2b191190c23d0793664b14e01ace7a63dd4cebbfb2c6908ffe010b0f590f513"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/db6q2p2mb58s738c75gg.json",
+          "sha256": "03253389b827f8e9b3b9c52a8421f70bfbcb2e4705485533091ad4a64e855178"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/db6q2rklf4us73c5oq90.json",
+          "sha256": "9933f6403ba26dfd192e2510a33b3dd55ed85cc0e20634897261c2a124832e42"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/db6q9qo4qg6s73c57020.json",
+          "sha256": "ceaf558155094173b849bd92198deb56fe557e3a22101a877e64f04302d97158"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/db6q9rsvf2bc73d1kpug.json",
+          "sha256": "20199d8b12550034fe7d0f2fba68b2bc60b58164fea520925467cdfc7e9ddc53"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/db6qe7klf4us73c5pdc0.json",
+          "sha256": "69e65ff9f64af68ba36a66bece79176432fc87840fbb534faeb2d31bddf22793"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/db6ub8svf2bc73d1rc50.json",
+          "sha256": "005e88d54cf5040fdab2afc8248e41ae68b4e194b218ad3c88777e56a898b7ee"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/db6uqdkvf2bc73d1sc80.json",
+          "sha256": "9371fc14d14630904773ded29a973c670fa029207449a52b6330d1765016369b"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/db794cmil99s73fnjlk0.json",
+          "sha256": "16f16e4f5ee3095d148e86915984c5b33f53362712766478a0c8b24de1bba4a6"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/db794dor1c5c738k1a50.json",
+          "sha256": "77bf5fcb1bfbc721a49ab9b2c376a3bfc9b78fb717a1d3c0bea35345dac89faf"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/db794hmr6oqs73871tbg.json",
+          "sha256": "146265f270af6ffef89c065ab7cb124bd4f027a3589e7927911d74285016162b"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/db847nur6oqs7388nen0.json",
+          "sha256": "c397d0a5ad734b8166147a3a3514286b7f4acff38a5776aca09347ee8b51f9ab"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/db847oiraffc73fbmfk0.json",
+          "sha256": "f0e9ae61e7df67fa7f731ffddf3896c8cbfd58aac68e4a1149d5cc0405452417"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/db848h6r6oqs7388nfm0.json",
+          "sha256": "d2a19836e49a2c33b8168f9e7bb558e5d463cd03ea0204e058e3aa3856bad81c"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/db848hmil99s73fp99tg.json",
+          "sha256": "b289e0fe491ec904bcacb8012211df1d9e1face01062a4be1a376ae9b273721f"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/db84dt6il99s73fp9gjg.json",
+          "sha256": "dbc3ca5e08d5996a534eb9add0b41b6348b96988755e2f19a367ac27ca3b0b2c"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/db84dv2raffc73fbmnag.json",
+          "sha256": "fe855fd613df8d538925a046a45374c3d5af05bbc5cedd0f5e811dd934b61eab"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/db87o48r1c5c738lu8jg.json",
+          "sha256": "fa9dc8293fabe261299867b3a47fb6691e6bf2fb2d53d740830121ad165e038d"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/db87o8or1c5c738lu910.json",
+          "sha256": "392432b6f0e3de686070338149f431900ad77e91cdf7aeb0a9c28896c61be0a0"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/dba8hnk24mrc73851u30.json",
+          "sha256": "a41a770ea69ec46d4fe250659134046414d2f224beea1c895f9a42ba7e190759"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/dba8hr424mrc73851u8g.json",
+          "sha256": "d73446e58ba027797885acc19c4b3a882f96daf154ea2872845d0353d25f45a4"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/dba8hsk24mrc73851uag.json",
+          "sha256": "88c7b665019adc0db0c69dc60cac80e73399a74ce605c59adef159f35f0b28d5"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/dba8huoc77vs7382f8mg.json",
+          "sha256": "935676a826a3a1ad08e42b226497d213de4101df627017a2079b9601abd991ec"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/dba8r7k24mrc738527d0.json",
+          "sha256": "f4e6818a096c297e1581b8af15ba31bf92c0ab28d9cb61d290a37930193cf431"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/dbaii3gc77vs7382spag.json",
+          "sha256": "c7a17cfa36e87e3e89242330e37a428b2bddb2faea3b273e4fac02359c5a39e9"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/dbaii7c24mrc7385fjfg.json",
+          "sha256": "013032471aedb4ddf54317b1a95c73c904df9925af11873b925f84b58da22fa5"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/dbajohs24mrc7385hcfg.json",
+          "sha256": "5aac8e509ba70bc34e0af75f41b84c35b9922e5c737125405a3a2814d00d2e76"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/dbajp9c24mrc7385hda0.json",
+          "sha256": "6f90d9d595c2bcd51456685cfcb6d291af2f2bbd66a76cfa3fe6a08a35f08822"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/dbajs3gc77vs7382ulhg.json",
+          "sha256": "9e69d9ecfb0ed0c571cdb1bcbf17a1f9d27aa3e112816bb9dcfd67a21db0127d"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/dbak4pni0auc73925oc0.json",
+          "sha256": "2206c32c6e8edf7708a77d6115f1e5c54e9765f7cdd529adee5a66ee2f9983bf"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/dbb3auvi0auc7392sfs0.json",
+          "sha256": "7a7ff48bd79809804c87389c2dcb96e200d38a02a26b766b697c2b68f020a1f8"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/dbb4se1gv2cc73e7pf40.json",
+          "sha256": "8c3afdcd71c1e4139bb588b521f9e3453f51c8580d56e6ed5137ee77d083413b"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/dbba739gv2cc73e81dg0.json",
+          "sha256": "c2207c8422d7ce56f49b1fbacff2b9712a63fe0fb97b06befbcbf64484adb619"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/dbbdog8c77vs73846ceg.json",
+          "sha256": "87854beebc473afc7e8918c905f50c0789695b5f27b7605b3c5578c47dc337a2"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/dbc40u8c77vs7385ee0g.json",
+          "sha256": "0308e5a43f367e1ba77bdaee9618c0af6dcc0bc9a4887ca95a48f21956cb6318"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/dbc5u19gv2cc73e9l340.json",
+          "sha256": "fc08b4ca132aef768bc174e90b755cfeb01283bcd7dc66e5a16dde083b0b4c68"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/dbfrg3fpc3tc739o4kag.json",
+          "sha256": "c064c35a0776a777dfaaecd302c4c9089eb274a0767c6810f8f3d615146c73bb"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/dbgcnp5rd2mc73cuf5p0.json",
+          "sha256": "fe36439f9f23b2093b357b4b1c69b8301b05d3b531f6438e2a4fe050a1645d3a"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/dbge2jpj4t8s73ac6fk0.json",
+          "sha256": "00943da84733e54f6e7b79337970dfa58a9a5765f0bf04228f74904cadf1dfd0"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/dbn38t0ou4as73b3q1n0.json",
+          "sha256": "2811ef663f5d27b7dd81bbf5cfc72bf06f120d28020d8f35bde541a590771842"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/dbnahh5t7fqc73aj7bdg.json",
+          "sha256": "adeb87b99be69d7f6c40ce4eef7288f723bb7d45470bd1d9f041a65abf3ef1cb"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/dbnk9ndt7fqc73ajpfl0.json",
+          "sha256": "09fbb9d7cbbb3bf04d7be63b589d9f880e583d966bde312738e9cb92e836d50c"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/dc56efeq4uuc73a9r0i0.json",
+          "sha256": "bf9c7f6715dac5f6e059b01c187c892b4f51348c46f8c4dd62ffa615c33614f5"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/dc5lvouq4uuc73aagfr0.json",
+          "sha256": "1bf8ec3074a36042e6d57f8773ca81fa047e790afbf28e3a529ac8656fab373c"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/dc65eodhdvas73brvcng.json",
+          "sha256": "58d6b69d640f5f951cfa704f7fb6a95195b19d149e20ea7a1facce25f836f69d"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/dc65f72nj2vs73dmanjg.json",
+          "sha256": "1459a809e3bae2e7e4dbc176ab95531f9ae1ffec6fd077a1455ddb35ab9cff97"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/dc65flmq4uuc73ab3qtg.json",
+          "sha256": "7fe42eeea0633563c3975c392471a4ebe40d61c51142a9e08db0f7f387d0cb2f"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/dc674ols2omc738hk8u0.json",
+          "sha256": "8c99203b0760c13dc0ee39ef966fc2a36128075839c4fee216d905898f28e948"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/dc675kmq4uuc73ab5vc0.json",
+          "sha256": "25a5b0b70f902a40f53a43c0a4a8c7207e7a1f63ac53689d685b6f3f69fc5c30"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/dc6768uq4uuc73ab6020.json",
+          "sha256": "7a760c7973cb1ab65250a9b0bf41a4f1ed73e3e8d31df0964c4325cd67009d62"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/dc6d7ithdvas73bs9r0g.json",
+          "sha256": "b987e8d5270ec40048332f6775d4d79b586c41127e9fda4cc3dab80a2793002e"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/dc6d8einj2vs73dml9mg.json",
+          "sha256": "26c1ca6d8ace13ba500530c64cd73a388b58973a43db37782905e488802d668e"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/dc6da0ds2omc738hsga0.json",
+          "sha256": "d512f047d69d321f06c7b66d1b008398832282636159ecb3780a38c1c0451113"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/dc6siranj2vs73dnb0e0.json",
+          "sha256": "3c1063d6c8aa2b22c1a1c4544031fd235184a64d4bfe77d93f6b05777e9c502f"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/dc6sjsdhdvas73bsvlug.json",
+          "sha256": "1e75dc787850164ae8aecd90a50b8834ee3176e20a1311b11c722fc6216eef46"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/dc6ski6q4uuc73ac47c0.json",
+          "sha256": "7accabff7c1712a5bc239029765a7125b336dba4f6720285163209e5bd51b08b"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/dc6slmanj2vs73dnb57g.json",
+          "sha256": "befb8d3ef5bef3017e193db6325e74e232302d3270efe8fddce73b3409841966"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/dc6smgls2omc738ihl8g.json",
+          "sha256": "ec46380406dfe950b85737254868f37a90d47b43f94e5454dd28c2e1876a5ea3"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/dc6sn5anj2vs73dnb8p0.json",
+          "sha256": "ac8fed0d709655821b03d85149b603455b72abc815a2e627763df399f1f1bb59"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/dcepuo7amn1s73arumlg.json",
+          "sha256": "1366807b5c9a4ef33dc92fb260d67aec770ad0ace2a79cda9a93794624ec2b18"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/dcf43alorb1c738ulo5g.json",
+          "sha256": "de60780c1a5c40727c29b02fbd8c68dfb8b7f803668f8d6f56b170648387e85f"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/dcfh52dorb1c738v77p0.json",
+          "sha256": "48f37b017d9b40ce7884ec0c2077cdbd3b2649a013b50685c5d74122109a031e"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/dcfnfut97ukc738u51og.json",
+          "sha256": "e91aa73e916d9d6a8c730cc7fe0f2266e809650f6bef757bdf6099741fe5b9ee"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/dcg2eblorb1c73901fa0.json",
+          "sha256": "c90bbb8bba95625ed981dff0db44b55c8261f1a589709d1ba062ccc3e767f122"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/dcgf1easm80s73ds37m0.json",
+          "sha256": "814fd0f471e5e0ea35ec6c6a33555d7120977535e4df1b47583fe5b4aadd0aa7"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/dcnlit9kg2os73eqv7ig.json",
+          "sha256": "300cf08d164f4e91834bf5f66c85cedadbadb57478d37091395511462aaff060"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/dco9i8cs3rfc73bhk120.json",
+          "sha256": "eccabb1ccc71ab6bdc596ba3b3aab4cd98cb8d375feadf3eab32ad4ad1564032"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/dcopbuhkg2os73esa0h0.json",
+          "sha256": "1c3a70bfc4a543f9bfce4d15dff8d44d5a1f554ce2a49659f15572169dbd70f7"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/dcq1uaaqamls73fnaun0.json",
+          "sha256": "280b6275ad76ebf790c006c624ab09cf3d2ef10b96b336b9d4ec2b6b257c8f33"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/dcq6jkqqamls73fnjm30.json",
+          "sha256": "4427f9b591c0966a9a339c078a72c212973880b8e7d54ee501bb4bfade7896cf"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/dcqv7a60csbc73fj21ng.json",
+          "sha256": "9f5b46bb75b5b816f771648efa1d2d1e8573806b86369d31a8e5c4bef6be7dbd"
+        },
+        {
+          "path": "docs/evidence/submitted_circuits/jobs/qiskit-2.6.2/dcrghp60csbc73fjqe40.json",
+          "sha256": "862265f10a3e421932b1ef4188ea502eceb6e87219d609360f9fbc03792eb831"
+        }
+      ],
+      "gates": {
+        "core-281": "replay"
+      },
+      "acquisitions": [],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "related_claims": []
+    },
+    {
+      "id": "ascella-cz-reference-fidelity-with-a-failed-model-check",
+      "domain": "hardware",
+      "evidence_class": "preregistered hardware inference",
+      "status": "established",
+      "statement": "The reference tomography of the postselected CZ on qpu:ascella of 2026-11-09, 144 settings in two jobs with 613903 eligible events, reads a process fidelity of 0.832 (0.824 to 0.839) by the analysis fixed before. Its model check fails: the scatter of the outcomes is 166240 where the acquisition law allows at most 40271. By the same rule every other verdict is conditional on that failure; among them the overlap law corrected for g2, which predicts 0.892, is falsified, and the noise model corrected for g2, 0.838, survives.",
+      "boundary": "The interval assumes the law that the check rejects. Widened by the root of the ratio of the scatters it is 0.814 to 0.850, which is a sensitivity and no correction. One pair of jobs on one evening at one read of the source.",
+      "documents": [
+        "docs/notes/topics/ascella-cz-tomography-band-results.md"
+      ],
+      "evidence": [
+        {
+          "path": "results/quandela/ascella-cz-tomography-reference-analysis.json",
+          "sha256": "b97d5b6f5c3a07849eb9469e72b7d3f34149e8aebadf5ca0d1ede4e03e76141a"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-09T174125Z-qpu_ascella-ascella_cz_tomography_reference-job-00/results.json",
+          "sha256": "bd6aac912ca15b437c06962723373bd0708b8b323dd42ec9504f9b5d40d0f7fe"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-09T175201Z-qpu_ascella-ascella_cz_tomography_reference-job-01/results.json",
+          "sha256": "3f0caad6bc2eb4e969e9988cc1705980683eb7ae19a4c68f657a783972ded4e0"
+        }
+      ],
+      "gates": {},
+      "acquisitions": [
+        "qd-qpu-ascella-cz-tomography-reference-job-00",
+        "qd-qpu-ascella-cz-tomography-reference-job-01"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "related_claims": [
+        "ascella-cz-tomography-pair-score-and-spread"
       ]
     }
   ]

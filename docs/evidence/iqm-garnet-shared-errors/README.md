@@ -18,9 +18,31 @@ Circuits whose noiseless outcome is one bit string. G2 per degree of freedom is 
 | 2026-12-27, framed star with 18 CZ | 30.8 | 158 | 46.9 |
 
 - **The shared errors come with the CZ gates.** Readout and pulses alone give none. Four CZ gates on two qubits in 0 leave a small one on that pair, 0.0017 ± 0.0005.
-- Leaves that share no coupler fail together (correlations of 0.005 to 0.010 on 2026-12-25). With one coupler at work the correlation stays on its pair, 0.013 ± 0.001.
+- Leaves that share no coupler fail together (covariances of 0.005 to 0.010 on 2026-12-25). With one coupler at work the covariance stays on its pair, 0.013 ± 0.001. The field `pair_correlation` of `result.json` holds covariances.
 - From 6–10 to 18–24 gates they grow, and less than the gates (2.5 times): five of the six pairs by 1.3 to 1.75 times, QB13 with QB3 not at all, and the shots with all four wrong beyond chance from 50 to 119.
 - **The models of the [dropout record](../iqm-garnet-center-dropout/README.md) do not give this.** By a reader's run of its stored models, the dropout alone leaves the leaves uncorrelated on basis states, and with the scrambled shots it expects 158 shots with all four wrong at 6 to 10 gates, where 57 are seen.
+
+## The second star
+
+**The three predictions for QB16 hold, and the control fails where it must.** [PREDICTION-second-star.md](PREDICTION-second-star.md) was committed before [`second_star.py`](second_star.py) read a shot of the [job of 2026-12-28](../../../results/iqm/runs/2026-12-28T045422Z-garnet-loss-by-setting-garnet-settings), which ran both stars in the same circuits.
+
+| Star and trains | Covariance of two leaves | All four wrong | If independent | G2 per degree |
+|---|---:|---:|---:|---:|
+| QB16, three couplers | **0.0033 ± 0.0006** | **23** | 4.7 | 6.8 |
+| QB16, one coupler | 0.0004 ± 0.0001 | 9 | 1.6 | 1.9 |
+| QB16, without gates | 0.0000 ± 0.0001 | 1 | 1.9 | 0.9 |
+| QB16, three couplers, each qubit shifted (control) | −0.0002 ± 0.0002 | 3 | 4.7 | 0.9 |
+| QB8, three couplers | 0.0064 ± 0.0008 | 92 | 17.0 | 15.9 |
+| QB8, without gates | 0.0007 ± 0.0002 | 15 | 4.2 | 1.6 |
+
+- **A center that stays in level 2 is not excluded.** The prediction held that it gives two leaves no common error. That is true of one gate. Through a train it is a hidden state that every leaf meets, and it gives the leaves a common error.
+- Read after the verdicts (`after_the_verdicts`): on QB16 21 of the 23 shots with all four wrong have the center prepared in 0, where level 2 mostly reads as a wrong 1. With the center in 1 they are 2 against 2.1. The covariance of the leaves is alike for both, 0.0036 ± 0.0006 and 0.0030 ± 0.0010.
+- With the center in 0 and read right, 0.0023 ± 0.0003 of it stays. If level 2 read as 1 in 0.75 of the shots, as on QB8, about 0.0011 would. The reading of level 2 on QB16 is not measured, so this does not decide.
+- **The cause stays inside a star.** In the same shots the leaves of different stars have a covariance of −0.00003 ± 0.00017 in the trains over three couplers. A disturbance of the whole chip would show there. Of the other four kinds of train the largest is 0.00017 ± 0.00009, in `idle`.
+- **It happens within one shot.** A leaf and another leaf in the next shot have a covariance of 0.0004 ± 0.0002 on QB8 and 0.0001 ± 0.0002 on QB16 over three couplers, against 0.0064 and 0.0033 in the same shot. A wrong share that changes slowly during the job would give both alike.
+- All three pairs of leaves of QB16 show it (0.0020 to 0.0049), so no single leaf carries it.
+- On QB8 the trains without gates show a small one too, 3.5 errors, and QB8 carried no prediction here. It sits in the `idle` trains with their many pulses (0.0017 ± 0.0005 and 0.0021 ± 0.0006), not in the `rest` trains that wait as long with few pulses, nor in `zero`. So on QB8 pulses without CZ gates are enough for a part.
+- What the leaves share is open: a center in level 2, the pulses, or a disturbance of the star while the train runs.
 
 ## A share lost whatever the gates
 
@@ -77,4 +99,5 @@ One job that crosses 0, 1, 2, 4, 8 and 16 gates with three settings: one coupler
 
 ```sh
 "$PYTHON" docs/evidence/iqm-garnet-shared-errors/shared_errors.py --check
+"$PYTHON" docs/evidence/iqm-garnet-shared-errors/second_star.py --check
 ```

@@ -1,9 +1,9 @@
 {
  "schema": "ibm-played-timing-v1",
- "job_folders": 102,
- "circuits": 3580,
+ "job_folders": 104,
+ "circuits": 4404,
  "circuits_without_a_plan": 26,
- "folders_with_one_excess_within_3_dt": 77,
+ "folders_with_one_excess_within_3_dt": 79,
  "folders_by_backend_and_usual_excess_dt": {
   "ibm_fez 1717": 2,
   "ibm_fez 1718": 9,
@@ -11,7 +11,7 @@
   "ibm_fez 1723": 1,
   "ibm_fez 1724": 2,
   "ibm_fez 1725": 1,
-  "ibm_kingston 2245": 47,
+  "ibm_kingston 2245": 49,
   "ibm_kingston 2246": 11,
   "ibm_kingston 2248": 3,
   "ibm_kingston 2251": 1,
@@ -33,6 +33,7 @@
    "backend": "ibm_kingston",
    "circuits": 6,
    "unpaired": 0,
+   "played_sha256": "ed7a3fc609d5641e6e1ae6ee0ef9ed1ac771bc2f15cbf2d9ca8cff66b3aa28ac",
    "longer_than_planned_dt": {
     "least": 2395,
     "usual": 2395,
@@ -47,6 +48,7 @@
    "backend": "ibm_kingston",
    "circuits": 12,
    "unpaired": 0,
+   "played_sha256": "a14be2d5be6e8a49f9402af9097f160ee0f32e5e68f39ae65941f55e50b26d5f",
    "longer_than_planned_dt": {
     "least": 2246,
     "usual": 2246,
@@ -61,6 +63,7 @@
    "backend": "ibm_kingston",
    "circuits": 4,
    "unpaired": 0,
+   "played_sha256": "1bc2773b7d63d8ae68dcec52e4d81d528aaeaa26f679a75873e3807cf72d9577",
    "longer_than_planned_dt": {
     "least": 2246,
     "usual": 2246,
@@ -75,6 +78,7 @@
    "backend": "ibm_kingston",
    "circuits": 4,
    "unpaired": 0,
+   "played_sha256": "bc5e5df12aca1b5fb409c1c38cb5e78b763eb08ad76dc33ecf17bbc5f917456b",
    "longer_than_planned_dt": {
     "least": 2379,
     "usual": 2379,
@@ -89,6 +93,7 @@
    "backend": "ibm_kingston",
    "circuits": 4,
    "unpaired": 0,
+   "played_sha256": "bc5e5df12aca1b5fb409c1c38cb5e78b763eb08ad76dc33ecf17bbc5f917456b",
    "longer_than_planned_dt": {
     "least": 2379,
     "usual": 2379,
@@ -103,6 +108,7 @@
    "backend": "ibm_fez",
    "circuits": 120,
    "unpaired": 0,
+   "played_sha256": "74904398821e871f0c958b0118d723e67ed380011bfdbb0550812f4b67b103cb",
    "longer_than_planned_dt": {
     "least": 1722,
     "usual": 1722,
@@ -117,6 +123,7 @@
    "backend": "ibm_fez",
    "circuits": 26,
    "unpaired": 0,
+   "played_sha256": "af58cf812e4ebf021130fb83e25f24092806e8dbbe985e44f923c028ad511113",
    "longer_than_planned_dt": {
     "least": 1722,
     "usual": 1722,
@@ -131,6 +138,7 @@
    "backend": "ibm_fez",
    "circuits": 15,
    "unpaired": 0,
+   "played_sha256": "ff75f966b444d69d3fd8925299edd703e5bafcdcf1bbcfc76d9e950306acc2f0",
    "longer_than_planned_dt": {
     "least": 1722,
     "usual": 1722,
@@ -145,6 +153,7 @@
    "backend": "ibm_fez",
    "circuits": 21,
    "unpaired": 0,
+   "played_sha256": "f91a1d29efe3a9111722bb73f96c805dceddb16aff3185462e05b3c0615efde3",
    "longer_than_planned_dt": {
     "least": 1722,
     "usual": 1722,
@@ -159,6 +168,7 @@
    "backend": "ibm_fez",
    "circuits": 2,
    "unpaired": 0,
+   "played_sha256": "adbc76a4f9bc15b387642bd43028247fb0e3a692f9c2fd25e854d38b769c5bd8",
    "longer_than_planned_dt": {
     "least": 1724,
     "usual": 1724,
@@ -173,6 +183,7 @@
    "backend": "ibm_fez",
    "circuits": 8,
    "unpaired": 0,
+   "played_sha256": "9ca9e21bcf7bd175908481c8795f3935e01b0c8c9c189890701f8a7c5877ccdc",
    "longer_than_planned_dt": {
     "least": 1722,
     "usual": 1724,
@@ -187,6 +198,7 @@
    "backend": "ibm_fez",
    "circuits": 16,
    "unpaired": 0,
+   "played_sha256": "ee74daa23cbc3990a17de1666eef47a2644a7656521c59084dda0e2b7c61ad25",
    "longer_than_planned_dt": {
     "least": 1722,
     "usual": 1722,
@@ -201,6 +213,7 @@
    "backend": "ibm_fez",
    "circuits": 6,
    "unpaired": 0,
+   "played_sha256": "9d841c63561083e174eb48e388ce8fd45d3b76e251757a64e53f409eed5df601",
    "longer_than_planned_dt": {
     "least": 1722,
     "usual": 1722,
@@ -215,6 +228,7 @@
    "backend": "ibm_fez",
    "circuits": 24,
    "unpaired": 0,
+   "played_sha256": "718f72ce5e99b6b1532289dd37b006139989f268630b51f1e8916da8c3a63485",
    "longer_than_planned_dt": {
     "least": 1722,
     "usual": 1722,
@@ -229,6 +243,7 @@
    "backend": "ibm_kingston",
    "circuits": 5,
    "unpaired": 0,
+   "played_sha256": "cd4246bffde1a5f65fb73dc7c22e76f9b8e304df59da8c8b5ea5075f31fe0058",
    "longer_than_planned_dt": {
     "least": 2245,
     "usual": 2246,
@@ -243,6 +258,7 @@
    "backend": "ibm_kingston",
    "circuits": 10,
    "unpaired": 0,
+   "played_sha256": "24a887f1fb6613243c234d1daed01fb7968ad80ee7504521f9460d711eed7c4e",
    "longer_than_planned_dt": {
     "least": 2245,
     "usual": 2246,
@@ -257,6 +273,7 @@
    "backend": "ibm_kingston",
    "circuits": 15,
    "unpaired": 0,
+   "played_sha256": "adaae2a21fc6125cb633a36d5f1aa16bba9556eba6c72c766c42c28452e27123",
    "longer_than_planned_dt": {
     "least": 2246,
     "usual": 2246,
@@ -271,6 +288,7 @@
    "backend": "ibm_kingston",
    "circuits": 21,
    "unpaired": 0,
+   "played_sha256": "59f92a538cedbd58c73d455ef6acbf392da496e135c46a6183098f9976e98b2b",
    "longer_than_planned_dt": {
     "least": 2246,
     "usual": 2246,
@@ -285,6 +303,7 @@
    "backend": "ibm_kingston",
    "circuits": 120,
    "unpaired": 0,
+   "played_sha256": "08f0e5c93f282ac36dfc643f1365a0267874e6325f688536fd39cbb688727174",
    "longer_than_planned_dt": {
     "least": 2245,
     "usual": 2246,
@@ -299,6 +318,7 @@
    "backend": "ibm_kingston",
    "circuits": 26,
    "unpaired": 0,
+   "played_sha256": "618d299afa5d6cb0a8cfc8ce36922bacc92d13579d3f9d3864e33f5e66b678d8",
    "longer_than_planned_dt": {
     "least": 2246,
     "usual": 2246,
@@ -313,6 +333,7 @@
    "backend": "ibm_kingston",
    "circuits": 7,
    "unpaired": 0,
+   "played_sha256": "b0a6604e9e81249312111576f5d3da9b9c5687ec4e77a67a11e87fd52e1a8e01",
    "longer_than_planned_dt": {
     "least": 2245,
     "usual": 2246,
@@ -327,6 +348,7 @@
    "backend": "ibm_kingston",
    "circuits": 14,
    "unpaired": 0,
+   "played_sha256": "ade4f2860158024c1bbf0213ef5f3fa75a70f478f6adcc556c40afffe1b108fc",
    "longer_than_planned_dt": {
     "least": 2246,
     "usual": 2246,
@@ -341,6 +363,7 @@
    "backend": "ibm_kingston",
    "circuits": 1,
    "unpaired": 0,
+   "played_sha256": "bd418c349a833ef4761224a393fc0e8c9ebacd5279bd0ecf495b5206ed471904",
    "longer_than_planned_dt": {
     "least": 2245,
     "usual": 2245,
@@ -355,6 +378,7 @@
    "backend": "ibm_kingston",
    "circuits": 1,
    "unpaired": 0,
+   "played_sha256": "1504365530d4de353343e22b6c03075d7d6260dc0eca1038b4ea3fb0de3a2d8a",
    "longer_than_planned_dt": {
     "least": 2245,
     "usual": 2245,
@@ -369,6 +393,7 @@
    "backend": "ibm_kingston",
    "circuits": 1,
    "unpaired": 0,
+   "played_sha256": "1504365530d4de353343e22b6c03075d7d6260dc0eca1038b4ea3fb0de3a2d8a",
    "longer_than_planned_dt": {
     "least": 2245,
     "usual": 2245,
@@ -383,6 +408,7 @@
    "backend": "ibm_kingston",
    "circuits": 1,
    "unpaired": 0,
+   "played_sha256": "bd418c349a833ef4761224a393fc0e8c9ebacd5279bd0ecf495b5206ed471904",
    "longer_than_planned_dt": {
     "least": 2245,
     "usual": 2245,
@@ -397,6 +423,7 @@
    "backend": "ibm_kingston",
    "circuits": 2,
    "unpaired": 0,
+   "played_sha256": "6e99230ece6c3667967d4a9129e79353f4e3bce3455742202231e5c364c01393",
    "longer_than_planned_dt": {
     "least": 2251,
     "usual": 2251,
@@ -411,6 +438,7 @@
    "backend": "ibm_kingston",
    "circuits": 1,
    "unpaired": 0,
+   "played_sha256": "1504365530d4de353343e22b6c03075d7d6260dc0eca1038b4ea3fb0de3a2d8a",
    "longer_than_planned_dt": {
     "least": 2245,
     "usual": 2245,
@@ -425,6 +453,7 @@
    "backend": "ibm_kingston",
    "circuits": 1,
    "unpaired": 0,
+   "played_sha256": "bd418c349a833ef4761224a393fc0e8c9ebacd5279bd0ecf495b5206ed471904",
    "longer_than_planned_dt": {
     "least": 2245,
     "usual": 2245,
@@ -439,6 +468,7 @@
    "backend": "ibm_fez",
    "circuits": 14,
    "unpaired": 0,
+   "played_sha256": "319e0050f540f703ff29210ba7826356305be26b302afa9aa23e2e38deaf01bc",
    "longer_than_planned_dt": {
     "least": 1723,
     "usual": 1725,
@@ -453,6 +483,7 @@
    "backend": "ibm_fez",
    "circuits": 12,
    "unpaired": 0,
+   "played_sha256": "b70ba0ee72d2d00912c71f3c316486f3fedba77115f9d98390c788b29d779e48",
    "longer_than_planned_dt": {
     "least": 1718,
     "usual": 1718,
@@ -467,6 +498,7 @@
    "backend": "ibm_fez",
    "circuits": 6,
    "unpaired": 0,
+   "played_sha256": "d693093653df06570224d1823638bb94c1f5800fbaa709b14b835cd6fb453d5e",
    "longer_than_planned_dt": {
     "least": 1718,
     "usual": 1718,
@@ -481,6 +513,7 @@
    "backend": "ibm_fez",
    "circuits": 14,
    "unpaired": 0,
+   "played_sha256": "23f8938a06025a1ece93e95141b9912981bd65fd655b296c03f0e3824155c941",
    "longer_than_planned_dt": {
     "least": 1718,
     "usual": 1718,
@@ -495,6 +528,7 @@
    "backend": "ibm_marrakesh",
    "circuits": 48,
    "unpaired": 0,
+   "played_sha256": "0ee61d7821e844cbeb5bef638a4ab6acd640e4d173f8b84d357f2266fa51857a",
    "longer_than_planned_dt": {
     "least": 2753,
     "usual": 2753,
@@ -509,6 +543,7 @@
    "backend": "ibm_fez",
    "circuits": 48,
    "unpaired": 0,
+   "played_sha256": "918738876814cb2d0167836d7cd167dbb36bde8d0abc0d1b4ff56577af0910b0",
    "longer_than_planned_dt": {
     "least": 1717,
     "usual": 1723,
@@ -523,6 +558,7 @@
    "backend": "ibm_kingston",
    "circuits": 34,
    "unpaired": 0,
+   "played_sha256": "c836fe02cf839abbcd03e05bc0bd19876599d357840cd3ce669982cb56200d7a",
    "longer_than_planned_dt": {
     "least": 2245,
     "usual": 2245,
@@ -537,6 +573,7 @@
    "backend": "ibm_kingston",
    "circuits": 19,
    "unpaired": 0,
+   "played_sha256": "41b7d0ec7cef5c493005ad93f934741f7834b407f0d869f6c0f0286f85557271",
    "longer_than_planned_dt": {
     "least": 2454,
     "usual": 2472,
@@ -551,6 +588,7 @@
    "backend": "ibm_kingston",
    "circuits": 24,
    "unpaired": 0,
+   "played_sha256": "9e55c44acb97bf3f21e311cef9bc79598d3174eff6eae2432439aae26d6c22c3",
    "longer_than_planned_dt": {
     "least": 2454,
     "usual": 2454,
@@ -565,6 +603,7 @@
    "backend": "ibm_kingston",
    "circuits": 18,
    "unpaired": 0,
+   "played_sha256": "e94d131810a4cdb66fe955e5b235d9f8efc551c9422d2edb5c3d4d89febecf77",
    "longer_than_planned_dt": {
     "least": 2454,
     "usual": 2460,
@@ -579,6 +618,7 @@
    "backend": "ibm_kingston",
    "circuits": 6,
    "unpaired": 0,
+   "played_sha256": "e0bde1951650a3b912d43a59f540aa9c1622670ba5e4edc86ab096081903d3ac",
    "longer_than_planned_dt": {
     "least": 2245,
     "usual": 2245,
@@ -593,6 +633,7 @@
    "backend": "ibm_kingston",
    "circuits": 98,
    "unpaired": 0,
+   "played_sha256": "a02a68510b5b3a0077bddaa4244d164bc0ecc395e4039e1a8b1b3d5eef8335a5",
    "longer_than_planned_dt": {
     "least": 2245,
     "usual": 2245,
@@ -607,6 +648,7 @@
    "backend": "ibm_kingston",
    "circuits": 1,
    "unpaired": 0,
+   "played_sha256": "bd418c349a833ef4761224a393fc0e8c9ebacd5279bd0ecf495b5206ed471904",
    "longer_than_planned_dt": {
     "least": 2245,
     "usual": 2245,
@@ -621,6 +663,7 @@
    "backend": "ibm_kingston",
    "circuits": 1,
    "unpaired": 0,
+   "played_sha256": "1504365530d4de353343e22b6c03075d7d6260dc0eca1038b4ea3fb0de3a2d8a",
    "longer_than_planned_dt": {
     "least": 2245,
     "usual": 2245,
@@ -635,6 +678,7 @@
    "backend": "ibm_kingston",
    "circuits": 44,
    "unpaired": 0,
+   "played_sha256": "63a26caa850338813e3f5af4a347ed5210d52db2c7bcae7dec18b72be8977267",
    "longer_than_planned_dt": {
     "least": 2245,
     "usual": 2245,
@@ -649,6 +693,7 @@
    "backend": "ibm_kingston",
    "circuits": 99,
    "unpaired": 0,
+   "played_sha256": "1365c979349dda19e913c888633a55ada2103e6067fb288893fdf15861899418",
    "longer_than_planned_dt": {
     "least": 2245,
     "usual": 2245,
@@ -663,6 +708,7 @@
    "backend": "ibm_kingston",
    "circuits": 105,
    "unpaired": 0,
+   "played_sha256": "ed641ec519b224522fabd9bad8b028d3156b5a4779df2b18c95b6ed699335f87",
    "longer_than_planned_dt": {
     "least": 2245,
     "usual": 2245,
@@ -677,6 +723,7 @@
    "backend": "ibm_kingston",
    "circuits": 1,
    "unpaired": 0,
+   "played_sha256": "bd418c349a833ef4761224a393fc0e8c9ebacd5279bd0ecf495b5206ed471904",
    "longer_than_planned_dt": {
     "least": 2245,
     "usual": 2245,
@@ -691,6 +738,7 @@
    "backend": "ibm_kingston",
    "circuits": 1,
    "unpaired": 0,
+   "played_sha256": "1504365530d4de353343e22b6c03075d7d6260dc0eca1038b4ea3fb0de3a2d8a",
    "longer_than_planned_dt": {
     "least": 2245,
     "usual": 2245,
@@ -705,6 +753,7 @@
    "backend": "ibm_kingston",
    "circuits": 1,
    "unpaired": 0,
+   "played_sha256": "1504365530d4de353343e22b6c03075d7d6260dc0eca1038b4ea3fb0de3a2d8a",
    "longer_than_planned_dt": {
     "least": 2245,
     "usual": 2245,
@@ -719,6 +768,7 @@
    "backend": "ibm_kingston",
    "circuits": 1,
    "unpaired": 0,
+   "played_sha256": "bd418c349a833ef4761224a393fc0e8c9ebacd5279bd0ecf495b5206ed471904",
    "longer_than_planned_dt": {
     "least": 2245,
     "usual": 2245,
@@ -733,6 +783,7 @@
    "backend": "ibm_kingston",
    "circuits": 99,
    "unpaired": 0,
+   "played_sha256": "1365c979349dda19e913c888633a55ada2103e6067fb288893fdf15861899418",
    "longer_than_planned_dt": {
     "least": 2245,
     "usual": 2245,
@@ -747,6 +798,7 @@
    "backend": "ibm_kingston",
    "circuits": 105,
    "unpaired": 0,
+   "played_sha256": "ed641ec519b224522fabd9bad8b028d3156b5a4779df2b18c95b6ed699335f87",
    "longer_than_planned_dt": {
     "least": 2245,
     "usual": 2245,
@@ -761,6 +813,7 @@
    "backend": "ibm_kingston",
    "circuits": 26,
    "unpaired": 0,
+   "played_sha256": "c1cbe4d307d2c80df5bc5e3fb0ce861abb72bb5b4296194eba6208d0edc1c520",
    "longer_than_planned_dt": {
     "least": 2245,
     "usual": 2245,
@@ -775,6 +828,7 @@
    "backend": "ibm_kingston",
    "circuits": 88,
    "unpaired": 0,
+   "played_sha256": "41431c49575a3d0dd4d368f095d9bb2578da9131114dbc32a1c64f4b6ddb4313",
    "longer_than_planned_dt": {
     "least": 2245,
     "usual": 2245,
@@ -789,6 +843,7 @@
    "backend": "ibm_kingston",
    "circuits": 44,
    "unpaired": 0,
+   "played_sha256": "63a26caa850338813e3f5af4a347ed5210d52db2c7bcae7dec18b72be8977267",
    "longer_than_planned_dt": {
     "least": 2245,
     "usual": 2245,
@@ -803,6 +858,7 @@
    "backend": "ibm_kingston",
    "circuits": 44,
    "unpaired": 0,
+   "played_sha256": "63a26caa850338813e3f5af4a347ed5210d52db2c7bcae7dec18b72be8977267",
    "longer_than_planned_dt": {
     "least": 2245,
     "usual": 2245,
@@ -817,6 +873,7 @@
    "backend": "ibm_kingston",
    "circuits": 44,
    "unpaired": 0,
+   "played_sha256": "63a26caa850338813e3f5af4a347ed5210d52db2c7bcae7dec18b72be8977267",
    "longer_than_planned_dt": {
     "least": 2245,
     "usual": 2245,
@@ -831,6 +888,7 @@
    "backend": "ibm_kingston",
    "circuits": 56,
    "unpaired": 0,
+   "played_sha256": "9b0ed92c89da5d3b977646238659dc6bfa39ca79e92621ba05fdc04696a49c7f",
    "longer_than_planned_dt": {
     "least": 2245,
     "usual": 2245,
@@ -845,6 +903,7 @@
    "backend": "ibm_kingston",
    "circuits": 55,
    "unpaired": 0,
+   "played_sha256": "b74d1c12b7056136860759efb713808027c732256d62e2c77a0f16b354517dd2",
    "longer_than_planned_dt": {
     "least": 2245,
     "usual": 2245,
@@ -859,6 +918,7 @@
    "backend": "ibm_kingston",
    "circuits": 3,
    "unpaired": 0,
+   "played_sha256": "f1cbac3450735a0fc94578b1b3cbdf48cd13faa2585db82c680edb78dfaf74ce",
    "longer_than_planned_dt": {
     "least": 2245,
     "usual": 2245,
@@ -873,6 +933,7 @@
    "backend": "ibm_kingston",
    "circuits": 44,
    "unpaired": 0,
+   "played_sha256": "63a26caa850338813e3f5af4a347ed5210d52db2c7bcae7dec18b72be8977267",
    "longer_than_planned_dt": {
     "least": 2245,
     "usual": 2245,
@@ -887,6 +948,7 @@
    "backend": "ibm_fez",
    "circuits": 8,
    "unpaired": 8,
+   "played_sha256": "3003a5736d1568d2126dc0c06b6283f31a8c3c128456565bbb109f52d5a18764",
    "longer_than_planned_dt": null,
    "reset_ends_dt": []
   },
@@ -895,6 +957,7 @@
    "backend": "ibm_fez",
    "circuits": 8,
    "unpaired": 8,
+   "played_sha256": "7db96f0bcdfee784ff8bcbcdf0a0bfb88574ad47b2ad28d240d92665b39e7354",
    "longer_than_planned_dt": null,
    "reset_ends_dt": []
   },
@@ -903,6 +966,7 @@
    "backend": "ibm_fez",
    "circuits": 8,
    "unpaired": 8,
+   "played_sha256": "b4d6ea4b2bc623ecf91e1a57f6f0b5fed0f9c18a1f2a9fd6244827b315210d68",
    "longer_than_planned_dt": null,
    "reset_ends_dt": []
   },
@@ -911,6 +975,7 @@
    "backend": "ibm_fez",
    "circuits": 6,
    "unpaired": 0,
+   "played_sha256": "bb881c014d4339454b4a9e979461cf7c1e2709f965a52d48e3f61e71cb5d6617",
    "longer_than_planned_dt": {
     "least": 1717,
     "usual": 1717,
@@ -925,6 +990,7 @@
    "backend": "ibm_fez",
    "circuits": 101,
    "unpaired": 0,
+   "played_sha256": "1bcf119187bfd64655bd170a10a0df4bdbe6a83f0f37fb1d148664293e8882eb",
    "longer_than_planned_dt": {
     "least": 1717,
     "usual": 1717,
@@ -939,6 +1005,7 @@
    "backend": "ibm_fez",
    "circuits": 24,
    "unpaired": 0,
+   "played_sha256": "da351a7c49c5958d96c63335282c403db6f3876bdcf8562fc19b8ab46bde13d4",
    "longer_than_planned_dt": {
     "least": 1718,
     "usual": 1718,
@@ -953,6 +1020,7 @@
    "backend": "ibm_marrakesh",
    "circuits": 65,
    "unpaired": 0,
+   "played_sha256": "d1aeafbc24adf01c8ae66c83e4886c70e3095bb3f9d505239b60ff62794759dc",
    "longer_than_planned_dt": {
     "least": 2754,
     "usual": 4183,
@@ -968,6 +1036,7 @@
    "backend": "ibm_fez",
    "circuits": 65,
    "unpaired": 0,
+   "played_sha256": "6847cf63699f978568e6c27e90bbf1640fcddb868251a9ee2117269fbc647fb2",
    "longer_than_planned_dt": {
     "least": 1718,
     "usual": 1718,
@@ -982,6 +1051,7 @@
    "backend": "ibm_kingston",
    "circuits": 112,
    "unpaired": 0,
+   "played_sha256": "0a3215df09a004062a47481dc1590b025087ca162d97e31c771f143a3c2da702",
    "longer_than_planned_dt": {
     "least": 2245,
     "usual": 2245,
@@ -996,6 +1066,7 @@
    "backend": "ibm_fez",
    "circuits": 112,
    "unpaired": 0,
+   "played_sha256": "e71a360982db6465c587624ecdc611032d890d67739d01fa2c3e791dc991096b",
    "longer_than_planned_dt": {
     "least": 1718,
     "usual": 1718,
@@ -1010,6 +1081,7 @@
    "backend": "ibm_fez",
    "circuits": 12,
    "unpaired": 0,
+   "played_sha256": "947d0b4b84c17a9dc47a72499ef8623167864c6d9dd5a6bafe4c56ec56525461",
    "longer_than_planned_dt": {
     "least": 1718,
     "usual": 1718,
@@ -1024,6 +1096,7 @@
    "backend": "ibm_kingston",
    "circuits": 12,
    "unpaired": 0,
+   "played_sha256": "5c49f4eee96ff7c3cefa4a4f20de155c4218bd3d4f12e0df1dcbbdf855df222a",
    "longer_than_planned_dt": {
     "least": 2245,
     "usual": 2245,
@@ -1038,6 +1111,7 @@
    "backend": "ibm_kingston",
    "circuits": 17,
    "unpaired": 0,
+   "played_sha256": "402cb9b394ca0005a9f9a7e44fad1ba9c194d04b18f1d16d0057e69e8ff3a707",
    "longer_than_planned_dt": {
     "least": 2245,
     "usual": 2245,
@@ -1052,6 +1126,7 @@
    "backend": "ibm_kingston",
    "circuits": 81,
    "unpaired": 0,
+   "played_sha256": "c8d05ee536e15c8dd9929d04ee2259de236fe1c385005ec2436703fcc39a82c2",
    "longer_than_planned_dt": {
     "least": 2245,
     "usual": 2245,
@@ -1066,6 +1141,7 @@
    "backend": "ibm_fez",
    "circuits": 33,
    "unpaired": 0,
+   "played_sha256": "9a1ed647459f6b2fdbbf4969211bf18f184d30435c3a51b83fcbd9266ad73a94",
    "longer_than_planned_dt": {
     "least": 1718,
     "usual": 1718,
@@ -1080,6 +1156,7 @@
    "backend": "ibm_marrakesh",
    "circuits": 33,
    "unpaired": 0,
+   "played_sha256": "3cbb874fcd020f124e31f1f986981d0ba1cb8b18f20e5852613148cb148fc63c",
    "longer_than_planned_dt": {
     "least": 4182,
     "usual": 4182,
@@ -1094,6 +1171,7 @@
    "backend": "ibm_kingston",
    "circuits": 33,
    "unpaired": 0,
+   "played_sha256": "acb4e26a57f1420e879649c1c1db364d7872edb66fdb20612468af133640dae4",
    "longer_than_planned_dt": {
     "least": 2245,
     "usual": 2245,
@@ -1108,6 +1186,7 @@
    "backend": "ibm_fez",
    "circuits": 11,
    "unpaired": 0,
+   "played_sha256": "f2ee9f1a25c826b6f098f22840581177ff55de257c16451c76683d7b63bf46f4",
    "longer_than_planned_dt": {
     "least": 1718,
     "usual": 1718,
@@ -1122,6 +1201,7 @@
    "backend": "ibm_kingston",
    "circuits": 11,
    "unpaired": 0,
+   "played_sha256": "aead6f3cecdc0a73a104a8221eb229e902a3ff8a55f7e1c9653735e8337dbe07",
    "longer_than_planned_dt": {
     "least": 2245,
     "usual": 2245,
@@ -1136,6 +1216,7 @@
    "backend": "ibm_marrakesh",
    "circuits": 11,
    "unpaired": 0,
+   "played_sha256": "517daa8ccefa17571658219d60bca658c3eb10e4b467ef263e4d55f80dd97f5a",
    "longer_than_planned_dt": {
     "least": 4182,
     "usual": 4182,
@@ -1150,6 +1231,7 @@
    "backend": "ibm_kingston",
    "circuits": 11,
    "unpaired": 0,
+   "played_sha256": "878ccf1cbc47020328e436287ba7b2a55dfc8c049a5f741678a85c3b2839bdee",
    "longer_than_planned_dt": {
     "least": 2245,
     "usual": 2245,
@@ -1164,6 +1246,7 @@
    "backend": "ibm_kingston",
    "circuits": 11,
    "unpaired": 0,
+   "played_sha256": "29e0724abc3788b393e97092b48beed0810799f69decd9f952c9f23da1e974a5",
    "longer_than_planned_dt": {
     "least": 2246,
     "usual": 2248,
@@ -1178,6 +1261,7 @@
    "backend": "ibm_kingston",
    "circuits": 11,
    "unpaired": 0,
+   "played_sha256": "b53eb7009caec744b682619cc44b1ea8ed9de6a548207818807cc4074cfa79bc",
    "longer_than_planned_dt": {
     "least": 2661,
     "usual": 2979,
@@ -1192,6 +1276,7 @@
    "backend": "ibm_kingston",
    "circuits": 11,
    "unpaired": 0,
+   "played_sha256": "eba3ffc3ca0452746524001ec21747798288402ad756203129b11ef5f8a58baf",
    "longer_than_planned_dt": {
     "least": 2245,
     "usual": 2246,
@@ -1206,6 +1291,7 @@
    "backend": "ibm_kingston",
    "circuits": 11,
    "unpaired": 0,
+   "played_sha256": "571df2d237d58146f5ae8f8a76b46178b85ba5fbab0c3b61ef2163fa5ba901f0",
    "longer_than_planned_dt": {
     "least": 2246,
     "usual": 2248,
@@ -1220,6 +1306,7 @@
    "backend": "ibm_kingston",
    "circuits": 11,
    "unpaired": 0,
+   "played_sha256": "acaa5dac978f761dbcd01377b514b2cbf181d1b73a9101fe5e317d55d9312dd5",
    "longer_than_planned_dt": {
     "least": 2254,
     "usual": 2256,
@@ -1234,6 +1321,7 @@
    "backend": "ibm_kingston",
    "circuits": 11,
    "unpaired": 0,
+   "played_sha256": "c0f3a182de9c42a353edd24e5de4784ed2b7f772e4f79bd6db0af7a14c13bd53",
    "longer_than_planned_dt": {
     "least": 2709,
     "usual": 3033,
@@ -1248,6 +1336,7 @@
    "backend": "ibm_kingston",
    "circuits": 11,
    "unpaired": 0,
+   "played_sha256": "c0f3a182de9c42a353edd24e5de4784ed2b7f772e4f79bd6db0af7a14c13bd53",
    "longer_than_planned_dt": {
     "least": 2709,
     "usual": 3033,
@@ -1262,6 +1351,7 @@
    "backend": "ibm_kingston",
    "circuits": 11,
    "unpaired": 0,
+   "played_sha256": "571df2d237d58146f5ae8f8a76b46178b85ba5fbab0c3b61ef2163fa5ba901f0",
    "longer_than_planned_dt": {
     "least": 2246,
     "usual": 2248,
@@ -1276,6 +1366,7 @@
    "backend": "ibm_kingston",
    "circuits": 35,
    "unpaired": 0,
+   "played_sha256": "27c574af8aa9706e063ebdcd6855c61e8c8debc738b75e45dfba9c2f534dd640",
    "longer_than_planned_dt": {
     "least": 2245,
     "usual": 2245,
@@ -1290,6 +1381,7 @@
    "backend": "ibm_kingston",
    "circuits": 35,
    "unpaired": 0,
+   "played_sha256": "97570c72bb932d62fc9843abbee8f48391d93df7a4fed608c19c0e46b64965c8",
    "longer_than_planned_dt": {
     "least": 2245,
     "usual": 2245,
@@ -1304,6 +1396,7 @@
    "backend": "ibm_kingston",
    "circuits": 34,
    "unpaired": 0,
+   "played_sha256": "0147b7eca32517dcf8082e23ee00f4a3b7638c8abac9f8baa6725db7bd16084a",
    "longer_than_planned_dt": {
     "least": 2245,
     "usual": 2245,
@@ -1318,6 +1411,7 @@
    "backend": "ibm_kingston",
    "circuits": 57,
    "unpaired": 0,
+   "played_sha256": "15592da683776f93994e7ab5647d893fc721c2e086dd69bbf5aba50442ed5589",
    "longer_than_planned_dt": {
     "least": 2245,
     "usual": 2245,
@@ -1332,6 +1426,7 @@
    "backend": "ibm_kingston",
    "circuits": 128,
    "unpaired": 0,
+   "played_sha256": "9b42e357b8e389e5025c39a230d79413a94403df0f1f2e450e2f04727c58526c",
    "longer_than_planned_dt": {
     "least": 2245,
     "usual": 2245,
@@ -1346,6 +1441,7 @@
    "backend": "ibm_kingston",
    "circuits": 288,
    "unpaired": 0,
+   "played_sha256": "982a47d324e7b288db3cd5e8e39fe845db27523e9c61738ca204595aac569fb8",
    "longer_than_planned_dt": {
     "least": 2245,
     "usual": 2245,
@@ -1360,6 +1456,7 @@
    "backend": "ibm_kingston",
    "circuits": 104,
    "unpaired": 0,
+   "played_sha256": "30aa8097c96f01c68549bc684e7861b2c98d2f8f64891e3a10cd0d858b036091",
    "longer_than_planned_dt": {
     "least": 2245,
     "usual": 2245,
@@ -1374,6 +1471,7 @@
    "backend": "ibm_kingston",
    "circuits": 78,
    "unpaired": 0,
+   "played_sha256": "e17b4a28d7026bef5cfad9b755087390b953372412e9334021e4315c7698d471",
    "longer_than_planned_dt": {
     "least": 2245,
     "usual": 2245,
@@ -1388,6 +1486,7 @@
    "backend": "ibm_kingston",
    "circuits": 78,
    "unpaired": 0,
+   "played_sha256": "5b2d9c2eb63c198d307228bfcb9c5d8f63b1aeb6520415b8a7de7ae55bff462c",
    "longer_than_planned_dt": {
     "least": 2245,
     "usual": 2245,
@@ -1402,6 +1501,7 @@
    "backend": "ibm_kingston",
    "circuits": 44,
    "unpaired": 0,
+   "played_sha256": "b6fc7a6d2e62ec85fb956e913291ca36cdb03406dfa192a51734a0dac93badb0",
    "longer_than_planned_dt": {
     "least": 2245,
     "usual": 2245,
@@ -1416,6 +1516,37 @@
    "backend": "ibm_kingston",
    "circuits": 138,
    "unpaired": 0,
+   "played_sha256": "b7cee5c78060846e4e94d8f16d806ca72fb24015342714185e7b77bbe09a5d3a",
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2245,
+    "most": 2245
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-12-31T061727.093428Z/raw/dcqv7a60csbc73fj21ng",
+   "backend": "ibm_kingston",
+   "circuits": 296,
+   "unpaired": 0,
+   "played_sha256": "77533c3d3fc30edcb35acfeb5aabf8deb3e204c7762cbed327999837757bdd78",
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2245,
+    "most": 2245
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2027-01-01T015934.681689Z/raw/dcrghp60csbc73fjqe40",
+   "backend": "ibm_kingston",
+   "circuits": 528,
+   "unpaired": 0,
+   "played_sha256": "64637241cc5c00dad6f136ebd19aa3369cb4cd9fab9b2e7dc4de12667adf34a9",
    "longer_than_planned_dt": {
     "least": 2245,
     "usual": 2245,
@@ -1430,6 +1561,7 @@
    "backend": "",
    "circuits": 2,
    "unpaired": 2,
+   "played_sha256": "1da5372da8e534c4dd57f9806f9e6a85e28d0981f7ff5b976e63ab948eac2412",
    "longer_than_planned_dt": null,
    "reset_ends_dt": []
   }

@@ -1,0 +1,202 @@
+{
+ "schema": "calibration-history-or-latest-v1",
+ "least_earlier_values": 4,
+ "backends": {
+  "ibm_kingston": {
+   "t1": {
+    "values": {
+     "snapshots": 17,
+     "history_better": 17,
+     "predictions": 2376,
+     "latest": 0.2094,
+     "history": 0.1642,
+     "ratio": 0.784
+    },
+    "control, a walk": {
+     "snapshots": 17,
+     "history_better": 0,
+     "predictions": 2376,
+     "latest": 0.165,
+     "history": 0.2807,
+     "ratio": 1.701
+    }
+   },
+   "t2": {
+    "values": {
+     "snapshots": 17,
+     "history_better": 14,
+     "predictions": 2427,
+     "latest": 0.1777,
+     "history": 0.1454,
+     "ratio": 0.818
+    },
+    "control, a walk": {
+     "snapshots": 17,
+     "history_better": 0,
+     "predictions": 2427,
+     "latest": 0.1568,
+     "history": 0.3464,
+     "ratio": 2.21
+    }
+   }
+  },
+  "ibm_fez": {
+   "t1": {
+    "values": {
+     "snapshots": 2,
+     "history_better": 2,
+     "predictions": 274,
+     "latest": 0.2035,
+     "history": 0.1861,
+     "ratio": 0.914
+    },
+    "control, a walk": {
+     "snapshots": 2,
+     "history_better": 0,
+     "predictions": 274,
+     "latest": 0.1529,
+     "history": 0.1717,
+     "ratio": 1.123
+    }
+   },
+   "t2": {
+    "values": {
+     "snapshots": 2,
+     "history_better": 2,
+     "predictions": 283,
+     "latest": 0.175,
+     "history": 0.1535,
+     "ratio": 0.877
+    },
+    "control, a walk": {
+     "snapshots": 2,
+     "history_better": 1,
+     "predictions": 283,
+     "latest": 0.1431,
+     "history": 0.1435,
+     "ratio": 1.003
+    }
+   }
+  }
+ },
+ "after_the_verdicts": {
+  "t1": {
+   "change_by_days_between": {
+    "under 1 day": [
+     937,
+     0.2051
+    ],
+    "1 to 7 days": [
+     4094,
+     0.2126
+    ],
+    "7 to 45 days": [
+     12453,
+     0.2081
+    ],
+    "over 45 days": [
+     10752,
+     0.2216
+    ]
+   },
+   "qubits_that_drift": {
+    "past 45 days against within 7": {
+     "larger past": 83,
+     "qubits": 149
+    },
+    "past 30 days against within 7": {
+     "larger past": 90,
+     "qubits": 149
+    },
+    "past 45 days against within 3": {
+     "larger past": 92,
+     "qubits": 149
+    }
+   },
+   "every_qubit_scored": {
+    "snapshots": 17,
+    "history_better": 17,
+    "predictions": 2565,
+    "latest": 0.2099,
+    "history": 0.1655,
+    "ratio": 0.788
+   },
+   "error_by_window": {
+    "last 1": 0.2071,
+    "last 4": 0.1652,
+    "last 8": 0.1618,
+    "all": 0.1642
+   },
+   "control, a walk from the first values": {
+    "snapshots": 17,
+    "history_better": 0,
+    "predictions": 2376,
+    "latest": 0.1985,
+    "history": 0.5467,
+    "ratio": 2.753
+   }
+  },
+  "t2": {
+   "change_by_days_between": {
+    "under 1 day": [
+     980,
+     0.1678
+    ],
+    "1 to 7 days": [
+     4250,
+     0.1615
+    ],
+    "7 to 45 days": [
+     12806,
+     0.1932
+    ],
+    "over 45 days": [
+     11147,
+     0.2145
+    ]
+   },
+   "qubits_that_drift": {
+    "past 45 days against within 7": {
+     "larger past": 108,
+     "qubits": 149
+    },
+    "past 30 days against within 7": {
+     "larger past": 106,
+     "qubits": 149
+    },
+    "past 45 days against within 3": {
+     "larger past": 103,
+     "qubits": 149
+    }
+   },
+   "every_qubit_scored": {
+    "snapshots": 17,
+    "history_better": 12,
+    "predictions": 2617,
+    "latest": 0.176,
+    "history": 0.1505,
+    "ratio": 0.855
+   },
+   "error_by_window": {
+    "last 1": 0.184,
+    "last 4": 0.1528,
+    "last 8": 0.144,
+    "all": 0.1497
+   },
+   "control, a walk from the first values": {
+    "snapshots": 17,
+    "history_better": 0,
+    "predictions": 2427,
+    "latest": 0.1693,
+    "history": 0.5401,
+    "ratio": 3.191
+   }
+  }
+ },
+ "verdicts": {
+  "H1": true,
+  "H2": true,
+  "H3": true,
+  "control above 1": true
+ }
+}

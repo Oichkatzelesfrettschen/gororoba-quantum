@@ -361,6 +361,7 @@ class QuantumInspireRuns:
             for directory in qi_platform.run_directories(QI_RUNS)
         }
         self.acquisitions: dict[str, qi_records.Acquisition] = {}
+        self.retained: set[int] | None = None  # job ids of the last runs()
 
     def _run(
         self, run: str, record: dict[str, Any]
@@ -473,6 +474,7 @@ class QuantumInspireRuns:
             not misattributed,
             f"the Quantum Inspire ledger job charges differ from their transaction rows: {misattributed}",
         )
+        self.retained = set(retained)
         return facts
 
     def _declared(self) -> list[int]:
@@ -490,8 +492,9 @@ class QuantumInspireRuns:
     def account_line(self) -> str:
         totals = self.ledger["totals"]
         # A declared job whose run landed after the snapshot is retained, not another branch's.
-        retained = {job for run, record in self.records.items() for job in self._run(run, record)[1]}
-        declared = set(self._declared()) - retained
+        if self.retained is None:
+            self.runs()
+        declared = set(self._declared()) - (self.retained or set())
         names = {row["id"]: row["identifier"] for row in load_json(QI_CATALOGUE)["backend_types"]}
         backends = Counter(
             names.get(job["backend_type_id"], job["backend_type_id"])
@@ -624,6 +627,8 @@ class Context:
         self.providers: dict[str, Provider] = {name: adapter() for name, adapter in PROVIDERS.items()}
         self.gates: dict[str, str] = manifest.commands(ROOT)
         self.digest: Callable[[Path], str] = digest
+        # The run sets of the last validate(), which reads every retained run; rendering uses them again.
+        self.facts: dict[str, dict[str, dict[str, Any]]] = {}
 
 
 def _strings(value: Any, field: str, owner: str) -> list[str]:
@@ -656,7 +661,7 @@ def validate(registry: dict[str, Any], context: Context, uncited: frozenset[str]
             f"acquisition {entry['id']}: unknown provider {entry['provider']!r}; known {sorted(context.providers)}",
         )
     for name, provider in context.providers.items():
-        runs = provider.runs()
+        runs = context.facts[name] = provider.runs()
         members = [entry for entry in acquisitions if entry["provider"] == name]
         for entry in members:
             require(entry["run"] in runs, f"acquisition {entry['id']}: run {entry['run']} {provider.absent}")
@@ -837,7 +842,7 @@ def _cell(text: str) -> str:
 
 
 def _acquisition_rows(registry: dict[str, Any], context: Context) -> list[dict[str, Any]]:
-    runs = {name: provider.runs() for name, provider in context.providers.items()}
+    runs = {name: context.facts.get(name) or provider.runs() for name, provider in context.providers.items()}
     rows = []
     for entry in registry["acquisitions"]:
         provider = context.providers[entry["provider"]]
@@ -1520,6 +1525,8 @@ class CaseVerdict:
             return str(error)
         finally:
             qi.records, qi.ledger = retained_records, retained_ledger
+            # Facts of a case's records never outlive the case.
+            qi.retained, context.facts = None, {}
         return None
 
 

@@ -2,12 +2,14 @@
 
 Planned is target_gate_lower_bound_dt of the run's record.json; played is circuit_duration of the machine's schedule.
 The two meet by the name of the pub: a run can hold several jobs, and as text pub_100 sorts before pub_11.
+--check recomputes the job folders that the record names and says how many folders came later.
 
 Usage: "$PYTHON" docs/evidence/ibm-recorded-fields/played_timing.py [--check]
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 from collections import Counter
@@ -35,11 +37,13 @@ def read(folder: str) -> dict[str, Any]:
     longer: Counter[int] = Counter()
     resets: Counter[int] = Counter()
     unpaired = 0
+    played = []
     for file in path.glob("pub_*.json"):
         pub = json.loads(file.read_text(encoding="utf-8"))
         if pub["pub_name"].startswith("ibm_"):
             backend = "_".join(pub["pub_name"].split("_")[:2])
         timing = pub["metadata"]["compilation"]["scheduler_timing"]
+        played.append(f"{pub['pub_name']} {timing['circuit_duration']}\n")
         plan = planned.get(pub["pub_name"])
         if plan is None:
             unpaired += 1
@@ -54,6 +58,7 @@ def read(folder: str) -> dict[str, Any]:
         "backend": backend,
         "circuits": sum(longer.values()) + unpaired,
         "unpaired": unpaired,
+        "played_sha256": hashlib.sha256("".join(sorted(played)).encode()).hexdigest(),  # every name with its length
         "longer_than_planned_dt": {
             "least": min(longer),
             "usual": max(longer, key=lambda n: (longer[n], -n)),
@@ -65,8 +70,7 @@ def read(folder: str) -> dict[str, Any]:
     }
 
 
-def compute() -> dict[str, Any]:
-    folders = sorted({str(p.parent.relative_to(LIVE)) for p in LIVE.glob("*/raw/*/pub_*.json")})
+def compute(folders: list[str]) -> dict[str, Any]:
     jobs = list(parallel.ordered_map(read, folders, min_items=1))
     paired = [job for job in jobs if job["longer_than_planned_dt"]]
     usual = Counter((job["backend"], job["longer_than_planned_dt"]["usual"]) for job in paired)
@@ -85,12 +89,15 @@ def compute() -> dict[str, Any]:
 
 
 def main() -> int:
-    text = json.dumps(compute(), indent=1) + "\n"
+    found = sorted({str(p.parent.relative_to(LIVE)) for p in LIVE.glob("*/raw/*/pub_*.json")})
     if "--check" in sys.argv[1:]:
-        same = RECORD.read_text(encoding="utf-8") == text
-        print(f"{RECORD.name}: {'recomputed' if same else 'differs'}")
+        retained = RECORD.read_text(encoding="utf-8")
+        named = [job["job_folder"] for job in json.loads(retained)["jobs"]]
+        same = json.dumps(compute(named), indent=1) + "\n" == retained
+        later = len(set(found) - set(named))
+        print(f"{RECORD.name}: {'recomputed' if same else 'differs'}, {later} job folders came later")
         return 0 if same else 1
-    RECORD.write_text(text, encoding="utf-8")
+    RECORD.write_text(json.dumps(compute(found), indent=1) + "\n", encoding="utf-8")
     return 0
 
 
