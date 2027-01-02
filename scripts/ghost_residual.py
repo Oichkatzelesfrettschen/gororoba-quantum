@@ -406,25 +406,29 @@ def groups_of(replicas: list[dict[str, Any]]) -> list[list[int]]:
     return sorted((sorted(members) for _, members in found), key=min)
 
 
-def pooled_laws(items: list[Item]) -> list[list[float]]:
-    """law of each item, on one pool of the full worker budget and one item per task.
+def one_by_one(function: Any, items: Sequence[Any]) -> list[Any]:
+    """[function(item) for item in items], on one pool of the full worker budget and one item per task.
 
     parallel.ordered_map takes one worker for each item up to the budget and starts a new pool when that count changes.
     The steps of a search ask for 1 to 32 laws in turn, so its workers lived a few seconds each and mostly imported
-    Qiskit.
+    Qiskit. It also hands out blocks of items, and a block of long refits keeps one worker busy after the others end.
     """
     budget = parallel.workers()
     if budget == 1 or len(items) < 2:
-        return [law(item) for item in items]
+        return [function(item) for item in items]
     with parallel._worker_environment():
         pool = parallel._executor(budget)
-        futures = [pool.submit(law, item) for item in items]
+        futures = [pool.submit(function, item) for item in items]
     try:
         return [future.result() for future in futures]
     except BaseException:
         for future in futures:
             future.cancel()
         raise
+
+
+def pooled_laws(items: list[Item]) -> list[list[float]]:
+    return one_by_one(law, items)
 
 
 class Model:
@@ -886,15 +890,14 @@ def leave_one_out(name: str, model: Model, record: dict[str, Any], order: list[s
     base = rows["0"]["params"]
     local = {rung for rung in order if all(r in ("2", "3") for r in rows[rung]["rungs"])}
     columns = [*(["0"] if local != set(order) else []), *order]
-    # The pool hands out consecutive items, and a refit of the combination takes many times that of rung 0, so each
-    # replica's refits stand together.
-    items = [
-        (name, rows[rung]["rungs"], k, rows[rung]["params"], base[0] if rung in local else None)
+    # The refits of the combination take many times as long as the others, so they start first.
+    items = {
+        (rung, k): (name, rows[rung]["rungs"], k, rows[rung]["params"], base[0] if rung in local else None)
+        for rung in sorted(columns, key=lambda rung: -len(rows[rung]["rungs"]))
         for k in chosen
-        for rung in columns
-    ]
-    fitted = parallel.ordered_map(refit_without, items, min_items=2)
-    refits = {rung: fitted[i :: len(columns)] for i, rung in enumerate(columns)}
+    }
+    fitted = dict(zip(items, one_by_one(refit_without, list(items.values())), strict=True))
+    refits = {rung: [fitted[rung, k] for k in chosen] for rung in columns}
     for rung in order:
         before = [base[k] for k in chosen] if rung in local else refits["0"]
         pairs = [list(pair) for pair in zip(before, refits[rung], strict=True)]
