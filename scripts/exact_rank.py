@@ -1,4 +1,4 @@
-"""Exact rank modulo a prime and rational null spaces of integer matrices through FLINT.
+"""Exact ranks and null spaces over F_p, Q and Q(i) through FLINT.
 
 rank_mod reduces an integer matrix modulo a word-size prime and eliminates in
 FLINT's nmod_mat; the rank modulo a prime bounds the rational rank from below.
@@ -11,10 +11,18 @@ d_locus_nullity.nullity checks each kernel vector it certifies against the
 integer matrix in Python arithmetic, so its upper bound on the rank rests on
 no FLINT result.
 
+kernel_mod is the null space modulo a prime. gaussian_rref, gaussian_rank and
+gaussian_kernel work over Q(i) on entries (re, im), by the realification
+x + i y -> [[x, y], [-y, x]] on interleaved columns. The row span over Q of the
+realified rows is closed under i, so the rational echelon form has even rank,
+its pivots come in pairs (2 c, 2 c + 1), and every other row reads the unique
+echelon form over Q(i).
+
 --self-test compares both functions with moreno_stiefel_nullity's Fraction and
 modular elimination on seeded integer matrices of every rank, wide, tall and
 square, plus the left-multiplication matrices of sedenion and 32-ion zero
-divisors, and requires equal ranks and equal Fraction bases.
+divisors, and requires equal ranks and equal Fraction bases. It checks each
+kernel over Q(i) and F_p by multiplication on seeded matrices of known rank.
 
 Usage:
     "$PYTHON" scripts/exact_rank.py --self-test
@@ -25,6 +33,7 @@ from __future__ import annotations
 import argparse
 import random
 import sys
+from collections.abc import Sequence
 from fractions import Fraction
 from pathlib import Path
 
@@ -36,9 +45,11 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 SELF_TEST_SEED = 20261017
 RANDOM_MATRICES = 240
+GAUSSIAN_MATRICES = 60
 ENTRY_RANGE = 6
 
 Matrix = list[list[int]]
+Gauss = tuple[Fraction, Fraction]  # re, im
 
 
 def rank_mod(matrix: Matrix, prime: int) -> int:
@@ -60,6 +71,81 @@ def rational_kernel(matrix: Matrix) -> list[list[Fraction]]:
             vector[pivot] = -Fraction(int(entry.p), int(entry.q))
         basis.append(vector)
     return basis
+
+
+def kernel_mod(matrix: Matrix, columns: int, prime: int) -> Matrix:
+    """The null-space basis modulo prime of the reduced echelon form, one vector per free column."""
+    if not matrix:
+        return [[int(row == column) for column in range(columns)] for row in range(columns)]
+    _require_width(matrix, columns)
+    reduced, rank = flint.nmod_mat([[value % prime for value in row] for row in matrix], prime).rref()
+    pivots = [next(column for column in range(columns) if int(reduced[row, column])) for row in range(rank)]
+    basis = []
+    for free in (column for column in range(columns) if column not in pivots):
+        vector = [0] * columns
+        vector[free] = 1
+        for row, pivot in enumerate(pivots):
+            vector[pivot] = -int(reduced[row, free]) % prime
+        basis.append(vector)
+    return basis
+
+
+def gaussian_rref(matrix: Sequence[Sequence[Gauss]]) -> tuple[list[list[Gauss]], list[int]]:
+    """The nonzero rows of the reduced echelon form over Q(i), and its pivot columns."""
+    if matrix:
+        _require_width(matrix, len(matrix[0]))
+    rows = [row for row in matrix if any(re or im for re, im in row)]
+    if not rows:
+        return [], []
+    columns = len(rows[0])
+    table = []
+    for entries in rows:
+        parts = [(_rational(re), _rational(im)) for re, im in entries]
+        table.append([part for re, im in parts for part in (re, im)])
+        table.append([part for re, im in parts for part in (-im, re)])
+    reduced, rank = flint.fmpq_mat(table).rref()
+    if rank % 2:
+        raise ValueError("the realified matrix has odd rank")
+    basis, pivots = [], []
+    for row in range(0, rank, 2):
+        pivot, partner = (next(c for c in range(2 * columns) if reduced[r, c] != 0) for r in (row, row + 1))
+        if pivot % 2 or partner != pivot + 1:
+            raise ValueError("the realified pivots do not pair")
+        basis.append([(_fraction(reduced[row, 2 * c]), _fraction(reduced[row, 2 * c + 1])) for c in range(columns)])
+        pivots.append(pivot // 2)
+    return basis, pivots
+
+
+def gaussian_rank(matrix: Sequence[Sequence[Gauss]]) -> int:
+    """Rank over Q(i) of a matrix of pairs (re, im) of integers or Fractions."""
+    return len(gaussian_rref(matrix)[1])
+
+
+def gaussian_kernel(matrix: Sequence[Sequence[Gauss]], columns: int) -> list[list[Gauss]]:
+    """The null-space basis over Q(i) of the reduced echelon form, one vector per free column."""
+    _require_width(matrix, columns)
+    reduced, pivots = gaussian_rref(matrix)
+    basis = []
+    for free in (column for column in range(columns) if column not in pivots):
+        vector = [(Fraction(0), Fraction(0))] * columns
+        vector[free] = (Fraction(1), Fraction(0))
+        for row, pivot in zip(reduced, pivots, strict=True):
+            vector[pivot] = (-row[free][0], -row[free][1])
+        basis.append(vector)
+    return basis
+
+
+def _require_width(matrix: Sequence[Sequence[object]], columns: int) -> None:
+    if any(len(row) != columns for row in matrix):
+        raise ValueError(f"a row does not have {columns} entries")
+
+
+def _rational(value: Fraction | int) -> flint.fmpq:
+    return flint.fmpq(value.numerator, value.denominator)
+
+
+def _fraction(value: flint.fmpq) -> Fraction:
+    return Fraction(int(value.p), int(value.q))
 
 
 def _random_matrix(rng: random.Random) -> Matrix:
@@ -100,6 +186,51 @@ def _compare(matrix: Matrix) -> tuple[int, int]:
     return rank, len(basis)
 
 
+def _gaussian_product(left: Sequence[Sequence[Gauss]], right: Sequence[Sequence[Gauss]]) -> list[list[Gauss]]:
+    return [
+        [
+            (
+                sum((a[0] * b[0] - a[1] * b[1] for a, b in zip(row, column, strict=True)), Fraction(0)),
+                sum((a[0] * b[1] + a[1] * b[0] for a, b in zip(row, column, strict=True)), Fraction(0)),
+            )
+            for column in zip(*right, strict=True)
+        ]
+        for row in left
+    ]
+
+
+def _gaussian_factor(rng: random.Random, height: int, width: int) -> list[list[Gauss]]:
+    """A height x width matrix, height at most width, that starts with the identity, so its rank is height."""
+    return [
+        [
+            (Fraction(int(row == column)), Fraction(0))
+            if column < height
+            else (Fraction(rng.randint(-ENTRY_RANGE, ENTRY_RANGE)), Fraction(rng.randint(-ENTRY_RANGE, ENTRY_RANGE)))
+            for column in range(width)
+        ]
+        for row in range(height)
+    ]
+
+
+def _check_gaussian(factors: tuple[list[list[Gauss]], list[list[Gauss]]]) -> int:
+    """The transpose of the first factor times the second: a matrix whose rank is their common height."""
+    inner, columns = len(factors[1]), len(factors[1][0])
+    matrix = _gaussian_product(list(zip(*factors[0], strict=True)), factors[1])
+    kernel = gaussian_kernel(matrix, columns)
+    if gaussian_rank(matrix) != inner or len(kernel) != columns - inner:
+        raise SystemExit(f"exact_rank: a Gaussian matrix of rank {inner} reads {gaussian_rank(matrix)}")
+    zero = (Fraction(0), Fraction(0))
+    if kernel and any(x != zero for row in _gaussian_product(matrix, list(zip(*kernel, strict=True))) for x in row):
+        raise SystemExit("exact_rank: a Gaussian kernel vector is no kernel vector")
+    integers = [[int(re) for re, _ in row] for row in matrix]
+    basis = kernel_mod(integers, columns, 32009)
+    if len(basis) != columns - rank_mod(integers, 32009) or any(
+        sum(a * b for a, b in zip(row, vector, strict=True)) % 32009 for row in integers for vector in basis
+    ):
+        raise SystemExit("exact_rank: a kernel modulo 32009 fails")
+    return inner
+
+
 def self_test() -> str:
     import parallel
 
@@ -109,7 +240,18 @@ def self_test() -> str:
     results = parallel.ordered_map(_compare, matrices, min_items=2)
     ranks = sorted({rank for rank, _ in results})
     nullities = sorted({nullity for _, nullity in results})
-    return f"exact_rank: {len(matrices)} matrices agree; ranks {ranks}, nullities {nullities}"
+    factors = []
+    for index in range(GAUSSIAN_MATRICES):
+        inner = 1 + index % 8
+        rows, columns = inner + rng.randint(0, 3), inner + rng.randint(0, 3)
+        order = rng.sample(range(columns), columns)
+        right = [[row[column] for column in order] for row in _gaussian_factor(rng, inner, columns)]
+        factors.append((_gaussian_factor(rng, inner, rows), right))
+    gaussian = sorted(set(parallel.ordered_map(_check_gaussian, factors, min_items=2)))
+    return (
+        f"exact_rank: {len(matrices)} matrices agree; ranks {ranks}, nullities {nullities}; "
+        f"{len(factors)} Gaussian matrices of ranks {gaussian}"
+    )
 
 
 def main() -> int:

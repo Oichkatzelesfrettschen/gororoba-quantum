@@ -15,6 +15,8 @@ under its own prediction record before a number of the search changes.
 | Messenger, Prix and Papa 2008, random template banks and relaxed lattice coverings | arXiv 0809.5223v1 | documents repository, sha256 `5892a68c0302` | arXiv nonexclusive |
 | Stetzler et al. 2025, a shift-and-stack algorithm applied to detection catalogs | arXiv 2509.26279v1 | documents repository, sha256 `494ee3f1fd1d` | arXiv nonexclusive |
 | Lawler et al. 2018, how to use the OSSOS survey simulator | arXiv 1802.00460v2 | documents repository, sha256 `6402cee70d7d` | arXiv nonexclusive |
+| The Kakeya maximal conjecture in three dimensions, manuscript of 2026-09-23 | [openai/math](https://github.com/openai/math) commit `a2bbc6fd79ca`, result 074 | no copy; abstract read | Apache-2.0 repository |
+| Truly Subquadratic 3SUM and Truly Subcubic APSP via Triangles in Sparse Lopsided Graphs | arXiv 2610.06783 | no copy; abstract read | CC-BY-4.0 |
 
 | Package | Version read | License | Python | Under Python 3.14 |
 |---|---|---|---|---|
@@ -149,6 +151,15 @@ sections 2.2, 4.3 and 8.1. A section outside those ranges may hold a stronger st
   confounds distance with position, and one of its columns holds 33 au injections whose tracks leave the CCD
   ([record 25](background-box-size/RESULT.md)), so a rate term in the efficiency, as the OSSOS files allow, needs
   injections that cross distance with position and flux.
+
+## Two recent results beside this search
+
+- **[P]** The Kakeya maximal conjecture in three dimensions. Take a function f and, for each direction, its largest average over a tube of radius delta that points that way. The L^3 norm of that quantity over the directions is at most C(epsilon) delta^(-epsilon) times the L^3 norm of f, for every epsilon > 0
+  ([openai/math](https://github.com/openai/math), result 074, a manuscript read by its abstract; not refereed).
+- **[I]** A shift-and-stack score is an average over a tube in two sky axes and time. The statement bounds a mean over directions of a positive function on straight tubes. A search needs the largest value of signed noise on bent tracks. It gives no threshold
+  here, and a value for C would give none; the reversed search stays the measure of false tracks.
+- **[P]** 3SUM has a deterministic algorithm in O(n^1.9992) ([arXiv:2610.06783](https://arxiv.org/abs/2610.06783), a preprint read by its abstract). **[I]** To ask whether three of n points of a plane lie on one line is at least as hard as 3SUM, so a faster 3SUM does not carry over. The linker here
+  matches pairs of sectors within errors, which is another problem.
 
 ## Linking a one-sector arc
 

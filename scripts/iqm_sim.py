@@ -34,8 +34,8 @@ from qiskit_aer import AerSimulator
 from qiskit_aer.noise import NoiseModel, ReadoutError, depolarizing_error
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "gororoba_quantum"))
-import qrng_seeds  # noqa: E402
-from parallel import ordered_map  # noqa: E402
+import qrng_seeds
+from parallel import ordered_map
 
 ROOT = Path(__file__).resolve().parent.parent
 EVIDENCE = ROOT / "docs/evidence/iqm/qc"

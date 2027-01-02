@@ -2,8 +2,8 @@
 
 Two exploratory offline passes over acquisition records this repository already retains. Each pass reads the
 retained records only (no provider call, no submission, no random draw), states every falsifier in the script
-that tests it, and corrects for the full count of tests it ran. The findings are leads: none is a registered
-claim, and `docs/state/research_state.json` cites none of them.
+that tests it, and corrects for the full count of tests it ran. The findings are leads. `docs/state/research_state.json` holds
+the survivors and the nulls as exploratory claims, one for each lead and not one for each p-value.
 
 | Pass | Records | Report |
 |---|---|---|

@@ -217,6 +217,8 @@ def test_write_receipts_only_the_files_the_container_wrote(tmp_path: Path) -> No
     wanted = [*pinned, *records.PRODUCER, "producer"]
 
     def runner(arguments: list[str], cwd: Path, check: bool) -> subprocess.CompletedProcess[bytes]:
+        if arguments == ["sh", str(root / "ci" / "runner_image_setup.sh")] and not host.exists():
+            return subprocess.CompletedProcess(arguments, 0)
         if cwd == root or arguments[1] != str(cwd / "ci" / "runner_image.sh") or arguments[2:] != wanted:
             raise AssertionError(f"the command ran outside a snapshot: {arguments} in {cwd}")
         if (cwd / ".git").exists():

@@ -68,9 +68,9 @@ from scipy.optimize import minimize
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gororoba_quantum"))
 
-from qet_two_qubit_reference import I2, X, Y, Z, hamiltonians  # noqa: E402
+from qet_two_qubit_reference import I2, X, Y, Z, hamiltonians
 
-from parallel import ordered_map  # noqa: E402
+from parallel import ordered_map
 
 TOLERANCE = 1e-10
 DRIVE_ANGLES = (math.pi / 4, math.pi / 2, math.pi)

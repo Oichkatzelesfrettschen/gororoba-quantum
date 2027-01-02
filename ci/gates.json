@@ -4561,6 +4561,68 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/iqm-garnet-shared-errors/second_star.py --check",
+      "name": "core-iqm-second-star",
+      "seconds": 5.0,
+      "replays": [
+        "docs/evidence/iqm-garnet-shared-errors/second-star.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/calibration_median_drift/later_snapshots.py --check",
+      "name": "core-calibration-later-snapshots",
+      "seconds": 5.0,
+      "replays": [
+        "docs/evidence/calibration_median_drift/later-snapshots.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/calibration_median_drift/history_or_latest.py --check",
+      "name": "core-calibration-history-or-latest",
+      "seconds": 5.0,
+      "replays": [
+        "docs/evidence/calibration_median_drift/history-or-latest.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/sign-average-variance/sign_average.py --check",
+      "name": "core-sign-average-variance",
+      "seconds": 20.0,
+      "replays": [
+        "docs/evidence/sign-average-variance/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/sign-average-variance/seed_average.py --check && \"$PYTHON\" -B -W error docs/evidence/sign-average-variance/output_efficiency.py --check && \"$PYTHON\" -B -W error docs/evidence/sign-average-variance/other_days.py --check",
+      "name": "core-sign-average-meshes",
+      "seconds": 10.0,
+      "replays": [
+        "docs/evidence/sign-average-variance/seed-average.json",
+        "docs/evidence/sign-average-variance/output-efficiency.json",
+        "docs/evidence/sign-average-variance/other-days.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/gram_context_replay.py results/live/2026-12-14T050020.279895Z | cmp - docs/evidence/gram-context/result.json",
+      "name": "core-gram-context-replay",
+      "seconds": 8.0,
+      "replays": [
+        "docs/evidence/gram-context/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/iqm-garnet-shared-errors/shared_errors.py --check",
       "name": "core-iqm-shared-errors",
       "seconds": 10.0,
@@ -8467,6 +8529,42 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/finite-symmetries/finite_symmetries.py --self-test && \"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/finite-symmetries/finite_symmetries.py --check docs/evidence/a5-exceptional-fibers/finite-symmetries/result.json",
+      "name": "core-a5-finite-symmetries",
+      "seconds": 3,
+      "workers": 1,
+      "replays": [
+        "docs/evidence/a5-exceptional-fibers/finite-symmetries/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/component-points/degree20_identification.py --self-test && \"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/component-points/degree20_identification.py --check docs/evidence/a5-exceptional-fibers/component-points/identification.json",
+      "name": "core-a5-w8-degree20-identification",
+      "seconds": 5,
+      "workers": 1,
+      "replays": [
+        "docs/evidence/a5-exceptional-fibers/component-points/identification.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "if [ \"${GOROROBA_SINGULAR_REQUIRED:-0}\" = 1 ]; then \"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/component-points/component_point_counts.py --self-test && \"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/component-points/component_point_counts.py --check docs/evidence/a5-exceptional-fibers/component-points/point-counts.json; else echo \"skipped: Singular 4.4 is absent here; rerun with GOROROBA_SINGULAR_REQUIRED=1 on a host with Singular 4.4 to replay this record\"; exit 77; fi",
+      "name": "core-a5-component-points",
+      "seconds": 65,
+      "workers": "all",
+      "requires": [
+        "singular"
+      ],
+      "replays": [
+        "docs/evidence/a5-exceptional-fibers/component-points/point-counts.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "if [ \"${GOROROBA_SINGULAR_REQUIRED:-0}\" = 1 ]; then \"$PYTHON\" -B -W error ci/replay_check.py docs/evidence/a5-exceptional-fibers/structure/quadric-and-germ-probes.json -- \"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/structure/quadric_and_germ_probes.py {out}; else echo \"skipped: Singular 4.4 is absent here; rerun with GOROROBA_SINGULAR_REQUIRED=1 on a host with Singular 4.4 to replay this record\"; exit 77; fi",
       "name": "core-a5-quadric-and-germ-probes",
       "seconds": 7.0,
@@ -10192,6 +10290,36 @@
       "seconds": 5,
       "replays": [
         "docs/evidence/tess-tglc-star-model/ztf-second-stage/sky.txt"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/ab309_ps1_warps.py report --check",
+      "name": "core-tess-ab309-ps1-warps",
+      "seconds": 5,
+      "replays": [
+        "docs/evidence/tess-tglc-star-model/ab309-ps1-warps/report.txt"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/ab309_hsc_frames.py report --check",
+      "name": "core-tess-ab309-hsc-frames",
+      "seconds": 5,
+      "replays": [
+        "docs/evidence/tess-tglc-star-model/ab309-hsc-frames/report.txt"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/ab309_ztf_seasons.py report --check",
+      "name": "core-tess-ab309-ztf-seasons",
+      "seconds": 5,
+      "replays": [
+        "docs/evidence/tess-tglc-star-model/ab309-ztf-seasons/report.txt"
       ]
     },
     {

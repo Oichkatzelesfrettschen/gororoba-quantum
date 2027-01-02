@@ -22,7 +22,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from test_tess_search3_batched_modes import DETECTOR, HAS_TORCH, VARIANT, build_field, ccd, cpu_path  # noqa: E402
+from test_tess_search3_batched_modes import DETECTOR, HAS_TORCH, VARIANT, build_field, ccd, cpu_path
 
 CORES = [(1, 1), (1, 2), (2, 2)]
 MODES = "cd9,cds9"

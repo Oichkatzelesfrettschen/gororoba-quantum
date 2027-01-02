@@ -63,7 +63,7 @@ import seed_provenance as provenance
 
 sys.path.insert(0, str(provenance.ROOT / "gororoba_quantum"))
 
-import parallel  # noqa: E402
+import parallel
 
 LEDGER = provenance.ROOT / "ci" / "seed_sums.json"
 CONSTRUCTORS = frozenset(
@@ -85,6 +85,11 @@ OPERATORS: dict[type[ast.operator], Callable[[Any, Any], Any]] = {
     ast.LShift: operator.lshift,
     ast.RShift: operator.rshift,
 }
+# Node types without a visitor below and without a child that has one; most nodes of a module are among them.
+LEAVES = frozenset(
+    {ast.Name, ast.Constant, ast.Load, ast.Store, ast.Del}
+    | {kind for base in (ast.operator, ast.unaryop, ast.cmpop, ast.boolop) for kind in base.__subclasses__()}
+)
 Key = tuple[str, str, str]
 
 
@@ -171,6 +176,14 @@ class Reader(ast.NodeVisitor):
                 self.signatures |= {a.asname or a.name: known[a.name] for a in node.names if a.name in known}
             elif isinstance(node, ast.Import):
                 self.modules |= {a.asname or a.name: a.name for a in node.names}
+
+    def generic_visit(self, node: ast.AST) -> None:
+        """ast.NodeVisitor.generic_visit without the leaves."""
+        for field in node._fields:
+            value = getattr(node, field, None)
+            for child in value if isinstance(value, list) else (value,):
+                if isinstance(child, ast.AST) and type(child) not in LEAVES:
+                    self.visit(child)
 
     def parameters_of(self, function: ast.expr) -> list[str]:
         if isinstance(function, ast.Attribute) and isinstance(function.value, ast.Name):
@@ -280,7 +293,7 @@ class Reader(ast.NodeVisitor):
 
 
 def text_sums(text: str) -> set[tuple[str, str]]:
-    if not provenance.SEED_TOKEN.search(text) and not any(map(takes_seed, set(IMPORTED.findall(text)))):
+    if not provenance.may_seed(text) and not any(map(takes_seed, set(IMPORTED.findall(text)))):
         return set()
     tree = ast.parse(text)
     reader = Reader(tree)

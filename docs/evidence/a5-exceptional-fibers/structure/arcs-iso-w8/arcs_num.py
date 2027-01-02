@@ -23,7 +23,9 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[4]
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(ROOT / "scripts"))
 from arcs_scan import FIBERS, ROOTS  # noqa: E402
+from exact_rank import rank_mod  # noqa: E402
 
 # sha256 of every input a Slice reads. The generator and relation lists end without a terminator, so a list cut at a
 # term boundary is a well-formed shorter list; the digest of the whole file is what refuses it.
@@ -205,25 +207,6 @@ def eval_point(poly: list[tuple[int, tuple[int, ...]]], x: list[int], p: int) ->
     return tot
 
 
-def rank_mod(m: np.ndarray, p: int) -> int:
-    a = m.copy() % p
-    r = 0
-    rows, cols = a.shape
-    for c in range(cols):
-        piv = next((i for i in range(r, rows) if a[i, c]), None)
-        if piv is None:
-            continue
-        a[[r, piv]] = a[[piv, r]]
-        a[r] = a[r] * pow(int(a[r, c]), p - 2, p) % p
-        for i in range(rows):
-            if i != r and a[i, c]:
-                a[i] = (a[i] - a[i, c] * a[r]) % p
-        r += 1
-        if r == rows:
-            break
-    return r
-
-
 class Slice:
     def __init__(self, fiber: str, p: int) -> None:
         f = FIBERS[fiber]
@@ -308,7 +291,7 @@ class Slice:
         res = {
             "nu": nu,
             "J_zero_through": next((k for k in range(n + 1) if jv.a[0, k]), n + 1) - 1,
-            "rank": rank_mod(M, p),
+            "rank": rank_mod(M.tolist(), p),
             "K2": all(eval_point(r, Fr, p) == 0 for r in self.K2),
             "lower_zero_at_point": all(not np.any(gj.a[0, :nu]) for gj in gs),
             "exact": nu <= n + 1,
@@ -544,7 +527,7 @@ def adapted_arc(sl: Slice, k: int, extra: int, k9: int, point_shift: int = 0, n:
         "params": m,
         "nu": nu,
         "J_zero_through": next((j for j in range(n + 1) if jv.a[0, j]), n + 1) - 1,
-        "rank": rank_mod(np.concatenate([dF, F[:, None]], axis=1), p),
+        "rank": rank_mod(np.concatenate([dF, F[:, None]], axis=1).tolist(), p),
         "K2": all(eval_point(r, Fr, p) == 0 for r in sl.K2),
     }
     for name, polys in sl.tests.items():

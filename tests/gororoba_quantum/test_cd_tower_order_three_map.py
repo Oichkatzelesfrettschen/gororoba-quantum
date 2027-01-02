@@ -26,7 +26,7 @@ import cd_core
 import parallel
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from test_sedenion_automorphism_group import psi  # noqa: E402
+from test_sedenion_automorphism_group import psi
 
 IMAGES = Path(__file__).resolve().parents[2] / "docs/evidence/cd-tower-ring-base-change/images.txt"
 Root3 = tuple[int, int]

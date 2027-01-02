@@ -165,7 +165,7 @@ def test_the_reader_idle_is_the_rep_delay_floor_rounded_down() -> None:
         dt, granularity = 4.0e-9, 16
 
     class Snapshot:
-        class backend:  # noqa: N801
+        class backend:
             target = Target
 
     floored = qpu_planning.floored_delay(None, Snapshot, de.MSQR_READER_IDLE_SECONDS)

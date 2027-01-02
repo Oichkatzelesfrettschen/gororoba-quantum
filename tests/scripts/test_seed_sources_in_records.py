@@ -69,6 +69,6 @@ def test_merge_keeps_every_shard_seed_source() -> None:
         [draw_ref(1)],
     ]:
         raise AssertionError(f"merge kept {merged.get('seed_sources')}")
-    found = list(seed_provenance.seed_sources(merged))
+    found = list(seed_provenance.seed_sources(json.dumps(merged)))
     if len(found) != 2:
         raise AssertionError("the merged record hides a shard's seed_source from the ledger check")

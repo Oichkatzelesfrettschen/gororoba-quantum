@@ -11,7 +11,7 @@ from qiskit import QuantumCircuit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gororoba_quantum"))
 
-import heron_crossover as hc  # noqa: E402
+import heron_crossover as hc
 
 
 def test_ignored_spectator_delays_and_rejected_drives() -> None:

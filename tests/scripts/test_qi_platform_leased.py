@@ -152,7 +152,7 @@ def test_a_submit_lock_held_past_the_deadline_yields_no_request_and_no_lease(
     def contender() -> None:
         try:
             qi_platform_leased.submit(tmp_path, 7, "fixture approval", execution_deadline=time.monotonic() + 0.3)
-        except BaseException as error:  # noqa: BLE001 - the thread hands the refusal to the test
+        except BaseException as error:
             outcome.append(error)
 
     with qi_platform.token_lock(qi_platform.SUBMIT_LOCK):
@@ -577,7 +577,7 @@ def series_script(tmp_path: Path, type_id: int) -> tuple[subprocess.CompletedPro
     env |= {"QI_PYTHON": str(shim), "SANITY_COMMAND": "true", "HOME": str(tmp_path)}
     script = ROOT / "scripts/qi_pathion_one_cz_null_submit.sh"
     words_ = [str(type_id), str(tmp_path / "series"), str(tmp_path / "runs"), "STAMP", "fixture approval"]
-    done = subprocess.run(  # noqa: S603 - the repository's own script and fixture paths
+    done = subprocess.run(
         ["/bin/sh", str(script), *words_], cwd=ROOT, env=env, capture_output=True, text=True, timeout=120, check=False
     )
     return done, log

@@ -11,11 +11,11 @@ from scipy.stats import beta
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gororoba_quantum"))
 
-import heron_offset_crossover as replay  # noqa: E402
+import heron_offset_crossover as replay
 
-import heron_crossover as hc  # noqa: E402
-import parallel  # noqa: E402
-import qrng_seeds  # noqa: E402
+import heron_crossover as hc
+import parallel
+import qrng_seeds
 
 DRAW = "docs/evidence/anu_qrng/draw-2026-12-12T172613Z.json"
 TRIALS = 1024

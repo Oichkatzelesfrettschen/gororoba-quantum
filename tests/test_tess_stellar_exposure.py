@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gororoba_quantum"))
-from tess import stellar_exposure as s  # noqa: E402
+from tess import stellar_exposure as s
 
 
 def test_native_flux_survives_tilt_and_is_signed():

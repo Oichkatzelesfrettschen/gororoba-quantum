@@ -933,7 +933,7 @@ def test_prepare_derives_a_case_that_builds_checks_simulates_and_analyzes(
         "JOBS": {},
     }
     for row in rows:
-        exec(row, namespace)  # noqa: S102 - the rows prepare prints for the registering change
+        exec(row, namespace)
     job = namespace["JOBS"]["job-01"]
     if job.request.layout == rehearsal.LAYOUT or not job.request.own_anchor:
         raise AssertionError(job.request)

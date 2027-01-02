@@ -2054,6 +2054,20 @@
    "index": 7
   },
   {
+   "path": "tests/test_tess_ab309_ps1_warps.py",
+   "name": "NOISE_SEED",
+   "value": 57339,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json",
+   "index": 10
+  },
+  {
+   "path": "tests/test_tess_ab309_hsc_frames.py",
+   "name": "NOISE_SEED",
+   "value": 3452,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json",
+   "index": 11
+  },
+  {
    "path": "docs/evidence/tess-tglc-star-model/blind_search_ccd.py",
    "name": "NOISE_SEED",
    "value": 47287,
@@ -2619,6 +2633,41 @@
    "value": 41619,
    "record": "docs/evidence/anu_qrng/draw-2026-12-31T021035Z.json",
    "index": 504
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/injections-moving-sun/more_images.py",
+   "name": "SEED",
+   "value": 50573,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-31T021035Z.json",
+   "index": 505
+  },
+  {
+   "path": "tests/test_best_member_batched.py",
+   "name": "default_rng",
+   "value": 7254,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-31T021035Z.json",
+   "index": 507
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/injections-moving-sun/more_images.py",
+   "name": "BOOTSTRAP_SEED",
+   "value": 10767,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-31T021035Z.json",
+   "index": 508
+  },
+  {
+   "path": "tests/test_tess_ab309_ztf_seasons.py",
+   "name": "NOISE_SEED",
+   "value": 37781,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json",
+   "index": 12
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/ab309_ztf_seasons.py",
+   "name": "APART_SEED",
+   "value": 18416,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json",
+   "index": 13
   }
  ],
  "runtime": [

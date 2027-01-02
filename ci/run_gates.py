@@ -298,6 +298,9 @@ def run_all(
     gates: list[dict[str, Any]], environment: dict[str, str], root: Path
 ) -> Iterator[tuple[dict[str, Any], int, float, str]]:
     """Share detected CPU slots across independent gates and their process pools."""
+    if any("ci/runner_image.sh" in gate["cmd"] for gate in gates):
+        # A setup that fails leaves the install to the gate, which reports it.
+        subprocess.run(["sh", "ci/runner_image_setup.sh"], cwd=root, env=environment, check=False)
     capacity = _cpus()
     pending = list(gates)
     active: dict[Future[tuple[dict[str, Any], int, float, str]], int] = {}

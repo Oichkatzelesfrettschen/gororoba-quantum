@@ -55,11 +55,11 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import iqm_platform  # noqa: E402
-from iqm_platform import API, Client, PlatformError, read_tokens, tokens_path  # noqa: E402
+import iqm_platform
+from iqm_platform import API, Client, PlatformError, read_tokens, tokens_path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "gororoba_quantum"))
-from iqm_records import (  # noqa: E402
+from iqm_records import (
     ARTIFACTS as ARTIFACTS,
 )
 from iqm_records import (

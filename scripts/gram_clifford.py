@@ -11,7 +11,7 @@ import numpy as np
 import sympy as sp
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import a5_twist_moments as twist  # noqa: E402
+import a5_twist_moments as twist
 
 cd_core = twist.cd_core
 parallel = twist.parallel

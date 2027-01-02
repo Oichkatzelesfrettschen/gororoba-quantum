@@ -44,10 +44,10 @@ from qiskit.circuit import QuantumCircuit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gororoba_quantum"))
 
-import law_encoding  # noqa: E402
-import pathion_parallel_coset as ppc  # noqa: E402
-import pathion_wide_coset as pw  # noqa: E402
-import run_archive  # noqa: E402
+import law_encoding
+import pathion_parallel_coset as ppc
+import pathion_wide_coset as pw
+import run_archive
 
 GROUPS = ("pathion_wide_coset", "pathion_wide_coset_d32")
 Z95 = 1.959964

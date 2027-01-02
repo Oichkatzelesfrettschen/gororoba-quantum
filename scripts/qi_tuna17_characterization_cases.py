@@ -45,7 +45,7 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gororoba_quantum"))
-import qi_records  # noqa: E402
+import qi_records
 
 SCHEMA = "qi-tuna17-characterization-cases-v1"
 ANALYSIS_SCHEMA = "qi-tuna17-characterization-analysis-v1"
@@ -225,7 +225,7 @@ def local() -> list[str]:
     Every circuit is deterministic without noise, so one iteration decides it. The 17-qubit ladder circuits ran
     past five minutes on the build host (measured 2026-11-15, stopped), so the local run keeps to the 10-qubit twin.
     """
-    import qxelarator  # noqa: PLC0415 - present in the Quantum Inspire environment only
+    import qxelarator
 
     problems = []
     nqubits = PROFILES["qx"]["nqubits"]
