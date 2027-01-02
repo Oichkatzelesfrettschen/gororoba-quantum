@@ -1,0 +1,497 @@
+{
+ "components": [
+  {
+   "degree": 23,
+   "dimension": 5,
+   "fiber": "Iso",
+   "points": {
+    "23": 1056
+   },
+   "points_second_order": {
+    "23": 1056
+   },
+   "prime": 5,
+   "prime_dimensions": {
+    "23": 5
+   },
+   "root_of_minus_one": 2,
+   "source": "qi-g17-563973c450c0.txt"
+  },
+  {
+   "degree": 23,
+   "dimension": 5,
+   "fiber": "Iso",
+   "points": {
+    "23": 1056
+   },
+   "points_second_order": {
+    "23": 1056
+   },
+   "prime": 5,
+   "prime_dimensions": {
+    "23": 5
+   },
+   "root_of_minus_one": 3,
+   "source": "qi-g17-563973c450c0.txt"
+  },
+  {
+   "degree": 23,
+   "dimension": 5,
+   "fiber": "Iso",
+   "points": {
+    "23": 35504
+   },
+   "points_second_order": {},
+   "prime": 13,
+   "prime_dimensions": {
+    "23": 5
+   },
+   "root_of_minus_one": 5,
+   "source": "qi-g17-563973c450c0.txt"
+  },
+  {
+   "degree": 23,
+   "dimension": 5,
+   "fiber": "Iso",
+   "points": {
+    "23": 35504
+   },
+   "points_second_order": {},
+   "prime": 13,
+   "prime_dimensions": {
+    "23": 5
+   },
+   "root_of_minus_one": 8,
+   "source": "qi-g17-563973c450c0.txt"
+  },
+  {
+   "degree": 23,
+   "dimension": 5,
+   "fiber": "Iso",
+   "points": {
+    "23": 1056
+   },
+   "points_second_order": {
+    "23": 1056
+   },
+   "prime": 5,
+   "prime_dimensions": {
+    "23": 5
+   },
+   "root_of_minus_one": 2,
+   "source": "qi-g17-d3d123ecabde.txt"
+  },
+  {
+   "degree": 23,
+   "dimension": 5,
+   "fiber": "Iso",
+   "points": {
+    "23": 1056
+   },
+   "points_second_order": {
+    "23": 1056
+   },
+   "prime": 5,
+   "prime_dimensions": {
+    "23": 5
+   },
+   "root_of_minus_one": 3,
+   "source": "qi-g17-d3d123ecabde.txt"
+  },
+  {
+   "degree": 23,
+   "dimension": 5,
+   "fiber": "Iso",
+   "points": {
+    "23": 35504
+   },
+   "points_second_order": {},
+   "prime": 13,
+   "prime_dimensions": {
+    "23": 5
+   },
+   "root_of_minus_one": 5,
+   "source": "qi-g17-d3d123ecabde.txt"
+  },
+  {
+   "degree": 23,
+   "dimension": 5,
+   "fiber": "Iso",
+   "points": {
+    "23": 35504
+   },
+   "points_second_order": {},
+   "prime": 13,
+   "prime_dimensions": {
+    "23": 5
+   },
+   "root_of_minus_one": 8,
+   "source": "qi-g17-d3d123ecabde.txt"
+  },
+  {
+   "degree": 11,
+   "dimension": 5,
+   "fiber": "Ehat",
+   "points": {
+    "11": 1081,
+    "4": 186,
+    "intersection": 31
+   },
+   "points_second_order": {
+    "11": 1081,
+    "4": 186,
+    "intersection": 31
+   },
+   "prime": 5,
+   "prime_dimensions": {
+    "11": 5,
+    "4": 4
+   },
+   "root_of_minus_one": 2,
+   "source": "qi-g21-14293914377d.txt"
+  },
+  {
+   "degree": 11,
+   "dimension": 5,
+   "fiber": "Ehat",
+   "points": {
+    "11": 1081,
+    "4": 186,
+    "intersection": 31
+   },
+   "points_second_order": {
+    "11": 1081,
+    "4": 186,
+    "intersection": 31
+   },
+   "prime": 5,
+   "prime_dimensions": {
+    "11": 5,
+    "4": 4
+   },
+   "root_of_minus_one": 3,
+   "source": "qi-g21-14293914377d.txt"
+  },
+  {
+   "degree": 11,
+   "dimension": 5,
+   "fiber": "Ehat",
+   "points": {
+    "11": 35673,
+    "4": 2562,
+    "intersection": 183
+   },
+   "points_second_order": {},
+   "prime": 13,
+   "prime_dimensions": {
+    "11": 5,
+    "4": 4
+   },
+   "root_of_minus_one": 5,
+   "source": "qi-g21-14293914377d.txt"
+  },
+  {
+   "degree": 11,
+   "dimension": 5,
+   "fiber": "Ehat",
+   "points": {
+    "11": 35673,
+    "4": 2562,
+    "intersection": 183
+   },
+   "points_second_order": {},
+   "prime": 13,
+   "prime_dimensions": {
+    "11": 5,
+    "4": 4
+   },
+   "root_of_minus_one": 8,
+   "source": "qi-g21-14293914377d.txt"
+  },
+  {
+   "degree": 11,
+   "dimension": 5,
+   "fiber": "Ehat",
+   "points": {
+    "11": 1081,
+    "4": 186,
+    "intersection": 31
+   },
+   "points_second_order": {
+    "11": 1081,
+    "4": 186,
+    "intersection": 31
+   },
+   "prime": 5,
+   "prime_dimensions": {
+    "11": 5,
+    "4": 4
+   },
+   "root_of_minus_one": 2,
+   "source": "qi-g21-f84111039824.txt"
+  },
+  {
+   "degree": 11,
+   "dimension": 5,
+   "fiber": "Ehat",
+   "points": {
+    "11": 1081,
+    "4": 186,
+    "intersection": 31
+   },
+   "points_second_order": {
+    "11": 1081,
+    "4": 186,
+    "intersection": 31
+   },
+   "prime": 5,
+   "prime_dimensions": {
+    "11": 5,
+    "4": 4
+   },
+   "root_of_minus_one": 3,
+   "source": "qi-g21-f84111039824.txt"
+  },
+  {
+   "degree": 11,
+   "dimension": 5,
+   "fiber": "Ehat",
+   "points": {
+    "11": 35673,
+    "4": 2562,
+    "intersection": 183
+   },
+   "points_second_order": {},
+   "prime": 13,
+   "prime_dimensions": {
+    "11": 5,
+    "4": 4
+   },
+   "root_of_minus_one": 5,
+   "source": "qi-g21-f84111039824.txt"
+  },
+  {
+   "degree": 11,
+   "dimension": 5,
+   "fiber": "Ehat",
+   "points": {
+    "11": 35673,
+    "4": 2562,
+    "intersection": 183
+   },
+   "points_second_order": {},
+   "prime": 13,
+   "prime_dimensions": {
+    "11": 5,
+    "4": 4
+   },
+   "root_of_minus_one": 8,
+   "source": "qi-g21-f84111039824.txt"
+  },
+  {
+   "degree": 50,
+   "dimension": 6,
+   "fiber": "W8",
+   "points": {
+    "20": 4056,
+    "30": 5431,
+    "intersection": 931
+   },
+   "points_second_order": {
+    "20": 4056,
+    "30": 5431,
+    "intersection": 931
+   },
+   "prime": 5,
+   "prime_dimensions": {
+    "20": 6,
+    "30": 6
+   },
+   "root_of_minus_one": 2,
+   "source": "qi-g24-2774e7babc00.txt"
+  },
+  {
+   "degree": 50,
+   "dimension": 6,
+   "fiber": "W8",
+   "points": {
+    "20": 4056,
+    "30": 5431,
+    "intersection": 931
+   },
+   "points_second_order": {
+    "20": 4056,
+    "30": 5431,
+    "intersection": 931
+   },
+   "prime": 5,
+   "prime_dimensions": {
+    "20": 6,
+    "30": 6
+   },
+   "root_of_minus_one": 3,
+   "source": "qi-g24-2774e7babc00.txt"
+  },
+  {
+   "degree": 50,
+   "dimension": 6,
+   "fiber": "W8",
+   "points": {
+    "20": 404600,
+    "30": 463919,
+    "intersection": 33307
+   },
+   "points_second_order": {},
+   "prime": 13,
+   "prime_dimensions": {
+    "20": 6,
+    "30": 6
+   },
+   "root_of_minus_one": 5,
+   "source": "qi-g24-2774e7babc00.txt"
+  },
+  {
+   "degree": 50,
+   "dimension": 6,
+   "fiber": "W8",
+   "points": {
+    "20": 404600,
+    "30": 463919,
+    "intersection": 33307
+   },
+   "points_second_order": {},
+   "prime": 13,
+   "prime_dimensions": {
+    "20": 6,
+    "30": 6
+   },
+   "root_of_minus_one": 8,
+   "source": "qi-g24-2774e7babc00.txt"
+  },
+  {
+   "degree": 50,
+   "dimension": 6,
+   "fiber": "W8",
+   "points": {
+    "20": 4056,
+    "30": 5431,
+    "intersection": 931
+   },
+   "points_second_order": {
+    "20": 4056,
+    "30": 5431,
+    "intersection": 931
+   },
+   "prime": 5,
+   "prime_dimensions": {
+    "20": 6,
+    "30": 6
+   },
+   "root_of_minus_one": 2,
+   "source": "qi-g24-cd34b93859b3.txt"
+  },
+  {
+   "degree": 50,
+   "dimension": 6,
+   "fiber": "W8",
+   "points": {
+    "20": 4056,
+    "30": 5431,
+    "intersection": 931
+   },
+   "points_second_order": {
+    "20": 4056,
+    "30": 5431,
+    "intersection": 931
+   },
+   "prime": 5,
+   "prime_dimensions": {
+    "20": 6,
+    "30": 6
+   },
+   "root_of_minus_one": 3,
+   "source": "qi-g24-cd34b93859b3.txt"
+  },
+  {
+   "degree": 50,
+   "dimension": 6,
+   "fiber": "W8",
+   "points": {
+    "20": 404600,
+    "30": 463919,
+    "intersection": 33307
+   },
+   "points_second_order": {},
+   "prime": 13,
+   "prime_dimensions": {
+    "20": 6,
+    "30": 6
+   },
+   "root_of_minus_one": 5,
+   "source": "qi-g24-cd34b93859b3.txt"
+  },
+  {
+   "degree": 50,
+   "dimension": 6,
+   "fiber": "W8",
+   "points": {
+    "20": 404600,
+    "30": 463919,
+    "intersection": 33307
+   },
+   "points_second_order": {},
+   "prime": 13,
+   "prime_dimensions": {
+    "20": 6,
+    "30": 6
+   },
+   "root_of_minus_one": 8,
+   "source": "qi-g24-cd34b93859b3.txt"
+  }
+ ],
+ "degenerate_section": [
+  {
+   "points": 400,
+   "prime": 3
+  },
+  {
+   "points": 4056,
+   "prime": 5
+  },
+  {
+   "points": 20000,
+   "prime": 7
+  }
+ ],
+ "inputs": {
+  "qi-g17-563973c450c0.txt": "b13a11eff1d848cc305d5626b3a8a0c48c417539f0e02c315c77c1d65b532e69",
+  "qi-g17-d3d123ecabde.txt": "5d78ff0a8bd37383274007e219b7378a620615f8886fec19455729104f816c9e",
+  "qi-g21-14293914377d.txt": "92eb3e3806115f60cdab5fc18ba2879da29c7b3f037b4a084267d5dc3668f5fd",
+  "qi-g21-f84111039824.txt": "05dfb7fa732855e920578155cf50b9db67853f4fa953a7b2a014ed002ecd9954",
+  "qi-g24-2774e7babc00.txt": "416dc5d6c51bfbcde28945c18551e854373c5f332114b7e5f8469e97d6a304ec",
+  "qi-g24-cd34b93859b3.txt": "cadbaa6bcab1c0bdacab839549b38e41d74d731f7931e923bc9292a84f563b81"
+ },
+ "schema": "a5-component-points/1",
+ "segre_sections": [
+  {
+   "formula": 8711,
+   "points": 8711,
+   "rank": 1
+  },
+  {
+   "formula": 5586,
+   "points": 5586,
+   "rank": 2
+  },
+  {
+   "formula": 4961,
+   "points": 4961,
+   "rank": 3
+  },
+  {
+   "formula": 4836,
+   "points": 4836,
+   "rank": 4
+  }
+ ]
+}

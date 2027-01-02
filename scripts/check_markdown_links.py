@@ -108,6 +108,8 @@ ATX = re.compile(r"^ {0,3}(#{1,6})[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$")
 SETEXT = re.compile(r"^ {0,3}(=+|-+)[ \t]*$")
 HTML_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
 SCHEME = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*:")
+# The first characters of a fence, heading, underline, rule or list item, beside the decimal digits of a numbered item.
+BLOCK_STARTS = frozenset("`~#=-_*+")
 
 
 def is_excluded(path: str) -> bool:
@@ -116,11 +118,13 @@ def is_excluded(path: str) -> bool:
 
 def strip_comments(text: str) -> str:
     """Blank HTML comments, keeping their newlines, since GitHub renders neither links nor headings inside them."""
+    if "<!--" not in text:
+        return text
     return HTML_COMMENT.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), text)
 
 
 def blank_inline(line: str) -> str:
-    return INLINE_CODE.sub(lambda m: " " * len(m.group(0)), line)
+    return INLINE_CODE.sub(lambda m: " " * len(m.group(0)), line) if "`" in line else line
 
 
 def strip_code(lines: list[str], inline: bool = True) -> list[str]:
@@ -154,7 +158,7 @@ def strip_code(lines: list[str], inline: bool = True) -> list[str]:
             paragraph = False
             out.append("")
             continue
-        base = max((c for c in columns if c <= indent), default=0)
+        base = max((c for c in columns if c <= indent), default=0) if columns else 0
         if in_code:
             if indent >= code_column + 4:
                 out.append("")
@@ -166,6 +170,10 @@ def strip_code(lines: list[str], inline: bool = True) -> list[str]:
                 in_code, code_column = True, base
                 out.append("")
                 continue
+        elif rest[0] not in BLOCK_STARTS and not rest[0].isdecimal():
+            if not paragraph:
+                columns = [c for c in columns if c <= indent]
+                paragraph = True
         else:
             opener = FENCE_OPEN.match(rest)
             item = None if THEMATIC.match(rest) else LIST_ITEM.match(rest)
@@ -242,15 +250,17 @@ def link_targets(text: str) -> list[tuple[int, str]]:
     found: list[tuple[int, str]] = []
     joined = strip_comments("\n".join(strip_code(text.split("\n"))))
     lines = joined.split("\n")
+    number, counted = 1, 0
     for match in INLINE_LINK.finditer(joined):
+        number += joined.count("\n", counted, match.start())
+        counted = match.start()
         if "\n\n" not in match.group(0):
-            found.append((joined.count("\n", 0, match.start()) + 1, match.group(1)))
+            found.append((number, match.group(1)))
     for number, line in enumerate(lines, start=1):
-        ref = REF_DEF.match(line)
-        if ref:
+        if "]:" in line and (ref := REF_DEF.match(line)):
             found.append((number, ref.group(1)))
-        for attr in HTML_ATTR.findall(line):
-            found.append((number, attr))
+        if "href" in line or "src" in line:
+            found.extend((number, attr) for attr in HTML_ATTR.findall(line))
     return found
 
 
@@ -260,13 +270,13 @@ def normalize(path: str) -> str:
 
 def is_relocated_link(source: str, resolved: str, tracked: set[str]) -> bool:
     """A link from a replay bundle's README to a proofs/NAME.v that the repository no longer tracks."""
+    if RELOCATED_TARGET.fullmatch(resolved) is None or resolved in tracked:
+        return False
     bundle = PurePosixPath(source)
     return (
         bundle.name == "README.md"
         and bundle.parent.parent.as_posix() == "docs/evidence"
         and bundle.parent.joinpath("replay_rocq.sh").as_posix() in tracked
-        and RELOCATED_TARGET.fullmatch(resolved) is not None
-        and resolved not in tracked
     )
 
 
@@ -289,10 +299,31 @@ def is_pinned_plan_link(root: Path, source: str, resolved: str, tracked: set[str
     return any(pins(json.loads(plan.read_text(encoding="utf-8")), source, digest) for plan in plans if plan.is_file())
 
 
+def resolve(source: str, path: str) -> str | None:
+    """The repository path that a link of source names, None for one that leaves the repository."""
+    parts = [] if path.startswith("/") else source.split("/")[:-1]
+    for part in path.split("/"):
+        if part == "..":
+            if not parts:
+                return None
+            parts.pop()
+        elif part not in ("", "."):
+            parts.append(part)
+    return normalize("/".join(parts))
+
+
+def parent_directories(paths: set[str]) -> set[str]:
+    found: set[str] = set()
+    for path in paths:
+        while (path := path.rpartition("/")[0]) and path not in found:
+            found.add(path)
+    return found
+
+
 def check(root: Path, tracked: set[str], files: list[str]) -> list[str]:
     """Return one `path:line: message` per broken link or anchor."""
     tracked_n = {normalize(p) for p in tracked}
-    directories = {str(parent) for p in tracked_n for parent in PurePosixPath(p).parents}
+    directories = parent_directories(tracked_n)
     anchor_cache: dict[str, set[str]] = {}
 
     def anchors(path: str) -> set[str]:
@@ -313,24 +344,10 @@ def check(root: Path, tracked: set[str], files: list[str]) -> list[str]:
             path_part, _, fragment = target.partition("#")
             path_part = unquote(path_part.split("?", 1)[0])
             fragment = unquote(fragment)
-            if not path_part:
-                resolved = normalize(source)
-            else:
-                base = PurePosixPath("") if path_part.startswith("/") else PurePosixPath(source).parent
-                joined = PurePosixPath(*[p for p in (base / path_part.lstrip("/")).parts if p != "."])
-                parts: list[str] = []
-                for part in joined.parts:
-                    if part == "..":
-                        if not parts:
-                            parts = [".."]
-                            break
-                        parts.pop()
-                    else:
-                        parts.append(part)
-                if parts[:1] == [".."]:
-                    problems.append(f"{source}:{number}: link leaves the repository: {target}")
-                    continue
-                resolved = normalize("/".join(parts))
+            resolved = resolve(source, path_part) if path_part else normalize(source)
+            if resolved is None:
+                problems.append(f"{source}:{number}: link leaves the repository: {target}")
+                continue
             if is_relocated_link(source, resolved, tracked_n):
                 continue
             if resolved not in tracked_n and is_pinned_plan_link(root, source, resolved, tracked_n):

@@ -1,0 +1,35 @@
+{
+ "identifications": [
+  {
+   "jacobian_rank_at_rank_one_point": 10,
+   "jacobian_rank_at_singular_point": 9,
+   "quadrics_from_ideal": 52,
+   "quadrics_from_section": 52,
+   "quadrics_joint": 52,
+   "quadrics_modulo_w": 36,
+   "rank_of_images": 15,
+   "rank_of_images_with_w": 16,
+   "root": 1,
+   "source": "qi-g24-2774e7babc00.txt",
+   "span_of_section_points": 15
+  },
+  {
+   "jacobian_rank_at_rank_one_point": 10,
+   "jacobian_rank_at_singular_point": 9,
+   "quadrics_from_ideal": 52,
+   "quadrics_from_section": 52,
+   "quadrics_joint": 52,
+   "quadrics_modulo_w": 36,
+   "rank_of_images": 15,
+   "rank_of_images_with_w": 16,
+   "root": -1,
+   "source": "qi-g24-cd34b93859b3.txt",
+   "span_of_section_points": 15
+  }
+ ],
+ "inputs": {
+  "qi-g24-2774e7babc00.txt": "416dc5d6c51bfbcde28945c18551e854373c5f332114b7e5f8469e97d6a304ec",
+  "qi-g24-cd34b93859b3.txt": "cadbaa6bcab1c0bdacab839549b38e41d74d731f7931e923bc9292a84f563b81"
+ },
+ "schema": "a5-w8-degree20-identification/1"
+}
