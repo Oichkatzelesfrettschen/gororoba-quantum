@@ -14,11 +14,11 @@ from best_member_score import loss
 
 HERE = Path(__file__).resolve().parent
 CUT, WORTH = 0.0082, 0.25
-ARMS = ("sun_at_rest", "moving_sun")
+ARMS = ("sun_at_rest", "sun_moving")
 
 
 def verdict(got: dict[str, float]) -> str:
-    return "holds" if got["upper"] < WORTH else "FAILS" if got["loss"] >= WORTH else "undecided"
+    return "holds" if got["high"] < WORTH else "FAILS" if got["loss"] >= WORTH else "undecided"
 
 
 def main() -> None:
@@ -65,11 +65,11 @@ def main() -> None:
     chain = {arm: [passes(r, "measured") if r["peak"] else False for r in spaced[arm]] for arm in ARMS}
     true = {arm: [passes(r, "true_path") for r in spaced[arm]] for arm in ARMS}
     price = loss(true["sun_at_rest"], chain["sun_at_rest"])
-    sun = loss(chain["sun_at_rest"], chain["moving_sun"])
+    sun = loss(chain["sun_at_rest"], chain["sun_moving"])
     print("S3", verdict(price), price)
     print("S4", verdict(sun), sun)
     side = {arm: sum(passes(r, "measured") for r in near[arm] if r["peak"]) for arm in ARMS}
-    print("S5", "holds" if side["moving_sun"] < side["sun_at_rest"] else "FAILS", side)
+    print("S5", "holds" if side["sun_moving"] < side["sun_at_rest"] else "FAILS", side)
     for arm in ARMS:
         none = sum(r["measured"]["fallback"] for r in found[arm])
         ends = sorted(r["measured"]["track_off"] for r in found[arm])
